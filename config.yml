@@ -10,7 +10,7 @@ buy_sigma_other: 4      # everyone else waits for -4 sigma
 
 # Your own tickers: always scanned, use the longest window they have data for,
 # and alert at every level listed here.
-my_tickers: [GLLD, DISK, QQQ, GDXU, SOXX, SMH, FNGD, PLTR, NFLX]
+my_tickers: [GLLD, DISK, QQQ, GDXU, SOXX, SMH, FNGD, PLTR, NFLX, SNDK]
 my_buy_levels: [-3, -4]
 
 near_sigma: 0.5         # "NEAR" = within this many sigma above the (shallowest) buy line
