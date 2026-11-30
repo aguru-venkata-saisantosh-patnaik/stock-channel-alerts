@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from . import channel
+from . import channel, prices
 
 RANK = {"ok": 0, "warn": 1, "fail": 2}
 
@@ -66,6 +66,17 @@ def run_checks(cfg, rows, closes, uni, my_tickers, out: Path, now: dt.datetime, 
         "ok" if pct == 0 else "warn" if pct <= h["max_missing_pct"] else "fail",
         f"{len(stale)} of {len(rows)} tickers without a {session} price"
         + (f" ({', '.join(stale[:8])}{'…' if len(stale) > 8 else ''})" if stale else ""),
+    ))
+
+    # 3b. holes in the last two weeks (Yahoo sometimes leaves out a few bars for one ticker)
+    holes = prices.recent_holes(closes, list(closes.columns))
+    checks.append(_check(
+        "gaps", "No missing recent bars",
+        "warn" if holes else "ok",
+        ("missing bars in the last 10 sessions: "
+         + ", ".join(f"{t} ({k})" for t, k in sorted(holes.items())[:8])
+         + ("…" if len(holes) > 8 else "") + "; retried on every scan") if holes
+        else "every ticker has all of its last 10 sessions",
     ))
 
     # 4. channel math sane

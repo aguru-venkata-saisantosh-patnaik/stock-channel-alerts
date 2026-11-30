@@ -88,7 +88,7 @@ To add or remove a ticker, edit `my_tickers` and push.
 ## Is everything working?
 - **Health bar at the top of the dashboard:**
   - Green means all checks pass.
-  - Amber or red names the problem. Open **Details** for the full list: fresh prices, stock count, missing prices, channel math, the MSFT known answer, chart files, alert channels and screener age.
+  - Amber or red names the problem. Open **Details** for the full list: fresh prices, stock count, missing prices, missing bars in the last 10 sessions, channel math, the MSFT known answer, chart files, alert channels and screener age.
   - It turns red if no scan has run for 60 minutes during market hours.
 - **Failure alerts:** any failing check sends one Telegram/email alert per day, and an "all clear" when it recovers.
 - **Daily summary:** one message after each US close. **If it doesn't arrive, something is wrong.**

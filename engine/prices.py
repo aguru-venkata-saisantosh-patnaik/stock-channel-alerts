@@ -43,25 +43,37 @@ def _download(tickers: list[str], period: str | None, attempts: int = 3, **span)
     raise RuntimeError(f"price download failed: {last_err}")
 
 
-def _heal_laggards(closes: pd.DataFrame, tickers: list[str], full_period: str, max_n: int = 25) -> pd.DataFrame:
-    """Re-fetch, one by one, tickers with holes in the last ~2 weeks of sessions.
+def recent_holes(closes: pd.DataFrame, tickers: list[str], n: int = 10) -> dict[str, int]:
+    """Bars missing per ticker over the last `n` sessions (only tickers with at least one hole).
 
     A session counts as real when at least 90% of tickers have a close for it; a ticker
     with history before it but no close on it is missing that bar.
     """
     cols = [t for t in tickers if t in closes.columns]
     if closes.empty or not cols:
-        return closes
-    recent = closes[cols].iloc[-10:]
+        return {}
+    recent = closes[cols].iloc[-n:]
     sessions = recent.index[recent.notna().mean(axis=1) >= 0.9]
-
-    def holes(t):
+    out = {}
+    for t in cols:
         first = closes[t].first_valid_index()
         if first is None:
-            return 0
-        return int(sum(closes.at[d, t] != closes.at[d, t] for d in sessions if d > first))  # NaN != NaN
+            continue
+        k = int(closes.loc[[d for d in sessions if d > first], t].isna().sum())
+        if k:
+            out[t] = k
+    return out
 
-    lag = [t for t in cols if holes(t)]
+
+def _heal_laggards(closes: pd.DataFrame, tickers: list[str], full_period: str, max_n: int = 25) -> pd.DataFrame:
+    """Re-fetch, one by one, tickers with holes in the last ~2 weeks of sessions."""
+    if closes.empty:
+        return closes
+
+    def holes(t):
+        return recent_holes(closes, tickers).get(t, 0)
+
+    lag = list(recent_holes(closes, tickers))
     for t in lag[:max_n]:
         start = (closes.index[-10] - pd.Timedelta(days=7)).date().isoformat()
         end = (closes.index[-1] + pd.Timedelta(days=1)).date().isoformat()

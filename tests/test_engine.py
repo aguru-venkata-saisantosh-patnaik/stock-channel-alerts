@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from engine import channel, health, rules, run
+from engine import channel, health, prices, rules, run
 from engine.run import ROOT
 
 CFG = yaml.safe_load((ROOT / "config.yml").read_text())
@@ -155,6 +155,16 @@ def test_health_checks():
         assert _checks(Path(d), few=True)["count"] == "fail"
     with tempfile.TemporaryDirectory() as d:
         assert _checks(Path(d), lose_chart=True)["charts"] == "fail"
+
+
+def test_recent_holes():
+    days = pd.bdate_range(end="2026-11-20", periods=60)
+    c = pd.DataFrame({f"T{i}": np.arange(60.0) + 1 for i in range(20)}, index=days)
+    c["NEW"] = np.nan
+    c.loc[days[-3:], "NEW"] = 5.0  # listed 3 days ago: not a hole
+    assert prices.recent_holes(c, list(c.columns)) == {}
+    c.loc[days[-5:-1], "T3"] = np.nan  # four bars missing mid-week, newest present
+    assert prices.recent_holes(c, list(c.columns)) == {"T3": 4}
 
 
 def test_health_alert_dedupe_and_all_clear():
