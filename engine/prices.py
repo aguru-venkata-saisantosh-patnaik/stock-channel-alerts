@@ -43,21 +43,34 @@ def _download(tickers: list[str], period: str, attempts: int = 3) -> pd.DataFram
 
 
 def _heal_laggards(closes: pd.DataFrame, tickers: list[str], full_period: str, max_n: int = 25) -> pd.DataFrame:
-    """Re-fetch, one by one, tickers whose newest close is behind the rest (missing recent bars)."""
-    if closes.empty:
+    """Re-fetch, one by one, tickers with holes in the last ~2 weeks of sessions.
+
+    A session counts as real when at least 90% of tickers have a close for it; a ticker
+    with history before it but no close on it is missing that bar.
+    """
+    cols = [t for t in tickers if t in closes.columns]
+    if closes.empty or not cols:
         return closes
-    newest = closes.index.max()
-    lag = [t for t in tickers if t in closes.columns and closes[t].last_valid_index() is not None
-           and closes[t].last_valid_index() < newest]
+    recent = closes[cols].iloc[-10:]
+    sessions = recent.index[recent.notna().mean(axis=1) >= 0.9]
+
+    def holes(t):
+        first = closes[t].first_valid_index()
+        if first is None:
+            return 0
+        return int(sum(closes.at[d, t] != closes.at[d, t] for d in sessions if d > first))  # NaN != NaN
+
+    lag = [t for t in cols if holes(t)]
     for t in lag[:max_n]:
-        for period in ("5d", full_period):
+        for period in ("1mo", full_period):
             try:
                 fresh = _download([t], period, attempts=1)
             except Exception:
                 continue
             closes = fresh.reindex(columns=[t]).combine_first(closes)
-            if closes[t].last_valid_index() == newest:
+            if not holes(t):
                 break
+        print(f"prices: re-fetched {t} on its own ({'fixed' if not holes(t) else f'{holes(t)} bars still missing'})")
     return closes
 
 
