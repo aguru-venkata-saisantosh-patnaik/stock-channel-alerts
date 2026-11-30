@@ -14,13 +14,14 @@ import pandas as pd
 import yfinance as yf
 
 
-def _download(tickers: list[str], period: str, attempts: int = 3) -> pd.DataFrame:
+def _download(tickers: list[str], period: str | None, attempts: int = 3, **span) -> pd.DataFrame:
     last_err: Exception | None = None
     for attempt in range(attempts):
         try:
             raw = yf.download(
                 tickers,
                 period=period,
+                **span,
                 interval="1d",
                 auto_adjust=False,
                 progress=False,
@@ -62,9 +63,12 @@ def _heal_laggards(closes: pd.DataFrame, tickers: list[str], full_period: str, m
 
     lag = [t for t in cols if holes(t)]
     for t in lag[:max_n]:
-        for period in ("1mo", full_period):
+        start = (closes.index[-10] - pd.Timedelta(days=7)).date().isoformat()
+        end = (closes.index[-1] + pd.Timedelta(days=1)).date().isoformat()
+        tries = [("1mo", {}), (None, {"start": start, "end": end}), (full_period, {})]
+        for period, span in tries:
             try:
-                fresh = _download([t], period, attempts=1)
+                fresh = _download([t], period, attempts=1, **span)
             except Exception:
                 continue
             closes = fresh.reindex(columns=[t]).combine_first(closes)
