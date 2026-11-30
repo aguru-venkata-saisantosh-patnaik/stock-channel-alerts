@@ -14,9 +14,9 @@ import pandas as pd
 import yfinance as yf
 
 
-def _download(tickers: list[str], period: str) -> pd.DataFrame:
+def _download(tickers: list[str], period: str, attempts: int = 3) -> pd.DataFrame:
     last_err: Exception | None = None
-    for attempt in range(3):
+    for attempt in range(attempts):
         try:
             raw = yf.download(
                 tickers,
@@ -37,8 +37,28 @@ def _download(tickers: list[str], period: str) -> pd.DataFrame:
             return closes.sort_index()
         except Exception as e:  # rate limit / network
             last_err = e
-            time.sleep(10 * (attempt + 1))
+            if attempt + 1 < attempts:
+                time.sleep(10 * (attempt + 1))
     raise RuntimeError(f"price download failed: {last_err}")
+
+
+def _heal_laggards(closes: pd.DataFrame, tickers: list[str], full_period: str, max_n: int = 25) -> pd.DataFrame:
+    """Re-fetch, one by one, tickers whose newest close is behind the rest (missing recent bars)."""
+    if closes.empty:
+        return closes
+    newest = closes.index.max()
+    lag = [t for t in tickers if t in closes.columns and closes[t].last_valid_index() is not None
+           and closes[t].last_valid_index() < newest]
+    for t in lag[:max_n]:
+        for period in ("5d", full_period):
+            try:
+                fresh = _download([t], period, attempts=1)
+            except Exception:
+                continue
+            closes = fresh.reindex(columns=[t]).combine_first(closes)
+            if closes[t].last_valid_index() == newest:
+                break
+    return closes
 
 
 def load(tickers: list[str], cache_path: Path, full_period: str = "12y") -> pd.DataFrame:
@@ -56,8 +76,10 @@ def load(tickers: list[str], cache_path: Path, full_period: str = "12y") -> pd.D
         closes = cached
         if missing:
             closes = closes.combine_first(_download(missing, full_period))
-        recent = _download(tickers, "5d")
-        closes = recent.combine_first(closes)  # newest values win
+    # Always overlay the last few days: Yahoo sometimes serves a stale copy of the long
+    # history for a ticker while the short request is current.
+    closes = _download(tickers, "5d").combine_first(closes)  # newest values win
+    closes = _heal_laggards(closes, tickers, full_period)
 
     closes = closes.reindex(columns=sorted(set(closes.columns) | set(tickers)))
     cache_path.parent.mkdir(parents=True, exist_ok=True)
