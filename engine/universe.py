@@ -5,7 +5,9 @@ import json
 import time
 from pathlib import Path
 
-from tradingview_screener import Query, col
+import requests
+
+SCAN_URL = "https://scanner.tradingview.com/america/scan"
 
 
 def yahoo_symbol(tv_name: str) -> str:
@@ -13,20 +15,48 @@ def yahoo_symbol(tv_name: str) -> str:
     return tv_name.replace(".", "-").replace("/", "-")
 
 
+def _query(min_market_cap: float) -> dict:
+    """The screener request: US primary listings (common/preferred stock, ADRs) above the cap."""
+    def expr(left, op, right):
+        return {"expression": {"left": left, "operation": op, "right": right}}
+
+    def all_of(*xs):
+        return {"operation": {"operator": "and", "operands": list(xs)}}
+
+    return {
+        "markets": ["america"],
+        "symbols": {},
+        "options": {"lang": "en"},
+        "columns": ["name", "description", "exchange", "market_cap_basic", "type"],
+        "filter": [
+            {"left": "market_cap_basic", "operation": "egreater", "right": float(min_market_cap)},
+            {"left": "is_primary", "operation": "equal", "right": True},
+            {"left": "type", "operation": "in_range", "right": ["stock", "dr"]},
+        ],
+        # TradingView's own "stocks" scope: common, preferred, depositary receipts; no pre-IPO
+        "filter2": {"operator": "and", "operands": [
+            {"operation": {"operator": "or", "operands": [
+                all_of(expr("type", "equal", "stock"), expr("typespecs", "has", ["common"])),
+                all_of(expr("type", "equal", "stock"), expr("typespecs", "has", ["preferred"])),
+                all_of(expr("type", "equal", "dr")),
+                all_of(expr("type", "equal", "fund"), expr("typespecs", "has_none_of", ["etf", "mutual", "closedend"])),
+            ]}},
+            expr("typespecs", "has_none_of", ["pre-ipo"]),
+        ]},
+        "sort": {"sortBy": "market_cap_basic", "sortOrder": "desc", "nullsFirst": False},
+        "range": [0, 2000],
+    }
+
+
 def fetch(min_market_cap: float, top_n: int) -> dict:
-    _, df = (
-        Query()
-        .set_markets("america")
-        .select("name", "description", "exchange", "market_cap_basic", "type")
-        .where(
-            col("market_cap_basic") >= float(min_market_cap),
-            col("is_primary") == True,  # noqa: E712  (screener DSL)
-            col("type").isin(["stock", "dr"]),
-        )
-        .order_by("market_cap_basic", ascending=False)
-        .limit(2000)
-        .get_scanner_data()
-    )
+    r = requests.post(SCAN_URL, json=_query(min_market_cap), timeout=30,
+                      headers={"accept": "application/json", "user-agent": "sigma-channel-watch/1.0"})
+    r.raise_for_status()
+    data = r.json().get("data") or []
+    cols = ["ticker", "name", "description", "exchange", "market_cap_basic", "type"]
+    import pandas as pd
+
+    df = pd.DataFrame(([row["s"], *row["d"]] for row in data), columns=cols)
     if df is None or len(df) < 20:
         raise RuntimeError(f"screener returned only {0 if df is None else len(df)} stocks")
     stocks = []
