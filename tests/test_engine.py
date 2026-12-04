@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from engine import channel, health, prices, rules, run
+from engine import channel, health, prices, relay, rules, run
 from engine.run import ROOT
 
 CFG = yaml.safe_load((ROOT / "config.yml").read_text())
@@ -176,6 +176,18 @@ def test_health_alert_dedupe_and_all_clear():
     assert st2["health_alerted"] == st["health_alerted"]  # not re-sent the same day
     st3 = run.health_alerts(good, st2, "2026-11-20", "", dry=True)
     assert st3["health_alerted"] == {} and not st3["health_bad"]
+
+
+def test_relay_plan():
+    utc = dt.timezone.utc
+    at = lambda *a: dt.datetime(*a, tzinfo=utc)
+    assert relay.plan(CFG, at(2026, 12, 3, 16, 0)) == ("scan", 0)        # Thursday, market open
+    assert relay.plan(CFG, at(2026, 12, 3, 21, 20))[0] == "scan"         # just after the close
+    a, s = relay.plan(CFG, at(2026, 12, 4, 4, 0))                         # Friday night-time UTC
+    assert a == "wait" and abs(s - (10.5 * 3600 + 30)) < 5               # until 14:30 UTC open
+    assert relay.plan(CFG, at(2026, 12, 4, 22, 0))[0] == "stop"           # Friday evening: weekend
+    assert relay.plan(CFG, at(2026, 12, 6, 10, 0))[0] == "wait"           # Sunday: Monday open 28.5h away
+    assert relay.plan(CFG, at(2026, 11, 25, 22, 0))[0] == "wait"          # before Thanksgiving: Fri open 40.5h
 
 
 if __name__ == "__main__":

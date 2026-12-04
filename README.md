@@ -96,7 +96,8 @@ To add or remove a ticker, edit `my_tickers` and push.
 - **GitHub emails:** keep the email for failed workflow runs turned on (GitHub → Settings → Notifications → Actions).
 
 ## Limits
-- GitHub can start scheduled runs 5–15 minutes late.
+- **How the 10-minute scans keep going:** GitHub's own schedule fires only about once a day, so one workflow run scans every 10 minutes for about 5 hours 20 minutes, then starts the next run itself (the "relay"). Overnight a run just waits for the next open. The relay ends on Friday evening (or before any break longer than 42 hours, `relay.max_gap_hours` in config.yml), and the cron schedule starts it again on Sunday or Monday. In **Actions** you will usually see one run in progress and, near the end of it, the next one queued. A manual **Run workflow** joins the queue behind the running relay.
+- If GitHub's schedule doesn't fire before Monday's open, the relay starts late that day. Run the workflow by hand to start it right away.
 - Yahoo Finance and the TradingView screener are unofficial free sources and can change or rate-limit. If a scan fails, you get one alert per day.
 - CallMeBot is a free relay for personal use. Telegram is the most reliable push channel.
 - The fundamental check is not automated. Each BUY alert includes a ready-made prompt to paste into an AI assistant with web search turned on.

@@ -1,14 +1,20 @@
 name: scan
 
+# One run scans every 10 minutes for up to ~5h20m, then starts the next run itself ("relay"),
+# because GitHub's own schedule fires only about once a day. The cron entries below only
+# (re)start the relay; while one is running, they queue behind it and are dropped.
 on:
   schedule:
-    # every 10 minutes, Mon–Fri, 13:00–21:59 UTC. Covers NYSE hours in summer and winter;
-    # the script itself skips runs outside trading hours and on market holidays.
-    - cron: "*/10 13-21 * * 1-5"
+    - cron: "*/10 13-21 * * 1-5"   # weekdays around NYSE hours
+    - cron: "0 */2 * * 0"          # Sundays, so the relay is up before Monday's open
   workflow_dispatch:
     inputs:
       force:
-        description: "Scan even if the market is closed"
+        description: "Scan once now even if the market is closed"
+        type: boolean
+        default: true
+      relay:
+        description: "Keep scanning every 10 minutes and hand off to the next run"
         type: boolean
         default: true
       test_alerts:
@@ -23,6 +29,7 @@ on:
 
 permissions:
   contents: write
+  actions: write   # the relay starts the next run with workflow_dispatch
 
 concurrency:
   group: scan
@@ -31,7 +38,7 @@ concurrency:
 jobs:
   scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 350   # GitHub's limit is 360; the loop stops itself at RELAY_MINUTES
     env:
       GMAIL_USER: ${{ secrets.GMAIL_USER }}
       GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
@@ -42,6 +49,8 @@ jobs:
       CALLMEBOT_APIKEY: ${{ secrets.CALLMEBOT_APIKEY }}
       HOLDINGS_JSON: ${{ secrets.HOLDINGS_JSON }}
       PAGES_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+      RELAY_MINUTES: 320
+      INTERVAL_MINUTES: 10
     steps:
       - uses: actions/checkout@v4
 
@@ -75,31 +84,78 @@ jobs:
           key: prices-${{ github.run_id }}
           restore-keys: prices-
 
-      - name: Scan
+      - name: Scan every 10 minutes (relay)
         id: scan
+        env:
+          FORCE_FIRST: ${{ (github.event_name == 'workflow_dispatch' && inputs.force) && '--force' || '' }}
+          SIMULATE_FIRST: ${{ (github.event_name == 'workflow_dispatch' && inputs.simulate == 'stale') && '--simulate stale' || '' }}
+          RELAY: ${{ (github.event_name == 'schedule' || inputs.relay) && 'yes' || 'no' }}
+          TOKEN: ${{ github.token }}
         run: |
           echo "stamp_before=$(cat .cache/prices.day 2>/dev/null)" >> "$GITHUB_OUTPUT"
-          python -m engine.run --out out \
-            ${{ (github.event_name == 'workflow_dispatch' && inputs.force) && '--force' || '' }} \
-            ${{ (github.event_name == 'workflow_dispatch' && inputs.simulate == 'stale') && '--simulate stale' || '' }}
+          deadline=$(( $(date +%s) + RELAY_MINUTES * 60 ))
+          first=yes; fails=0; next=no
+
+          publish() {
+            rm -rf /tmp/pages && mkdir -p /tmp/pages && cp -r out/. /tmp/pages/ && cp site/* /tmp/pages/ && touch /tmp/pages/.nojekyll
+            ( cd /tmp/pages && rm -rf .git && git init -q -b gh-pages \
+              && git config user.name "github-actions[bot]" \
+              && git config user.email "41898282+github-actions[bot]@users.noreply.github.com" \
+              && git add -A && git commit -q -m "scan $(date -u +%FT%TZ)" \
+              && git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages ) \
+              || echo "::warning::publish to gh-pages failed"
+          }
+
+          while :; do
+            if [ "$first" = yes ] && [ -n "$FORCE_FIRST" ]; then step=scan; else step=$(python -m engine.relay) || step="wait 300"; fi
+            echo "$(date -u +%FT%TZ) relay: $step"
+            case "$step" in
+              stop)
+                echo "Next session is far away: ending the relay; the cron schedule restarts it."; next=no; break ;;
+              wait*)
+                secs=${step#wait }
+                left=$(( deadline - $(date +%s) ))
+                if [ "$secs" -ge "$left" ]; then sleep $(( left > 0 ? left : 0 )); next=yes; break; fi
+                sleep "$secs"; continue ;;
+            esac
+
+            out=$(mktemp)
+            args=""; [ "$first" = yes ] && args="$FORCE_FIRST $SIMULATE_FIRST"
+            if GITHUB_OUTPUT="$out" python -m engine.run --out out $args; then
+              fails=0
+              grep -q "scanned=true" "$out" && publish
+            else
+              fails=$((fails + 1)); echo "::error::scan failed ($fails in a row)"
+            fi
+            first=no
+            [ "$RELAY" = yes ] || break
+            [ "$fails" -ge 3 ] && { next=yes; break; }   # fail this run (GitHub emails you), keep the relay going
+
+            # sleep to the next 10-minute mark, or hand off when the time budget runs out
+            now=$(date +%s); step_s=$(( INTERVAL_MINUTES * 60 ))
+            wake=$(( (now / step_s + 1) * step_s ))
+            if [ "$wake" -ge "$deadline" ]; then next=yes; break; fi
+            sleep $(( wake - now ))
+          done
+
+          [ "$RELAY" = yes ] || next=no
+          echo "next=$next" >> "$GITHUB_OUTPUT"
+          echo "fails=$fails" >> "$GITHUB_OUTPUT"
           echo "stamp_after=$(cat .cache/prices.day 2>/dev/null)" >> "$GITHUB_OUTPUT"
 
       - name: Save price cache (once per day, after the full download)
-        if: steps.scan.outputs.scanned == 'true' && steps.scan.outputs.stamp_before != steps.scan.outputs.stamp_after
+        if: always() && steps.scan.outputs.stamp_after != '' && steps.scan.outputs.stamp_before != steps.scan.outputs.stamp_after
         uses: actions/cache/save@v4
         with:
           path: .cache
           key: prices-${{ github.run_id }}
 
-      - name: Publish dashboard to gh-pages
-        if: steps.scan.outputs.scanned == 'true'
-        run: |
-          cp site/* out/
-          touch out/.nojekyll
-          cd out
-          git init -q -b gh-pages
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -q -m "scan $(date -u +%FT%TZ)"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" gh-pages
+      - name: Hand off to the next run
+        if: always() && steps.scan.outputs.next == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run scan.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f force=false -f relay=true
+
+      - name: Fail the run if scans kept failing
+        if: steps.scan.outputs.fails >= 3
+        run: exit 1

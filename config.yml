@@ -25,3 +25,5 @@ health:
   min_stocks: 200       # fewer watchlist stocks than this = screener problem
   max_missing_pct: 5    # more tickers than this without today's price = data problem
   universe_fail_days: 10
+relay:
+  max_gap_hours: 42   # end the 10-minute relay when the next NYSE session is further away (weekends)
