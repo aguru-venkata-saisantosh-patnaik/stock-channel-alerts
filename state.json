@@ -1,0 +1,16 @@
+{
+ "private": {},
+ "scans": {
+  "2026-11-27": 7,
+  "2026-12-04": 31
+ },
+ "health_alerted": {},
+ "health_bad": false,
+ "hits": [
+  "AVGO|3|-3",
+  "NVDA|1|-3",
+  "NVDA|3|-3",
+  "NVDA|5|-3"
+ ],
+ "summary_day": "2026-12-04"
+}
