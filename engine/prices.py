@@ -134,6 +134,15 @@ def load(tickers: list[str], cache_path: Path, sessions: dict[str, str], live: l
     return closes
 
 
+def usd_inr(last: float | None) -> float | None:
+    """Rupees per dollar; `last` (the last known rate) if Yahoo has none right now."""
+    try:
+        return float(_download(["INR=X"], "5d", attempts=2)["INR=X"].dropna().iloc[-1])
+    except Exception as e:
+        print(f"prices: USD/INR unavailable ({type(e).__name__}), using the last rate {last}")
+        return last
+
+
 def bad_years(series: pd.Series, tv_perf: dict, as_of: dt.date, tolerance: float = 0.20) -> list[int]:
     """Lookbacks (years) over which Yahoo's return disagrees with TradingView's.
 

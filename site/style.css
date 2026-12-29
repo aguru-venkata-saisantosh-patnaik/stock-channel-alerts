@@ -38,6 +38,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html, body { margin: 0; }
 body { background: var(--bg); color: var(--fg); font: 14px/1.5 var(--f-body); }
 .wrap {
@@ -164,6 +165,21 @@ tbody tr.sel { background: var(--tp-bg); }
 .chart-note:empty { display: none; }
 .foot { color: var(--muted); font-size: 12px; max-width: 80ch; }
 .err { color: var(--bad); }
+
+/* Signals | Portfolio: the health bar, lookback buttons and chart belong to both */
+#views .seg { font-family: var(--f-body); font-size: 14px; padding: 10px 16px; }
+[data-view="signals"] > .portfolio, [data-view="portfolio"] > :is(#market, .summary, .list) { display: none; }
+.portfolio { display: grid; gap: 12px; min-width: 0; }
+.portfolio .stat { cursor: default; }
+.portfolio .stat:hover { border-color: var(--line); }
+.portfolio .stat .v { font-size: 22px; }
+.portfolio .stat .v.up { color: var(--buy); } .portfolio .stat .v.dn { color: var(--bad); }
+.portfolio th { cursor: default; }
+.portfolio td .sub2 { display: block; font: 12px var(--f-body); color: var(--muted); }
+.portfolio .flags { white-space: normal; min-width: 140px; font-size: 12px; }
+.portfolio .flags span { display: block; }
+.portfolio .act { font-weight: 600; }
+.portfolio pre { font: 12px/1.6 var(--f-mono); text-align: left; background: var(--bg); padding: 12px; border-radius: 8px; overflow-x: auto; margin: 12px 0 0; }
 
 @media (max-width: 720px) {
   .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }

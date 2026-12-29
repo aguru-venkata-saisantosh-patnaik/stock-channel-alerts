@@ -14,7 +14,7 @@ def market_of(ticker: str) -> str:
 
 
 def normalize(ticker: str) -> str:
-    """A ticker as typed in config.yml or HOLDINGS_JSON -> Yahoo symbol (BRK.B -> BRK-B, RELIANCE.NS stays)."""
+    """A ticker as typed in config.yml or portfolio.yml -> Yahoo symbol (BRK.B -> BRK-B, RELIANCE.NS stays)."""
     t = str(ticker).strip().upper()
     return t if t.endswith(INDIA_SUFFIXES) else t.replace(".", "-").replace("/", "-")
 

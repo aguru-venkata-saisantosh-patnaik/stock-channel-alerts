@@ -19,11 +19,12 @@
   const ORDER = { BUY: 0, NEAR: 1, NEUTRAL: 2, EXCLUDED: 3 };
 
   let opts, data = null, filter = "ACTIONABLE", query = "", sortKey = null, sortDir = 1;
-  let win = "main", market = "ALL", selected = null, chart = null, chartReq = 0, chartData = null;
+  let win = "main", market = "ALL", page = "signals", selected = null, chart = null, chartReq = 0, chartData = null;
   try {
     win = localStorage.getItem("sigma.win") || "main";
     const m = localStorage.getItem("sigma.market");
     if (MARKETS.some(([k]) => k === m)) market = m;
+    if (localStorage.getItem("sigma.page") === "portfolio") page = "portfolio";
   } catch (e) { /* storage blocked */ }
 
   const india = r => r.market === "IN";
@@ -135,6 +136,86 @@
           ${h.checks.map(c => `<li class="${c.status}"><span class="hdot ${c.status}"></span><b>${esc(c.label)}</b> ${esc(c.detail)}</li>`).join("")}
         </ul>
       </details>`;
+  }
+
+  /* ---------- portfolio ---------- */
+  function renderViews() {
+    $("app").dataset.view = page;
+    $("views").innerHTML = [["signals", "Signals"], ["portfolio", "Portfolio"]].map(([k, label]) =>
+      `<button type="button" class="seg" data-v="${k}" aria-pressed="${k === page}">${label}</button>`).join("");
+    $("views").querySelectorAll(".seg").forEach(b => b.onclick = () => {
+      page = b.dataset.v;
+      try { localStorage.setItem("sigma.page", page); } catch (e) { /* storage blocked */ }
+      renderViews(); renderHidden();
+      const top = page === "portfolio" && data.portfolio && data.portfolio.holdings[0];
+      if (top) select(top.ticker, false);
+    });
+  }
+
+  /* With no holdings there is nothing to chart on the Portfolio page. */
+  const renderHidden = () => {
+    const empty = page === "portfolio" && !(data.portfolio && data.portfolio.holdings.length);
+    $("detail").hidden = $("lookback").hidden = empty;
+  };
+
+  const rupees = v => (v < 0 ? "−" : "") + "₹" + Math.abs(Math.round(v)).toLocaleString("en-IN");
+  const count = q => Number(q).toLocaleString("en-IN", { maximumFractionDigits: 6 });
+  const points = v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1);
+  const dir = v => v > 0 ? "up" : v < 0 ? "dn" : "";
+
+  /* What it takes to get back to the target weight, once the drift is outside the band. */
+  function tradeCell(h, r) {
+    if (h.target_pct == null) return `<span class="sub2">no target set</span>`;
+    if (h.trade_inr == null) return "Within band";
+    const digits = r.market === "CRYPTO" ? 6 : 0, q = Number(h.trade_qty.toFixed(digits));
+    const unit = r.market === "CRYPTO" ? "" : q === 1 ? " share" : " shares";
+    return `<span class="act">${h.trade_inr > 0 ? "Add" : "Trim"} ${rupees(Math.abs(h.trade_inr))}</span>` +
+      `<span class="sub2">${q ? "about " + count(q) + unit : "less than one share"}</span>`;
+  }
+
+  function renderPortfolio() {
+    const p = data.portfolio, el = $("portfolio");
+    if (!p) {
+      el.innerHTML = `<div class="list"><div class="empty"><b>No holdings yet.</b><br>
+        Send Claude your list (stock, quantity, average buy price, buy date), or add lines like this to <b>portfolio.yml</b>:
+        <pre>holdings:\n  - {ticker: RELIANCE.NS, qty: 10, buy_price: 1200, date: 2026-10-07, target_pct: 15}</pre></div></div>`;
+      return;
+    }
+    const off = p.holdings.filter(h => h.trade_inr != null).length;
+    const review = p.holdings.filter(h => h.flags.length).length;
+    const targets = p.holdings.some(h => h.target_pct != null);
+    const tiles = [
+      ["Total value", rupees(p.total_inr), "", `Includes ${rupees(p.cash_inr)} cash`],
+      ["Gain", rupees(p.gain_inr), dir(p.gain_inr), p.gain_pct == null ? "No holdings" : `${pct(p.gain_pct)} on what you paid`],
+      ["To rebalance", targets ? off : "—", "", targets ? `More than ${p.band_pct} points from target` : "No target weights set"],
+      ["To review", review, "", "Flagged by your strategy rules"],
+    ];
+    const body = p.holdings.map(h => {
+      const r = data.stocks.find(s => s.ticker === h.ticker);
+      return `<tr data-t="${esc(h.ticker)}" tabindex="0" class="${selected === h.ticker ? "sel" : ""}">
+        <td><span class="tk">${symbol(h.ticker)}</span>${exTag(r)}<span class="nm">${esc(r.name)}</span></td>
+        <td class="num hide-s">${count(h.qty)}<span class="sub2">at ${money(h.buy_price, r)}</span></td>
+        <td class="num hide-s">${money(r.price, r)}<br><span class="chg ${dir(r.change_pct)}">${pct(r.change_pct)}</span></td>
+        <td class="num">${rupees(h.value_inr)}<br><span class="chg ${dir(h.gain_pct)}">${pct(h.gain_pct)}</span></td>
+        <td class="num">${h.weight_pct.toFixed(1)}%${h.target_pct == null ? "" : `<span class="sub2">target ${h.target_pct}% (${points(h.drift_pct)})</span>`}</td>
+        <td>${tradeCell(h, r)}</td>
+        <td class="num">${sig(r.z)}<span class="sub2">${r.main_window ? r.main_window + "y channel" : "no channel"}</span></td>
+        <td class="flags">${h.flags.map(f => `<span>${esc(f)}</span>`).join("") || "—"}</td>
+      </tr>`;
+    }).join("");
+    el.innerHTML = `
+      <div class="summary">${tiles.map(([k, v, cls, help]) =>
+        `<div class="stat"><span class="k">${k}</span><span class="v ${cls}">${v}</span><span class="h">${esc(help)}</span></div>`).join("")}</div>
+      <div class="list"><div class="table-scroll"><table>
+        <thead><tr><th>Holding</th><th class="num hide-s">Quantity</th><th class="num hide-s">Price</th><th class="num">Value</th>
+          <th class="num">Weight</th><th>Back to target</th><th class="num">Channel</th><th>Review</th></tr></thead>
+        <tbody>${body || `<tr><td colspan="8" class="empty">Only cash so far.</td></tr>`}</tbody></table></div></div>
+      <p class="chart-note">Values in rupees at ${money(p.usd_inr, { market: "IN" })} per dollar; gains leave out currency moves, dividends, tax and fees.
+        "Back to target" is arithmetic from the target weights you set, not a recommendation.</p>`;
+    el.querySelectorAll("tr[data-t]").forEach(tr => {
+      tr.onclick = () => select(tr.dataset.t, true);
+      tr.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(tr.dataset.t, true); } };
+    });
   }
 
   /* ---------- page ---------- */
@@ -273,7 +354,7 @@
   async function select(ticker, scroll) {
     if (!data.stocks.some(s => s.ticker === ticker)) return;
     selected = ticker;
-    document.querySelectorAll("#rows tr").forEach(tr => tr.classList.toggle("sel", tr.dataset.t === ticker));
+    document.querySelectorAll("#rows tr, #portfolio tr[data-t]").forEach(tr => tr.classList.toggle("sel", tr.dataset.t === ticker));
     renderDetail(ticker);
     if (scroll) $("detail").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     const req = ++chartReq;
@@ -353,9 +434,10 @@
       return;
     }
     if (!data || !data.stocks) return;
-    renderHealth(); renderMeta(); renderMarket(); renderLookback(); renderSummary(); renderChips(); renderRows();
+    renderHealth(); renderMeta(); renderViews(); renderHidden(); renderPortfolio(); renderMarket(); renderLookback(); renderSummary(); renderChips(); renderRows();
     const keep = selected && data.stocks.some(s => s.ticker === selected);
-    const pick = keep ? selected : firstPick();
+    const held = page === "portfolio" && data.portfolio && data.portfolio.holdings[0];
+    const pick = keep ? selected : held ? held.ticker : firstPick();
     if (pick) select(pick, false);
   }
 

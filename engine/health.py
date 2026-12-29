@@ -35,7 +35,7 @@ def known_answer(closes: pd.DataFrame, length: int) -> tuple[str, str]:
 
 
 def run_checks(cfg, rows, closes, uni, my_tickers, out: Path, now: dt.datetime, states: dict,
-               send_failures: list[str], channels: list[str]) -> dict:
+               send_failures: list[str], channels: list[str], portfolio_problems: list[str] = ()) -> dict:
     """`states` = markets.states(): the session each market's prices should have reached."""
     h = cfg["health"]
     checks = []
@@ -123,6 +123,10 @@ def run_checks(cfg, rows, closes, uni, my_tickers, out: Path, now: dt.datetime, 
         "ok" if age <= cfg["universe_max_age_days"] + 1 else "warn" if age <= h["universe_fail_days"] else "fail",
         f"screener list is {age:.1f} days old",
     ))
+
+    # 9. portfolio.yml
+    if portfolio_problems:
+        checks.append(_check("portfolio", "Portfolio file", "fail", "; ".join(portfolio_problems)))
 
     worst = max(checks, key=lambda c: RANK[c["status"]])["status"]
     return {"status": worst, "checked_at": now.isoformat(timespec="seconds"), "checks": checks}

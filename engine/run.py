@@ -5,16 +5,12 @@
     python -m engine.run --out out --dry-run          print alerts instead of sending them
     python -m engine.run --out out --simulate stale   pretend the price feed is 3 days behind (tests health alerts)
 
-Holdings come from the HOLDINGS_JSON environment variable (a GitHub secret), e.g.
-    [{"ticker": "MCD", "entry": 230.94, "date": "2026-10-07"}]
-They are only used for private alerts and never written to the public site files.
+Holdings come from portfolio.yml (see engine/portfolio.py).
 """
 from __future__ import annotations
 
 import argparse
 import datetime as dt
-import hashlib
-import hmac
 import html
 import json
 import math
@@ -27,30 +23,13 @@ from urllib.parse import quote
 import pandas as pd
 import yaml
 
-from . import health, markets, notify, prices, prompt, rules, universe
+from . import health, markets, notify, portfolio, prices, prompt, rules, universe
 
 ROOT = Path(__file__).resolve().parent.parent
 STATUS_ORDER = {"BUY": 0, "NEAR": 1, "NEUTRAL": 2, "EXCLUDED": 3}
 
 
 # ---------------------------------------------------------------- helpers
-def hkey(key: str) -> str:
-    """Keyed hash so the public state file does not reveal which tickers you hold."""
-    secret = os.environ.get("HOLDINGS_JSON", "none").encode()
-    return hmac.new(secret, key.encode(), hashlib.sha256).hexdigest()[:20]
-
-
-def load_holdings() -> list[dict]:
-    raw = os.environ.get("HOLDINGS_JSON", "").strip()
-    if not raw:
-        return []
-    out = []
-    for h in json.loads(raw):
-        t = markets.normalize(h["ticker"])
-        out.append({"ticker": t, "entry": float(h.get("entry") or 0) or None, "date": h.get("date")})
-    return out
-
-
 def fmt_money(x, market: str = "US") -> str:
     if x is None or (isinstance(x, float) and math.isnan(x)):
         return "n/a"
@@ -75,10 +54,8 @@ def sort_key(r: dict):
 # ---------------------------------------------------------------- scan
 def scan(cfg, out: Path, cache: Path, holdings, simulate: str | None, states: dict):
     uni = universe.load_or_refresh(out, cfg)
-    stocks = universe.with_my_tickers(uni, cfg["my_tickers"], out / "my_tickers.json")
-    known = {s["ticker"] for s in stocks}
-    extra = [h["ticker"] for h in holdings if h["ticker"] not in known]  # held but no longer listed
-    tickers = sorted(known | set(extra))
+    stocks = universe.with_my_tickers(uni, cfg["my_tickers"], out / "my_tickers.json", [h["ticker"] for h in holdings])
+    tickers = sorted(s["ticker"] for s in stocks)
     closes = prices.load(tickers, cache, {m: s["session"] for m, s in states.items()},
                          [t for t in tickers if states[markets.market_of(t)]["scan"]])
 
@@ -102,10 +79,8 @@ def scan(cfg, out: Path, cache: Path, holdings, simulate: str | None, states: di
     for old in charts.glob("*.json"):
         old.unlink()
 
-    rows, private_rows, bundle = [], {}, {}
-    extra_stocks = [{"ticker": t, "tv_symbol": markets.tv_symbol(t), "market": markets.market_of(t), "name": t,
-                     "exchange": "", "market_cap": None, "rank": None, "tier": "other", "mine": False} for t in extra]
-    for s in stocks + extra_stocks:
+    rows, bundle = [], {}
+    for s in stocks:
         series = closes[s["ticker"]].dropna() if s["ticker"] in closes else pd.Series(dtype=float)
         perf = s.pop("tv_perf", {})
         bad = prices.bad_years(series, perf, fetch_day[s["market"]]) if perf else []
@@ -114,9 +89,6 @@ def scan(cfg, out: Path, cache: Path, holdings, simulate: str | None, states: di
             row["last_date"] = series.index[-1].date().isoformat()
             if len(series) >= 2:
                 row["change_pct"] = round((series.iloc[-1] / series.iloc[-2] - 1) * 100, 2)
-        if s in extra_stocks:
-            private_rows[s["ticker"]] = row
-            continue
         rows.append(row)
         if len(series) >= 20:
             win = series.iloc[-max(rules.window_bars(y, cfg, s["market"]) for y in cfg["windows_years"]):]
@@ -129,7 +101,7 @@ def scan(cfg, out: Path, cache: Path, holdings, simulate: str | None, states: di
 
     (out / "charts.json").write_text(json.dumps(bundle, separators=(",", ":")))
     rows.sort(key=sort_key)
-    by_ticker = {r["ticker"]: r for r in rows} | private_rows
+    by_ticker = {r["ticker"]: r for r in rows}
     return rows, by_ticker, uni, closes
 
 
@@ -137,7 +109,7 @@ def scan(cfg, out: Path, cache: Path, holdings, simulate: str | None, states: di
 def find_events(cfg, rows, by_ticker, holdings, state, today: dt.date):
     """Buy hits on any window and level, take-profit and re-check for holdings."""
     hits_state = set(state.get("hits", []))
-    private = dict(state.get("private", {}))
+    sent = dict(state.get("holding_alerts", {}))
     events = []
 
     for r in rows:
@@ -165,24 +137,22 @@ def find_events(cfg, rows, by_ticker, holdings, state, today: dt.date):
         r = by_ticker.get(h["ticker"])
         if not r or r.get("z") is None:
             continue
-        k_tp = hkey("TP:" + h["ticker"])
-        if r["price"] >= r["reg"] and k_tp not in private:
+        k_tp = "TP:" + h["ticker"]
+        if r["price"] >= r["reg"] and not r.get("bad_history") and k_tp not in sent:
             events.append({"kind": "TAKE_PROFIT", "row": r, "holding": h})
-            private[k_tp] = today.isoformat()
-        elif k_tp in private and r["z"] < -cfg["tp_rearm_sigma"]:
-            private.pop(k_tp)
+            sent[k_tp] = today.isoformat()
+        elif k_tp in sent and r["z"] < -cfg["tp_rearm_sigma"]:
+            sent.pop(k_tp)
         if h.get("date"):
-            try:
-                held_days = (today - dt.date.fromisoformat(h["date"])).days
-            except ValueError:
-                continue
+            held_days = (today - h["date"]).days
             n = held_days // cfg["recheck_days"]
-            k_rc = hkey(f"RC:{h['ticker']}:{n}")
-            if n >= 1 and k_rc not in private:
+            k_rc = f"RC:{h['ticker']}:{n}"
+            if n >= 1 and k_rc not in sent:
                 events.append({"kind": "RECHECK", "row": r, "holding": h, "days": held_days})
-                private[k_rc] = today.isoformat()
+                sent[k_rc] = today.isoformat()
 
-    new_state = {**state, "hits": sorted(hits_state), "private": private}
+    new_state = {**state, "hits": sorted(hits_state), "holding_alerts": sent}
+    new_state.pop("private", None)  # key used while holdings were a secret
     new_state.pop("buy_alerted", None)  # v1 key
     return events, new_state
 
@@ -333,7 +303,8 @@ def main() -> int:
         return 0
 
     try:
-        holdings = load_holdings()
+        pf = portfolio.load(ROOT / "portfolio.yml")
+        holdings = pf["holdings"]
         rows, by_ticker, uni, closes = scan(cfg, out, Path(args.cache), holdings, args.simulate, states)
     except Exception as e:
         traceback.print_exc()
@@ -374,8 +345,17 @@ def main() -> int:
     else:
         print("no new alerts")
 
+    summary, pf_problems = None, pf["problems"]
+    if not portfolio.is_empty(pf):
+        if rate := prices.usd_inr(new_state.get("usd_inr")):
+            new_state["usd_inr"] = rate
+            summary = portfolio.summarize(pf, by_ticker, rate, cfg, now.date())
+            pf_problems = summary["problems"]
+        else:
+            pf_problems = [*pf_problems, "no USD/INR rate yet, retrying on the next scan"]
+
     hl = health.run_checks(cfg, rows, closes, uni, [markets.normalize(t) for t in cfg["my_tickers"]],
-                           out, now, states, send_failures, notify.configured())
+                           out, now, states, send_failures, notify.configured(), pf_problems)
     for c in hl["checks"]:
         print(f"  health {c['status']:4} {c['label']}: {c['detail']}")
     new_state = health_alerts(hl, new_state, now.date().isoformat(), pages_url, args.dry_run)
@@ -394,6 +374,7 @@ def main() -> int:
                                        "buy_sigma_top", "buy_sigma_other", "near_sigma", "my_buy_levels")},
         "counts": counts,
         "health": hl,
+        "portfolio": summary,
         "prompt_template": prompt.TEMPLATE,
         "crypto_prompt_template": prompt.CRYPTO_TEMPLATE,
     }

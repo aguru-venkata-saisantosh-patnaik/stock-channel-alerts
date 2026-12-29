@@ -102,15 +102,15 @@ def _names(tickers: list[str], cache_path: Path) -> dict:
     return cache
 
 
-def with_my_tickers(uni: dict, my_tickers: list[str], names_cache: Path) -> list[dict]:
-    """The watchlists plus your own tickers, each of yours flagged `mine`."""
+def with_my_tickers(uni: dict, my_tickers: list[str], names_cache: Path,
+                    held: list[str] = ()) -> list[dict]:
+    """The watchlists plus your own tickers (flagged `mine`) and your holdings (flagged `held`)."""
     mine = [markets.normalize(t) for t in my_tickers]
     stocks = [dict(s, mine=s["ticker"] in mine) for s in uni["stocks"]]
     have = {s["ticker"] for s in stocks}
-    names = _names([t for t in mine if t not in have], names_cache)
-    for t in mine:
-        if t in have:
-            continue
+    extra = [t for t in dict.fromkeys([*mine, *held]) if t not in have]
+    names = _names(extra, names_cache)
+    for t in extra:
         n = names.get(t, {})
         stocks.append(
             {
@@ -122,10 +122,11 @@ def with_my_tickers(uni: dict, my_tickers: list[str], names_cache: Path) -> list
                 "market_cap": None,
                 "rank": None,
                 "tier": "other",
-                "mine": True,
+                "mine": t in mine,
             }
         )
     for s in stocks:
+        s["held"] = s["ticker"] in held
         s["market"] = markets.market_of(s["ticker"])
     return stocks
 

@@ -4,7 +4,8 @@ This repo automates the "standard deviation channel" strategy from a Revelio Tra
 
 - **Watchlist:** primary listings only, from the TradingView screener, refreshed weekly:
   - US stocks with a market cap of at least $50B,
-  - Indian stocks (NSE, or BSE if that is the main listing) of at least ₹20,000 crore. REITs and infrastructure trusts are left out.
+  - Indian stocks (NSE, or BSE if that is the main listing) of at least ₹20,000 crore. REITs and infrastructure trusts are left out,
+  - plus your own tickers, including Bitcoin (`BTC-USD`).
 - **Indicator:** a 2,500-day (about 10-year) linear-regression channel on daily closes, with ±σ lines. It matches TradingView's *Standard Deviation Channel*. It was checked against the video's trades: MSFT crossed −3σ on 2026-03-27 and reached the regression line on 2026-08-03, and META crossed −4σ in June 2022.
 - **Buy zone:** the top 10 by market cap in each market enter at **−3σ**, every other stock at **−4σ**.
 - **Excluded stocks:**
@@ -15,7 +16,7 @@ This repo automates the "standard deviation channel" strategy from a Revelio Tra
 - **Take profit:** a stock you hold touches the **regression line**.
 - **Re-check reminder:** every 90 days per holding, re-run the fundamental check. Failing it is the only reason to sell at a loss.
 
-A scan runs **every 10 minutes during NSE hours (09:15–15:30 IST) and NYSE hours**. It publishes the dashboard to GitHub Pages and sends alerts **only when something changes**, by email, Telegram and WhatsApp.
+A scan runs **every 10 minutes during NSE hours (09:15–15:30 IST) and NYSE hours**, and Bitcoin **every hour** the rest of the time, weekends included. It publishes the dashboard to GitHub Pages and sends alerts **only when something changes**, by email, Telegram and WhatsApp.
 
 Everything is free:
 - GitHub Actions (unlimited minutes on public repos) and GitHub Pages
@@ -47,7 +48,6 @@ Go to **Settings → Secrets and variables → Actions → New repository secret
 | `TELEGRAM_CHAT_ID` | Send any message to your new bot, then open `https://api.telegram.org/bot<TOKEN>/getUpdates` and copy `chat.id`. |
 | `CALLMEBOT_PHONE` | Your WhatsApp number with country code, e.g. `+919876543210`. |
 | `CALLMEBOT_APIKEY` | Add +34 644 66 32 62 to your contacts and send it *"I allow callmebot to send me messages"* on WhatsApp. The reply contains your API key. Instructions: https://www.callmebot.com/blog/free-api-whatsapp-messages/ |
-| `HOLDINGS_JSON` | The stocks you bought, so take-profit and re-check alerts work. Example: `[{"ticker":"MCD","entry":230.94,"date":"2026-10-07"}]`. Update it whenever you buy or sell. Because it's a secret, your positions never appear on the public dashboard. |
 
 ### 3. Test
 1. Open **Actions → scan → Run workflow**.
@@ -77,7 +77,7 @@ cp site/* out/ && python3 -m http.server 8765 --directory out
 - the re-check interval
 - **your own tickers** (`my_tickers`) and their alert levels (`my_buy_levels`)
 
-To add or remove a ticker, edit `my_tickers` and push. Indian tickers need Yahoo's suffix: `RELIANCE.NS` for NSE, `.BO` for BSE. The same goes for `HOLDINGS_JSON`.
+To add or remove a ticker, edit `my_tickers` and push. Indian tickers need Yahoo's suffix: `RELIANCE.NS` for NSE, `.BO` for BSE. Crypto uses `BTC-USD`.
 
 **Windows and alerts:**
 - Every ticker is scanned on its 10, 7, 5, 3 and 1-year channels.
@@ -85,6 +85,15 @@ To add or remove a ticker, edit `my_tickers` and push. Indian tickers need Yahoo
 - Alerts are tracked separately for each ticker, window and level, and re-arm after the price climbs 0.5σ back above that line.
 - Watchlist stocks need 10 years of history to qualify, as in the video.
 - Your tickers use the longest window they have data for.
+
+**Portfolio:** `portfolio.yml` holds your cash and holdings (quantity, average buy price, buy date and an optional target weight). It is public, like the rest of this repo. It drives:
+- the dashboard's **Portfolio** tab: value and gain in rupees, weights, drift from target, and the trade that would bring a holding back once it drifts more than `rebalance_band_pct` points,
+- take-profit alerts and the 90-day re-check reminders,
+- review flags: take-profit line reached, re-check due, channel no longer valid, no longer on the watchlist.
+
+A holding that is not on the watchlist is scanned anyway. A mistake in the file shows up as a failed health check.
+
+**Crypto years:** Bitcoin trades every day, so its windows use 365 bars a year (10 years = 3,650 bars) instead of 252.
 
 **Dashboard lookback buttons:** *Main · 10y · 7y · 5y · 3y · 1y*. They recalculate the lines and the table instantly in your browser.
 
@@ -99,8 +108,7 @@ To add or remove a ticker, edit `my_tickers` and push. Indian tickers need Yahoo
 - **GitHub emails:** keep the email for failed workflow runs turned on (GitHub → Settings → Notifications → Actions).
 
 ## Limits
-- **How the 10-minute scans keep going:** GitHub's own schedule fires only about once a day, so one workflow run scans every 10 minutes for about 5 hours 20 minutes, then starts the next run itself (the "relay"). Between sessions a run just waits for the next open. The relay ends on Friday evening (or before any break longer than 42 hours, `relay.max_gap_hours` in config.yml), and the cron schedule starts it again on Sunday or Monday. In **Actions** you will usually see one run in progress and, near the end of it, the next one queued. A manual **Run workflow** joins the queue behind the running relay.
-- If GitHub's schedule doesn't fire before Monday's NSE open (09:15 IST), the relay starts late that day. Run the workflow by hand to start it right away.
+- **How the 10-minute scans keep going:** GitHub's own schedule fires only about once a day, so one workflow run scans every 10 minutes for about 5 hours 20 minutes, then starts the next run itself (the "relay"). When no stock market is open it scans Bitcoin once an hour, so the relay runs around the clock, weekends included. If it ever stops, the cron schedule starts it again. (Without a 24/7 market in config.yml it would stop before breaks longer than `relay.max_gap_hours`.) In **Actions** you will usually see one run in progress and, near the end of it, the next one queued. A manual **Run workflow** joins the queue behind the running relay.
 - Yahoo Finance and the TradingView screener are unofficial free sources and can change or rate-limit. If a scan fails, you get one alert per day.
 - The Indian holiday calendar comes from `pandas_market_calendars`, which covers 2027. Update that package each December for the next year's NSE holidays.
 - CallMeBot is a free relay for personal use. Telegram is the most reliable push channel.

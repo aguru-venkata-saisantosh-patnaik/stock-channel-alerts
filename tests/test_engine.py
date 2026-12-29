@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from engine import channel, health, markets, prices, relay, rules, run, universe
+from engine import channel, health, markets, portfolio, prices, relay, rules, run, universe
 from engine.run import ROOT
 
 CFG = yaml.safe_load((ROOT / "config.yml").read_text())
@@ -100,13 +100,12 @@ def test_excluded_window_never_alerts():
 
 
 def test_take_profit_and_recheck():
-    hold = [{"ticker": "AAA", "entry": 80.0, "date": "2026-07-01"}]
+    hold = [{"ticker": "AAA", "entry": 80.0, "date": dt.date(2026, 7, 1)}]
     at_reg = cls(stock("AAA"), series(0.1))
     ev, st = run.find_events(CFG, [at_reg], {"AAA": at_reg}, hold, {}, TODAY)
     assert sorted(e["kind"] for e in ev) == ["RECHECK", "TAKE_PROFIT"]
     ev, st = run.find_events(CFG, [at_reg], {"AAA": at_reg}, hold, st, TODAY)
     assert ev == []
-    assert "AAA" not in str(st["private"])  # holdings are not readable in the public state
     msgs = run.compose([{"kind": "TAKE_PROFIT", "row": at_reg, "holding": hold[0]}], "https://x")
     assert "TAKE PROFIT AAA" in msgs["short"]
 
@@ -163,6 +162,46 @@ def test_health_checks():
         assert _checks(Path(d), few=True)["count"] == "fail"
     with tempfile.TemporaryDirectory() as d:
         assert _checks(Path(d), lose_chart=True)["charts"] == "fail"
+
+
+def test_portfolio():
+    def load(text):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "p.yml").write_text(text)
+            return portfolio.load(Path(d) / "p.yml")
+
+    pf = load("""
+cash: {INR: 10000, USD: 100}
+rebalance_band_pct: 5
+holdings:
+  - {ticker: reliance.ns, qty: 10, buy_price: 800, date: 2026-08-20, target_pct: 10}
+  - {ticker: MSFT, qty: 2, buy_price: 500, target_pct: 60}
+  - {ticker: BTC-USD, qty: 0.001, buy_price: 50000}
+  - {ticker: OLD, qty: -1, buy_price: 5}
+  - {ticker: NOPRICE, qty: 1, buy_price: 5}
+""")
+    assert [h["ticker"] for h in pf["holdings"]] == ["RELIANCE.NS", "MSFT", "BTC-USD", "NOPRICE"]
+    assert len(pf["problems"]) == 1 and "qty" in pf["problems"][0]
+    row = lambda t, price, **k: {"ticker": t, "market": markets.market_of(t), "price": price, "reg": 2000.0,
+                                 "status": "NEUTRAL", "reason": "", "rank": 1, **k}
+    by = {"RELIANCE.NS": row("RELIANCE.NS", 1000.0), "MSFT": row("MSFT", 400.0, reg=390.0),
+          "BTC-USD": row("BTC-USD", 40000.0, rank=None, mine=True)}
+    s = portfolio.summarize(pf, by, 100.0, CFG, TODAY)
+    # 10,000 + 80,000 + 4,000 invested; 10,000 + 100 * 100 cash
+    assert (s["invested_inr"], s["cash_inr"], s["total_inr"]) == (94000, 20000, 114000)
+    assert s["gain_inr"] == 94000 - (8000 + 100000 + 5000)
+    r = {x["ticker"]: x for x in s["holdings"]}
+    assert "trade_inr" not in r["RELIANCE.NS"] and abs(r["RELIANCE.NS"]["drift_pct"] + 1.23) < 0.01  # inside the band
+    assert r["RELIANCE.NS"]["flags"] == ["Fundamental re-check due (held 92 days)"]
+    m = r["MSFT"]  # 70.2% against a 60% target: trim 80,000 - 68,400
+    assert abs(m["trade_inr"] + 11600) < 1 and abs(m["trade_qty"] - 0.29) < 1e-6
+    assert m["flags"] == ["Reached the take-profit line"]
+    assert r["BTC-USD"]["target_pct"] is None and "drift_pct" not in r["BTC-USD"]
+    assert any("NOPRICE" in p for p in s["problems"])
+    assert portfolio.is_empty(load("cash: {INR: 0}\nholdings: []"))
+    assert "more than once" in load("holdings: [{ticker: A, qty: 1, buy_price: 1}, {ticker: a, qty: 1, buy_price: 1}]")["problems"][0]
+    assert load("holdings: [")["problems"]  # broken YAML is reported, not raised
+    assert portfolio.load(ROOT / "portfolio.yml")["problems"] == []
 
 
 def test_recent_holes():

@@ -1,0 +1,12 @@
+# Your holdings, shown in the dashboard's Portfolio tab and used for take-profit and re-check alerts.
+# This file and the dashboard are public: anyone with the link can see it.
+
+cash: {INR: 0, USD: 0}
+
+# Suggest a trade back to target when a holding drifts this many percentage points from its target weight
+rebalance_band_pct: 5
+
+# One line per holding. target_pct (share of the whole portfolio, cash included) is optional.
+# Tickers use Yahoo's format: RELIANCE.NS (NSE), MSFT, BTC-USD. buy_price is per share, in the stock's own currency.
+#   - {ticker: RELIANCE.NS, qty: 10, buy_price: 1200, date: 2026-10-07, target_pct: 15}
+holdings: []

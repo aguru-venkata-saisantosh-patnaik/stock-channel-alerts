@@ -4,7 +4,7 @@ Each row carries `windows` = {"10": {...}, "7": {...}, ...}, one entry per windo
 stock has enough history for, all with the same fields. The row's top-level fields
 mirror its *main* window:
   - watchlist stocks: the 10-year window (no 10 years of data = excluded, as in the video)
-  - your own tickers: the longest window they have data for
+  - your own tickers and holdings: the longest window they have data for
 """
 from __future__ import annotations
 
@@ -95,9 +95,9 @@ def classify(stock: dict, closes: np.ndarray, cfg: dict, bad_years: list[int] = 
         if ch is not None:
             row["windows"][str(years)] = w = evaluate(ch, levels, cfg, stock["market"])
             if problem := history_problem(years, bad_years):
-                w.update(status="EXCLUDED", reason=problem, hit_levels=[])
+                w.update(status="EXCLUDED", reason=problem, hit_levels=[], bad_history=True)
 
-    if stock.get("mine"):
+    if stock.get("mine") or stock.get("held"):
         main = next((str(y) for y in cfg["windows_years"] if str(y) in row["windows"]), None)
     else:
         main = "10" if "10" in row["windows"] else None
@@ -107,7 +107,7 @@ def classify(stock: dict, closes: np.ndarray, cfg: dict, bad_years: list[int] = 
     row["alerts_on"] = main is not None
 
     if main is None:
-        need = "1 year" if stock.get("mine") else f"{cfg['length']:,} daily bars (~10 years)"
+        need = "1 year" if stock.get("mine") or stock.get("held") else f"{cfg['length']:,} daily bars (~10 years)"
         row.update(
             status="EXCLUDED",
             reason=f"Less than {need} of history",
