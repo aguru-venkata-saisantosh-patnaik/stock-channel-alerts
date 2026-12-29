@@ -52,9 +52,9 @@ def sort_key(r: dict):
 
 
 # ---------------------------------------------------------------- scan
-def scan(cfg, out: Path, cache: Path, holdings, simulate: str | None, states: dict):
+def scan(cfg, out: Path, cache: Path, held: list[str], simulate: str | None, states: dict):
     uni = universe.load_or_refresh(out, cfg)
-    stocks = universe.with_my_tickers(uni, cfg["my_tickers"], out / "my_tickers.json", [h["ticker"] for h in holdings])
+    stocks = universe.with_my_tickers(uni, cfg["my_tickers"], out / "my_tickers.json", held)
     tickers = sorted(s["ticker"] for s in stocks)
     closes = prices.load(tickers, cache, {m: s["session"] for m, s in states.items()},
                          [t for t in tickers if states[markets.market_of(t)]["scan"]])
@@ -138,7 +138,7 @@ def find_events(cfg, rows, by_ticker, holdings, state, today: dt.date):
         if not r or r.get("z") is None:
             continue
         k_tp = "TP:" + h["ticker"]
-        if r["price"] >= r["reg"] and not r.get("bad_history") and k_tp not in sent:
+        if portfolio.take_profit(r, h) and k_tp not in sent:
             events.append({"kind": "TAKE_PROFIT", "row": r, "holding": h})
             sent[k_tp] = today.isoformat()
         elif k_tp in sent and r["z"] < -cfg["tp_rearm_sigma"]:
@@ -305,7 +305,9 @@ def main() -> int:
     try:
         pf = portfolio.load(ROOT / "portfolio.yml")
         holdings = pf["holdings"]
-        rows, by_ticker, uni, closes = scan(cfg, out, Path(args.cache), holdings, args.simulate, states)
+        usd_inr = None if portfolio.is_empty(pf) else prices.usd_inr(state.get("usd_inr"))
+        portfolio.set_entries(pf, usd_inr)
+        rows, by_ticker, uni, closes = scan(cfg, out, Path(args.cache), portfolio.tickers(pf), args.simulate, states)
     except Exception as e:
         traceback.print_exc()
         today = now.date().isoformat()
@@ -347,9 +349,13 @@ def main() -> int:
 
     summary, pf_problems = None, pf["problems"]
     if not portfolio.is_empty(pf):
-        if rate := prices.usd_inr(new_state.get("usd_inr")):
-            new_state["usd_inr"] = rate
-            summary = portfolio.summarize(pf, by_ticker, rate, cfg, now.date())
+        gold = prices.gold_inr_per_gram(state.get("gold_inr_g")) if portfolio.GOLD in {h["ticker"] for h in holdings} else None
+        if gold:
+            new_state["gold_inr_g"] = gold
+            by_ticker = {**by_ticker, portfolio.GOLD: portfolio.gold_row(gold)}
+        if usd_inr:
+            new_state["usd_inr"] = usd_inr
+            summary = portfolio.summarize(pf, by_ticker, usd_inr, cfg, now.date())
             pf_problems = summary["problems"]
         else:
             pf_problems = [*pf_problems, "no USD/INR rate yet, retrying on the next scan"]

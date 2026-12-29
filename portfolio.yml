@@ -1,12 +1,45 @@
 # Your holdings, shown in the dashboard's Portfolio tab and used for take-profit and re-check alerts.
-# This file and the dashboard are public: anyone with the link can see it.
+# This file and the dashboard are public: anyone with the link can see it. No account numbers or other people's names here.
 
-cash: {INR: 0, USD: 0}
+# INR: crypto wallet. USD: US brokerage.
+cash: {INR: 16470, USD: 825}
 
 # Suggest a trade back to target when a holding drifts this many percentage points from its target weight
 rebalance_band_pct: 5
 
-# One line per holding. target_pct (share of the whole portfolio, cash included) is optional.
-# Tickers use Yahoo's format: RELIANCE.NS (NSE), MSFT, BTC-USD. buy_price is per share, in the stock's own currency.
-#   - {ticker: RELIANCE.NS, qty: 10, buy_price: 1200, date: 2026-10-07, target_pct: 15}
-holdings: []
+# One line per holding; the same stock in two accounts is one line with the average price.
+#   ticker      Yahoo's format: RELIANCE.NS (NSE), MSFT, BTC-USD; GOLD-24K = physical gold, qty in grams
+#   buy_price   average per share, in the stock's own currency unless buy_currency says otherwise
+#   date        buy date, needed for the 90-day re-check reminder
+#   target_pct  share of the whole portfolio, cash included
+#   class       overrides the asset mix group (US stocks, Indian stocks, Crypto, Gold)
+# Everything except ticker and qty is optional.
+holdings:
+  # US, two accounts combined, statements of 2026-12-29 (leftovers worth under $0.01 left out)
+  - {ticker: GOOGL, qty: 2.542642402, buy_price: 302.3154}
+  - {ticker: QQQ, qty: 0.779674341, buy_price: 650.8871}
+  - {ticker: NVDA, qty: 1.42774677, buy_price: 168.2791}
+  - {ticker: GDXU, qty: 2.013165355, buy_price: 82.7195}
+  - {ticker: SPCX, qty: 0.668970577, buy_price: 124.822}
+  - {ticker: GLD, qty: 0.284004322, buy_price: 336.6146, class: Gold}
+  - {ticker: NFLX, qty: 1.068537768, buy_price: 93.3144}
+  - {ticker: ORCL, qty: 0.426980728, buy_price: 140.1}
+  - {ticker: ADBE, qty: 0.219468175, buy_price: 227.14}
+  - {ticker: MELI, qty: 0.027721733, buy_price: 1798.228}
+  - {ticker: NOW, qty: 0.495799043, buy_price: 98.6664}
+  - {ticker: NVO, qty: 0.716661875, buy_price: 48.698}
+
+  # India, statement of 2026-12-28
+  - {ticker: TCS.NS, qty: 19, buy_price: 2634.15}
+  - {ticker: TECH.NS, qty: 1111, buy_price: 36.72}      # Aditya Birla Sun Life Nifty IT ETF
+  - {ticker: CAMS.NS, qty: 40, buy_price: 805.99}
+  - {ticker: ASIANPAINT.NS, qty: 8, buy_price: 2694.56}
+  - {ticker: AAVAS.NS, qty: 10, buy_price: 1671.35}
+  - {ticker: SWIGGY.NS, qty: 52, buy_price: 374.58}
+  - {ticker: LICI.NS, qty: 20, buy_price: 482.4}
+  - {ticker: JIOFIN.NS, qty: 31, buy_price: 326.29}
+  - {ticker: CENTRALBK.NS, qty: 196, buy_price: 37.3}
+
+  # Crypto and physical gold, as of 2026-12-29
+  - {ticker: BTC-USD, qty: 0.00702048, buy_price: 4750673.95, buy_currency: INR}
+  - {ticker: GOLD-24K, qty: 28}      # coins; an 8 g coin is planned for early January 2027, not counted yet

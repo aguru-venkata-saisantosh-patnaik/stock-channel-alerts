@@ -14,6 +14,8 @@ from pathlib import Path
 import pandas as pd
 import yfinance as yf
 
+import requests
+
 from . import markets
 
 
@@ -140,6 +142,19 @@ def usd_inr(last: float | None) -> float | None:
         return float(_download(["INR=X"], "5d", attempts=2)["INR=X"].dropna().iloc[-1])
     except Exception as e:
         print(f"prices: USD/INR unavailable ({type(e).__name__}), using the last rate {last}")
+        return last
+
+
+def gold_inr_per_gram(last: float | None) -> float | None:
+    """Indian 24K gold: MCX's 1-gram contract (999 purity, import duty included, GST not); `last` if unavailable."""
+    try:
+        r = requests.post("https://scanner.tradingview.com/futures/scan", timeout=30,
+                          json={"symbols": {"tickers": ["MCX:GOLDPETAL1!"]}, "columns": ["close"]},
+                          headers={"accept": "application/json", "user-agent": "sigma-channel-watch/1.0"})
+        r.raise_for_status()
+        return float(r.json()["data"][0]["d"][0])
+    except Exception as e:
+        print(f"prices: gold price unavailable ({type(e).__name__}), using the last one {last}")
         return last
 
 

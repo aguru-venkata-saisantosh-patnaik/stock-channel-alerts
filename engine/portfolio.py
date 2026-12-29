@@ -12,7 +12,9 @@ import yaml
 
 from . import markets
 
-CURRENCY = {"US": "USD", "IN": "INR", "CRYPTO": "USD"}
+CURRENCY = {"US": "USD", "IN": "INR", "CRYPTO": "USD", "GOLD": "INR"}
+CLASSES = {"US": "US stocks", "IN": "Indian stocks", "CRYPTO": "Crypto", "GOLD": "Gold"}
+GOLD = "GOLD-24K"  # physical gold, in grams; not an exchange ticker
 
 
 def _number(x, name: str, positive: bool = True) -> float:
@@ -23,6 +25,38 @@ def _number(x, name: str, positive: bool = True) -> float:
 
 def _date(x) -> dt.date | None:
     return x if x is None or isinstance(x, dt.date) else dt.date.fromisoformat(str(x))
+
+
+def _currency(h: dict) -> str:
+    own = CURRENCY[_market(markets.normalize(h["ticker"]))]
+    c = h.get("buy_currency") or own
+    if c not in ("INR", "USD"):
+        raise ValueError(f"buy_currency must be INR or USD, not {c!r}")
+    return c
+
+
+def _market(ticker: str) -> str:
+    return "GOLD" if ticker == GOLD else markets.market_of(ticker)
+
+
+def set_entries(pf: dict, usd_inr: float | None) -> None:
+    """`entry` = the average buy price in the currency the holding is quoted in (None if unknown)."""
+    for h in pf["holdings"]:
+        quoted, price = CURRENCY[_market(h["ticker"])], h["buy_price"]
+        if price is not None and h["buy_currency"] != quoted:
+            price = None if not usd_inr else price / usd_inr if quoted == "USD" else price * usd_inr
+        h["entry"] = price
+
+
+def gold_row(inr_per_gram: float) -> dict:
+    """Stands in for a scanned stock: gold coins have a price but no channel."""
+    return {"ticker": GOLD, "name": "Gold (24K coins, grams)", "market": "GOLD", "price": round(inr_per_gram, 2),
+            "status": "NEUTRAL", "reason": "", "kind": "GOLD"}
+
+
+def tickers(pf: dict) -> list[str]:
+    """Holdings to scan like any stock."""
+    return [h["ticker"] for h in pf["holdings"] if h["ticker"] != GOLD]
 
 
 def load(path: Path) -> dict:
@@ -41,7 +75,9 @@ def load(path: Path) -> dict:
             out["holdings"].append({
                 "ticker": markets.normalize(h["ticker"]),
                 "qty": _number(h["qty"], "qty"),
-                "entry": _number(h["buy_price"], "buy_price"),
+                "buy_price": None if h.get("buy_price") is None else _number(h["buy_price"], "buy_price"),
+                "buy_currency": _currency(h),
+                "class": h.get("class"),
                 "date": _date(h.get("date")),
                 "target_pct": None if h.get("target_pct") is None else _number(h["target_pct"], "target_pct", positive=False),
             })
@@ -62,17 +98,21 @@ def is_empty(pf: dict) -> bool:
     return not pf["holdings"] and not any(pf["cash"].values())
 
 
+def take_profit(row: dict, h: dict) -> bool:
+    """At or above the regression line and in profit: the strategy never sells at a loss because of price."""
+    return (row.get("reg") is not None and row["price"] >= row["reg"] and not row.get("bad_history")
+            and h["entry"] is not None and row["price"] > h["entry"])
+
+
 def review_flags(row: dict, h: dict, today: dt.date, recheck_days: int) -> list[str]:
     """Reasons to look at a holding again, from the strategy's own rules."""
     flags = []
-    if row.get("reg") is not None and row["price"] >= row["reg"] and not row.get("bad_history"):
+    if take_profit(row, h):
         flags.append("Reached the take-profit line")
-    if row["status"] == "EXCLUDED":
+    if row.get("bad_history") or row.get("slope_pct_per_year", 1) <= 0:  # a buy line below zero only matters for buying
         flags.append(row["reason"])
     if h["date"] and (days := (today - h["date"]).days) >= recheck_days and days % recheck_days < 7:
         flags.append(f"Fundamental re-check due (held {days} days)")
-    if not row.get("rank") and not row.get("mine"):
-        flags.append("No longer on the watchlist")
     return flags
 
 
@@ -87,17 +127,22 @@ def summarize(pf: dict, by_ticker: dict, usd_inr: float, cfg: dict, today: dt.da
             problems.append(f"{h['ticker']}: no price found, check the ticker")
             continue
         rate = fx[CURRENCY[row["market"]]]
-        items.append((h, row, h["qty"] * row["price"] * rate, h["qty"] * h["entry"] * rate))
+        items.append((h, row, h["qty"] * row["price"] * rate, h["qty"] * h["entry"] * rate if h["entry"] else None))
     cash = sum(v * fx[c] for c, v in pf["cash"].items())
-    invested, cost = sum(i[2] for i in items), sum(i[3] for i in items)
+    invested = sum(i[2] for i in items)
+    known = [i for i in items if i[3] is not None]  # gain needs a buy price
+    cost, gain = sum(i[3] for i in known), sum(i[2] - i[3] for i in known)
     total = invested + cash
+    classes = Counter({"Cash": cash})
     rows = []
     for h, row, value, _ in items:
         weight = 100 * value / total
+        classes[h["class"] or CLASSES[row["market"]]] += value
         out = {
-            "ticker": h["ticker"], "qty": h["qty"], "buy_price": h["entry"],
+            "ticker": h["ticker"], "name": row["name"], "market": row["market"], "price": row["price"],
+            "qty": h["qty"], "buy_price": h["buy_price"], "buy_currency": h["buy_currency"],
             "date": h["date"].isoformat() if h["date"] else None,
-            "value_inr": round(value, 2), "gain_pct": round((row["price"] / h["entry"] - 1) * 100, 2),
+            "value_inr": round(value, 2), "gain_pct": round((row["price"] / h["entry"] - 1) * 100, 2) if h["entry"] else None,
             "weight_pct": round(weight, 2), "target_pct": h["target_pct"],
             "flags": review_flags(row, h, today, cfg["recheck_days"]),
         }
@@ -111,7 +156,9 @@ def summarize(pf: dict, by_ticker: dict, usd_inr: float, cfg: dict, today: dt.da
     rows.sort(key=lambda r: -r["value_inr"])
     return {
         "usd_inr": round(usd_inr, 4), "band_pct": pf["band"], "total_inr": round(total, 2), "cash_inr": round(cash, 2),
-        "invested_inr": round(invested, 2), "gain_inr": round(invested - cost, 2),
-        "gain_pct": round((invested / cost - 1) * 100, 2) if cost else None,
+        "invested_inr": round(invested, 2), "gain_inr": round(gain, 2),
+        "gain_pct": round(gain / cost * 100, 2) if cost else None,
+        "no_buy_price": [i[0]["ticker"] for i in items if i[3] is None],
+        "classes": [{"name": c, "value_inr": round(v, 2), "pct": round(100 * v / total, 2)} for c, v in classes.most_common() if v],
         "holdings": rows, "problems": problems,
     }

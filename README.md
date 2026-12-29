@@ -89,7 +89,9 @@ To add or remove a ticker, edit `my_tickers` and push. Indian tickers need Yahoo
 **Portfolio:** `portfolio.yml` holds your cash and holdings (quantity, average buy price, buy date and an optional target weight). It is public, like the rest of this repo. It drives:
 - the dashboard's **Portfolio** tab: value and gain in rupees, weights, drift from target, and the trade that would bring a holding back once it drifts more than `rebalance_band_pct` points,
 - take-profit alerts and the 90-day re-check reminders,
-- review flags: take-profit line reached, re-check due, channel no longer valid, no longer on the watchlist.
+- review flags: take-profit line reached, re-check due, channel no longer valid.
+
+Physical gold is `GOLD-24K` with the quantity in grams, valued at MCX's 1-gram gold contract (no GST or making charges). `buy_currency: INR` is for a dollar-priced holding bought in rupees, such as Bitcoin.
 
 A holding that is not on the watchlist is scanned anyway. A mistake in the file shows up as a failed health check.
 

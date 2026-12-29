@@ -28,8 +28,9 @@
   } catch (e) { /* storage blocked */ }
 
   const india = r => r.market === "IN";
-  const money = (v, r) => v == null ? "—" : (india(r) ? "₹" : "$") +
-    Number(v).toLocaleString(india(r) ? "en-IN" : undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const inRupees = r => india(r) || r.market === "GOLD";
+  const money = (v, r) => v == null ? "—" : (inRupees(r) ? "₹" : "$") +
+    Number(v).toLocaleString(inRupees(r) ? "en-IN" : undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const pct = v => v == null ? "—" : (v > 0 ? "+" : "") + Number(v).toFixed(1) + "%";
   const sig = v => v == null ? "—" : (v > 0 ? "+" : "") + Number(v).toFixed(2) + "σ";
   const lvl = v => (v > 0 ? "+" : "−") + Math.abs(v) + "σ";
@@ -147,10 +148,13 @@
       page = b.dataset.v;
       try { localStorage.setItem("sigma.page", page); } catch (e) { /* storage blocked */ }
       renderViews(); renderHidden();
-      const top = page === "portfolio" && data.portfolio && data.portfolio.holdings[0];
+      const top = page === "portfolio" && topHolding();
       if (top) select(top.ticker, false);
     });
   }
+
+  /* The largest holding that has a chart. */
+  const topHolding = () => ((data.portfolio || {}).holdings || []).find(h => data.stocks.some(s => s.ticker === h.ticker));
 
   /* With no holdings there is nothing to chart on the Portfolio page. */
   const renderHidden = () => {
@@ -168,7 +172,7 @@
     if (h.target_pct == null) return `<span class="sub2">no target set</span>`;
     if (h.trade_inr == null) return "Within band";
     const digits = r.market === "CRYPTO" ? 6 : 0, q = Number(h.trade_qty.toFixed(digits));
-    const unit = r.market === "CRYPTO" ? "" : q === 1 ? " share" : " shares";
+    const unit = r.market === "CRYPTO" ? "" : r.market === "GOLD" ? " g" : q === 1 ? " share" : " shares";
     return `<span class="act">${h.trade_inr > 0 ? "Add" : "Trim"} ${rupees(Math.abs(h.trade_inr))}</span>` +
       `<span class="sub2">${q ? "about " + count(q) + unit : "less than one share"}</span>`;
   }
@@ -186,31 +190,33 @@
     const targets = p.holdings.some(h => h.target_pct != null);
     const tiles = [
       ["Total value", rupees(p.total_inr), "", `Includes ${rupees(p.cash_inr)} cash`],
-      ["Gain", rupees(p.gain_inr), dir(p.gain_inr), p.gain_pct == null ? "No holdings" : `${pct(p.gain_pct)} on what you paid`],
+      ["Gain", rupees(p.gain_inr), dir(p.gain_inr), p.gain_pct == null ? "No buy prices" : `${pct(p.gain_pct)} on what you paid` + (p.no_buy_price.length ? ", without " + p.no_buy_price.map(t => t === "GOLD-24K" ? "gold" : t).join(", ") : "")],
       ["To rebalance", targets ? off : "—", "", targets ? `More than ${p.band_pct} points from target` : "No target weights set"],
       ["To review", review, "", "Flagged by your strategy rules"],
     ];
     const body = p.holdings.map(h => {
-      const r = data.stocks.find(s => s.ticker === h.ticker);
+      const r = data.stocks.find(s => s.ticker === h.ticker) || h;  // gold coins are not a scanned stock
+      const buy = h.buy_price == null ? "buy price?" : "at " + money(h.buy_price, { market: h.buy_currency === "INR" ? "IN" : "US" });
       return `<tr data-t="${esc(h.ticker)}" tabindex="0" class="${selected === h.ticker ? "sel" : ""}">
         <td><span class="tk">${symbol(h.ticker)}</span>${exTag(r)}<span class="nm">${esc(r.name)}</span></td>
-        <td class="num hide-s">${count(h.qty)}<span class="sub2">at ${money(h.buy_price, r)}</span></td>
+        <td class="num hide-s">${count(h.qty)}<span class="sub2">${buy}</span></td>
         <td class="num hide-s">${money(r.price, r)}<br><span class="chg ${dir(r.change_pct)}">${pct(r.change_pct)}</span></td>
         <td class="num">${rupees(h.value_inr)}<br><span class="chg ${dir(h.gain_pct)}">${pct(h.gain_pct)}</span></td>
         <td class="num">${h.weight_pct.toFixed(1)}%${h.target_pct == null ? "" : `<span class="sub2">target ${h.target_pct}% (${points(h.drift_pct)})</span>`}</td>
         <td>${tradeCell(h, r)}</td>
-        <td class="num">${sig(r.z)}<span class="sub2">${r.main_window ? r.main_window + "y channel" : "no channel"}</span></td>
+        <td class="num">${sig(r.z)}<span class="sub2">${r.main_window ? r.main_window + "y channel" : r === h ? "no channel" : "under 1 year"}</span></td>
         <td class="flags">${h.flags.map(f => `<span>${esc(f)}</span>`).join("") || "—"}</td>
       </tr>`;
     }).join("");
     el.innerHTML = `
       <div class="summary">${tiles.map(([k, v, cls, help]) =>
         `<div class="stat"><span class="k">${k}</span><span class="v ${cls}">${v}</span><span class="h">${esc(help)}</span></div>`).join("")}</div>
+      <dl class="facts mix">${p.classes.map(c => fact(esc(c.name), `${c.pct.toFixed(1)}%<span class="sub2">${rupees(c.value_inr)}</span>`)).join("")}</dl>
       <div class="list"><div class="table-scroll"><table>
         <thead><tr><th>Holding</th><th class="num hide-s">Quantity</th><th class="num hide-s">Price</th><th class="num">Value</th>
           <th class="num">Weight</th><th>Back to target</th><th class="num">Channel</th><th>Review</th></tr></thead>
         <tbody>${body || `<tr><td colspan="8" class="empty">Only cash so far.</td></tr>`}</tbody></table></div></div>
-      <p class="chart-note">Values in rupees at ${money(p.usd_inr, { market: "IN" })} per dollar; gains leave out currency moves, dividends, tax and fees.
+      <p class="chart-note">Values in rupees at ${money(p.usd_inr, { market: "IN" })} per dollar; gains leave out dividends, tax and fees, and for dollar holdings currency moves too. Gold uses the MCX 1-gram price, without GST or making charges.
         "Back to target" is arithmetic from the target weights you set, not a recommendation.</p>`;
     el.querySelectorAll("tr[data-t]").forEach(tr => {
       tr.onclick = () => select(tr.dataset.t, true);
@@ -436,7 +442,7 @@
     if (!data || !data.stocks) return;
     renderHealth(); renderMeta(); renderViews(); renderHidden(); renderPortfolio(); renderMarket(); renderLookback(); renderSummary(); renderChips(); renderRows();
     const keep = selected && data.stocks.some(s => s.ticker === selected);
-    const held = page === "portfolio" && data.portfolio && data.portfolio.holdings[0];
+    const held = page === "portfolio" && topHolding();
     const pick = keep ? selected : held ? held.ticker : firstPick();
     if (pick) select(pick, false);
   }
