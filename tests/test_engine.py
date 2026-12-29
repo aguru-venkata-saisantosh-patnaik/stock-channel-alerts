@@ -213,6 +213,33 @@ holdings:
     assert portfolio.load(ROOT / "portfolio.yml")["problems"] == []
 
 
+
+def test_loans():
+    d = dt.date
+    one_lakh = lambda on: round(sum(portfolio.accrue(100000, 0, d(2026, 1, 1), d(2026, 1, 1), 0.08, on)), 2)
+    assert [one_lakh(d(y, 1, 1)) for y in (2027, 2028, 2029)] == [108000, 116640, 125971.2]  # compounds at each year end
+    assert one_lakh(d(2026, 7, 2)) == round(100000 + 8000 * 182 / 365, 2)  # simple within the year
+    # stopping at a date in between and going on gives the same result
+    b, i = portfolio.accrue(100000, 0, d(2026, 1, 1), d(2026, 1, 1), 0.08, d(2027, 5, 5))
+    assert abs(sum(portfolio.accrue(b, i, d(2027, 5, 5), d(2026, 1, 1), 0.08, d(2028, 9, 9))) - one_lakh(d(2028, 9, 9))) < 0.01
+    with tempfile.TemporaryDirectory() as t:
+        f = Path(t) / "p.yml"
+        f.write_text("""
+cash: {INR: 50000}
+loans:
+  - {name: A, borrowed: 1000, started: 2025-01-01, rate_pct: 10}
+  - {name: B, borrowed: 5000, started: 2026-01-01, rate_pct: 8, as_of: 2026-02-01, balance: 5000, interest: 25}
+  - {name: C, borrowed: 100, rate_pct: 8}
+""")
+        pf = portfolio.load(f)
+    assert len(pf["loans"]) == 2 and "started is missing" in pf["problems"][0]
+    s = portfolio.summarize(pf, {}, 100.0, CFG, d(2026, 2, 1))
+    b, a = s["loans"]  # largest first
+    assert (b["owed_inr"], b["interest_inr"], b["per_year_inr"], b["year_end"]) == (5025, 25, 400, "2027-01-01")
+    assert a["owed_inr"] == round(1100 + 110 * 31 / 365, 2) and a["borrowed_inr"] == 1000 and a["year_end"] == "2027-01-01"
+    assert s["net_inr"] == round(50000 - s["owed_inr"], 2)
+
+
 def test_recent_holes():
     days = pd.bdate_range(end="2026-11-20", periods=60)
     c = pd.DataFrame({f"T{i}": np.arange(60.0) + 1 for i in range(20)}, index=days)

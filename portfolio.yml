@@ -43,3 +43,16 @@ holdings:
   # Crypto and physical gold, as of 2026-12-29
   - {ticker: BTC-USD, qty: 0.00702048, buy_price: 4750673.95, buy_currency: INR}
   - {ticker: GOLD-24K, qty: 28}      # coins; an 8 g coin is planned for early January 2027, not counted yet
+
+# Money borrowed to invest, as of 2026-12-29. Simple interest that joins the balance on each anniversary of `started`.
+#   borrowed   taken minus repaid
+#   balance    what interest runs on (borrowed plus interest from past years) and
+#   interest   interest since the last anniversary, both on the `as_of` date (the last change); left out when nothing changed since `started`
+# After taking or repaying money, copy the new row's date, balance and interest here. No lenders' names: this file is public.
+loans:
+  - {name: Loan 1, borrowed: 600000, started: 2026-05-22, rate_pct: 8}
+  - {name: Loan 2, borrowed: 104175, started: 2026-04-08, rate_pct: 8}
+  - {name: Loan 3, borrowed: 102500, started: 2026-05-14, rate_pct: 8, as_of: 2026-07-13, balance: 102500, interest: 3594.79}
+  - {name: Loan 4, borrowed: 21500, started: 2025-06-20, rate_pct: 8, as_of: 2026-01-24, balance: 21500, interest: 328.11}
+  - {name: Loan 5, borrowed: 12000, started: 2025-04-30, rate_pct: 8, as_of: 2026-12-23, balance: 12753.10, interest: 896.85}
+  - {name: Loan 6, borrowed: 10000, started: 2026-08-06, rate_pct: 8}

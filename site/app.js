@@ -188,8 +188,13 @@
     const off = p.holdings.filter(h => h.trade_inr != null).length;
     const review = p.holdings.filter(h => h.flags.length).length;
     const targets = p.holdings.some(h => h.target_pct != null);
+    const perYear = p.loans.reduce((s, l) => s + l.per_year_inr, 0);
     const tiles = [
       ["Total value", rupees(p.total_inr), "", `Includes ${rupees(p.cash_inr)} cash`],
+      ...(p.loans.length ? [
+        ["Loans owed", rupees(p.owed_inr), "", `Interest adds about ${rupees(perYear)} a year`],
+        ["Left after loans", rupees(p.net_inr), dir(p.net_inr), "Total value minus loans owed"],
+      ] : []),
       ["Gain", rupees(p.gain_inr), dir(p.gain_inr), p.gain_pct == null ? "No buy prices" : `${pct(p.gain_pct)} on what you paid` + (p.no_buy_price.length ? ", without " + p.no_buy_price.map(t => t === "GOLD-24K" ? "gold" : t).join(", ") : "")],
       ["To rebalance", targets ? off : "—", "", targets ? `More than ${p.band_pct} points from target` : "No target weights set"],
       ["To review", review, "", "Flagged by your strategy rules"],
@@ -208,8 +213,18 @@
         <td class="flags">${h.flags.map(f => `<span>${esc(f)}</span>`).join("") || "—"}</td>
       </tr>`;
     }).join("");
+    const sum = k => rupees(p.loans.reduce((s, l) => s + l[k], 0));
+    const loans = !p.loans.length ? "" : `
+      <div class="list"><div class="table-scroll"><table class="loans">
+        <thead><tr><th>Loan</th><th class="num">Owed today</th><th class="num">Borrowed</th><th class="num">Interest so far</th>
+          <th class="num">Interest a year</th><th class="num">Next year end</th></tr></thead>
+        <tbody>${p.loans.map(l => `<tr><td><span class="tk">${esc(l.name)}</span><span class="nm">${l.rate_pct}% a year</span></td>
+          <td class="num">${rupees(l.owed_inr)}</td><td class="num">${rupees(l.borrowed_inr)}</td><td class="num">${rupees(l.interest_inr)}</td>
+          <td class="num">${rupees(l.per_year_inr)}</td><td class="num">${esc(l.year_end)}</td></tr>`).join("")}
+          <tr class="total"><td>Total</td><td class="num">${sum("owed_inr")}</td><td class="num">${sum("borrowed_inr")}</td><td class="num">${sum("interest_inr")}</td><td class="num">${sum("per_year_inr")}</td><td></td></tr></tbody></table></div></div>
+      <p class="chart-note">Loan interest is simple within a year and joins the balance at each loan's year end.</p>`;
     el.innerHTML = `
-      <div class="summary">${tiles.map(([k, v, cls, help]) =>
+      <div class="summary ${p.loans.length ? "six" : ""}">${tiles.map(([k, v, cls, help]) =>
         `<div class="stat"><span class="k">${k}</span><span class="v ${cls}">${v}</span><span class="h">${esc(help)}</span></div>`).join("")}</div>
       <dl class="facts mix">${p.classes.map(c => fact(esc(c.name), `${c.pct.toFixed(1)}%<span class="sub2">${rupees(c.value_inr)}</span>`)).join("")}</dl>
       <div class="list"><div class="table-scroll"><table>
@@ -217,7 +232,7 @@
           <th class="num">Weight</th><th>Back to target</th><th class="num">Channel</th><th>Review</th></tr></thead>
         <tbody>${body || `<tr><td colspan="8" class="empty">Only cash so far.</td></tr>`}</tbody></table></div></div>
       <p class="chart-note">Values in rupees at ${money(p.usd_inr, { market: "IN" })} per dollar; gains leave out dividends, tax and fees, and for dollar holdings currency moves too. Gold uses the MCX 1-gram price, without GST or making charges.
-        "Back to target" is arithmetic from the target weights you set, not a recommendation.</p>`;
+        "Back to target" is arithmetic from the target weights you set, not a recommendation.</p>${loans}`;
     el.querySelectorAll("tr[data-t]").forEach(tr => {
       tr.onclick = () => select(tr.dataset.t, true);
       tr.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(tr.dataset.t, true); } };

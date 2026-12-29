@@ -171,6 +171,7 @@ tbody tr.sel { background: var(--tp-bg); }
 [data-view="signals"] > .portfolio, [data-view="portfolio"] > :is(#market, .summary, .list) { display: none; }
 .portfolio { display: grid; gap: 12px; min-width: 0; }
 .portfolio .stat { cursor: default; }
+@media (min-width: 721px) { .portfolio .summary.six { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .portfolio .stat:hover { border-color: var(--line); }
 .portfolio .stat .v { font-size: 22px; }
 .portfolio .stat .v.up { color: var(--buy); } .portfolio .stat .v.dn { color: var(--bad); }
@@ -179,6 +180,8 @@ tbody tr.sel { background: var(--tp-bg); }
 .portfolio .sub2 { display: block; font: 12px var(--f-body); color: var(--muted); }
 .portfolio .flags { white-space: normal; min-width: 140px; font-size: 12px; }
 .portfolio .flags span { display: block; }
+.portfolio .loans tbody tr { cursor: default; }
+.portfolio .loans .total td { font-weight: 600; }
 .portfolio .act { font-weight: 600; }
 .portfolio pre { font: 12px/1.6 var(--f-mono); text-align: left; background: var(--bg); padding: 12px; border-radius: 8px; overflow-x: auto; margin: 12px 0 0; }
 

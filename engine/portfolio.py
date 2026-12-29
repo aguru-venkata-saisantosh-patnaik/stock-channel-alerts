@@ -59,9 +59,61 @@ def tickers(pf: dict) -> list[str]:
     return [h["ticker"] for h in pf["holdings"] if h["ticker"] != GOLD]
 
 
+def _anniversary(started: dt.date, n: int) -> dt.date:
+    try:
+        return started.replace(year=started.year + n)
+    except ValueError:  # 29 February
+        return started.replace(year=started.year + n, day=28)
+
+
+def accrue(balance: float, interest: float, since: dt.date, started: dt.date, rate: float, on: dt.date) -> tuple[float, float]:
+    """(balance, interest not yet added) on a date, from their values on `since`.
+
+    Simple interest within a loan year; on each anniversary of `started` the interest joins the balance,
+    so 100,000 at 8% is 108,000 after one year and 116,640 after two.
+    """
+    n = 0
+    while _anniversary(started, n + 1) <= since:
+        n += 1
+    while True:
+        begin, end = _anniversary(started, n), _anniversary(started, n + 1)
+        until = min(on, end)
+        interest += balance * rate * (until - since).days / (end - begin).days
+        if on < end:
+            return balance, interest
+        balance, interest, since, n = balance + interest, 0.0, end, n + 1
+
+
+def _loan(l: dict) -> dict:
+    borrowed, started = _number(l["borrowed"], "borrowed"), _date(l["started"])
+    if started is None:
+        raise ValueError("started must be a date")
+    as_of = _date(l.get("as_of")) or started
+    if as_of < started:
+        raise ValueError("as_of is before started")
+    return {"name": str(l["name"]), "borrowed": borrowed, "started": started, "as_of": as_of,
+            "rate_pct": _number(l["rate_pct"], "rate_pct", positive=False),
+            "balance": _number(l.get("balance", borrowed), "balance"),
+            "interest": _number(l.get("interest", 0), "interest", positive=False)}
+
+
+def loan_rows(loans: list[dict], today: dt.date) -> list[dict]:
+    rows = []
+    for l in loans:
+        rate = l["rate_pct"] / 100
+        balance, interest = accrue(l["balance"], l["interest"], l["as_of"], l["started"], rate, max(today, l["as_of"]))
+        n = 1
+        while _anniversary(l["started"], n) <= today:
+            n += 1
+        rows.append({"name": l["name"], "borrowed_inr": round(l["borrowed"], 2), "rate_pct": l["rate_pct"],
+                     "interest_inr": round(balance + interest - l["borrowed"], 2), "owed_inr": round(balance + interest, 2),
+                     "per_year_inr": round(balance * rate, 2), "year_end": _anniversary(l["started"], n).isoformat()})
+    return sorted(rows, key=lambda r: -r["owed_inr"])
+
+
 def load(path: Path) -> dict:
     """portfolio.yml, checked. A bad line is left out and reported in `problems` instead of stopping the scan."""
-    out = {"cash": {}, "band": 5.0, "holdings": [], "problems": []}
+    out = {"cash": {}, "band": 5.0, "holdings": [], "loans": [], "problems": []}
     try:
         raw = (yaml.safe_load(path.read_text()) if path.exists() else None) or {}
         out["cash"] = {c: _number(v, f"cash {c}", positive=False) for c, v in (raw.get("cash") or {}).items()}
@@ -85,6 +137,13 @@ def load(path: Path) -> dict:
             out["problems"].append(f"{h}: {e.args[0]} is missing")
         except (ValueError, TypeError) as e:
             out["problems"].append(f"{h}: {e}")
+    for l in raw.get("loans") or []:
+        try:
+            out["loans"].append(_loan(l))
+        except KeyError as e:
+            out["problems"].append(f"{l}: {e.args[0]} is missing")
+        except (ValueError, TypeError) as e:
+            out["problems"].append(f"{l}: {e}")
     twice = [t for t, n in Counter(h["ticker"] for h in out["holdings"]).items() if n > 1]
     if twice:  # alerts and weights are per ticker
         out["problems"].append(f"listed more than once, combine into one line: {', '.join(twice)}")
@@ -154,11 +213,14 @@ def summarize(pf: dict, by_ticker: dict, usd_inr: float, cfg: dict, today: dt.da
                 out["trade_qty"] = round(abs(out["trade_inr"]) / value * h["qty"], 6)
         rows.append(out)
     rows.sort(key=lambda r: -r["value_inr"])
+    loans = loan_rows(pf["loans"], today)
+    owed = sum(l["owed_inr"] for l in loans)
     return {
         "usd_inr": round(usd_inr, 4), "band_pct": pf["band"], "total_inr": round(total, 2), "cash_inr": round(cash, 2),
         "invested_inr": round(invested, 2), "gain_inr": round(gain, 2),
         "gain_pct": round(gain / cost * 100, 2) if cost else None,
         "no_buy_price": [i[0]["ticker"] for i in items if i[3] is None],
         "classes": [{"name": c, "value_inr": round(v, 2), "pct": round(100 * v / total, 2)} for c, v in classes.most_common() if v],
+        "loans": loans, "owed_inr": round(owed, 2), "net_inr": round(total - owed, 2),
         "holdings": rows, "problems": problems,
     }

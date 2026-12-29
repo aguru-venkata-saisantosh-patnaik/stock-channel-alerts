@@ -91,6 +91,8 @@ To add or remove a ticker, edit `my_tickers` and push. Indian tickers need Yahoo
 - take-profit alerts and the 90-day re-check reminders,
 - review flags: take-profit line reached, re-check due, channel no longer valid.
 
+Loans go under `loans`: simple interest within a year, added to the balance at each loan's year end. The tab shows what is owed and what is left after the loans.
+
 Physical gold is `GOLD-24K` with the quantity in grams, valued at MCX's 1-gram gold contract (no GST or making charges). `buy_currency: INR` is for a dollar-priced holding bought in rupees, such as Bitcoin.
 
 A holding that is not on the watchlist is scanned anyway. A mistake in the file shows up as a failed health check.
