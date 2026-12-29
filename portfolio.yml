@@ -1,8 +1,9 @@
 # Your holdings, shown in the dashboard's Portfolio tab and used for take-profit and re-check alerts.
 # This file and the dashboard are public: anyone with the link can see it. No account numbers or other people's names here.
 
-# INR: crypto wallet. USD: US brokerage.
-cash: {INR: 16470, USD: 825}
+# INR: 16,470 in the crypto wallet + 100,000 in the bank, set aside for a gold coin. USD: US brokerage.
+# When the coin is bought: take the 100,000 off here and add its grams to GOLD-24K below.
+cash: {INR: 116470, USD: 825}
 
 # Suggest a trade back to target when a holding drifts this many percentage points from its target weight
 rebalance_band_pct: 5
@@ -12,6 +13,7 @@ rebalance_band_pct: 5
 #   buy_price   average per share, in the stock's own currency unless buy_currency says otherwise
 #   date        buy date, needed for the 90-day re-check reminder
 #   target_pct  share of the whole portfolio, cash included
+#   target_qty  a quantity to build up to, with an optional target_by date
 #   class       overrides the asset mix group (US stocks, Indian stocks, Crypto, Gold)
 # Everything except ticker and qty is optional.
 holdings:
@@ -42,7 +44,7 @@ holdings:
 
   # Crypto and physical gold, as of 2026-12-29
   - {ticker: BTC-USD, qty: 0.00702048, buy_price: 4750673.95, buy_currency: INR}
-  - {ticker: GOLD-24K, qty: 28}      # coins; an 8 g coin is planned for early January 2027, not counted yet
+  - {ticker: GOLD-24K, qty: 28, target_qty: 44, target_by: 2027-12-31}      # coins; two more of 8 g planned for 2027
 
 # Money borrowed to invest, as of 2026-12-29. Simple interest that joins the balance on each anniversary of `started`.
 #   borrowed   taken minus repaid
@@ -52,7 +54,7 @@ holdings:
 loans:
   - {name: Loan 1, borrowed: 600000, started: 2026-05-22, rate_pct: 8}
   - {name: Loan 2, borrowed: 104175, started: 2026-04-08, rate_pct: 8}
-  - {name: Loan 3, borrowed: 102500, started: 2026-05-14, rate_pct: 8, as_of: 2026-07-13, balance: 102500, interest: 3594.79}
+  - {name: Loan 3, borrowed: 102500, started: 2026-05-14, rate_pct: 8, as_of: 2026-07-13, balance: 102500, interest: 1094.79}
   - {name: Loan 4, borrowed: 21500, started: 2025-06-20, rate_pct: 8, as_of: 2026-01-24, balance: 21500, interest: 328.11}
   - {name: Loan 5, borrowed: 12000, started: 2025-04-30, rate_pct: 8, as_of: 2026-12-23, balance: 12753.10, interest: 896.85}
   - {name: Loan 6, borrowed: 10000, started: 2026-08-06, rate_pct: 8}

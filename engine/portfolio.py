@@ -131,6 +131,8 @@ def load(path: Path) -> dict:
                 "buy_currency": _currency(h),
                 "class": h.get("class"),
                 "date": _date(h.get("date")),
+                "target_qty": None if h.get("target_qty") is None else _number(h["target_qty"], "target_qty"),
+                "target_by": _date(h.get("target_by")),
                 "target_pct": None if h.get("target_pct") is None else _number(h["target_pct"], "target_pct", positive=False),
             })
         except KeyError as e:
@@ -202,7 +204,8 @@ def summarize(pf: dict, by_ticker: dict, usd_inr: float, cfg: dict, today: dt.da
             "qty": h["qty"], "buy_price": h["buy_price"], "buy_currency": h["buy_currency"],
             "date": h["date"].isoformat() if h["date"] else None,
             "value_inr": round(value, 2), "gain_pct": round((row["price"] / h["entry"] - 1) * 100, 2) if h["entry"] else None,
-            "weight_pct": round(weight, 2), "target_pct": h["target_pct"],
+            "weight_pct": round(weight, 2), "target_pct": h["target_pct"], "target_qty": h["target_qty"],
+            "target_by": h["target_by"].isoformat() if h["target_by"] else None,
             "flags": review_flags(row, h, today, cfg["recheck_days"]),
         }
         if h["target_pct"] is not None:
@@ -215,6 +218,7 @@ def summarize(pf: dict, by_ticker: dict, usd_inr: float, cfg: dict, today: dt.da
     rows.sort(key=lambda r: -r["value_inr"])
     loans = loan_rows(pf["loans"], today)
     owed = sum(l["owed_inr"] for l in loans)
+    coins = sum(r["value_inr"] for r in rows if r["ticker"] == GOLD)
     return {
         "usd_inr": round(usd_inr, 4), "band_pct": pf["band"], "total_inr": round(total, 2), "cash_inr": round(cash, 2),
         "invested_inr": round(invested, 2), "gain_inr": round(gain, 2),
@@ -222,5 +226,6 @@ def summarize(pf: dict, by_ticker: dict, usd_inr: float, cfg: dict, today: dt.da
         "no_buy_price": [i[0]["ticker"] for i in items if i[3] is None],
         "classes": [{"name": c, "value_inr": round(v, 2), "pct": round(100 * v / total, 2)} for c, v in classes.most_common() if v],
         "loans": loans, "owed_inr": round(owed, 2), "net_inr": round(total - owed, 2),
+        "net_without_coins_inr": round(total - owed - coins, 2) if coins else None,
         "holdings": rows, "problems": problems,
     }

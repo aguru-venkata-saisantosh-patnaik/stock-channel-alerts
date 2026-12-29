@@ -169,6 +169,11 @@
 
   /* What it takes to get back to the target weight, once the drift is outside the band. */
   function tradeCell(h, r) {
+    if (h.target_qty != null) {
+      const left = Number((h.target_qty - h.qty).toFixed(6)), u = r.market === "GOLD" ? " g" : "";
+      return (left > 0 ? `<span class="act">${count(left)}${u} to go</span>` : "Reached") +
+        `<span class="sub2">target ${count(h.target_qty)}${u}${h.target_by ? " by " + esc(h.target_by) : ""}</span>`;
+    }
     if (h.target_pct == null) return `<span class="sub2">no target set</span>`;
     if (h.trade_inr == null) return "Within band";
     const digits = r.market === "CRYPTO" ? 6 : 0, q = Number(h.trade_qty.toFixed(digits));
@@ -193,7 +198,7 @@
       ["Total value", rupees(p.total_inr), "", `Includes ${rupees(p.cash_inr)} cash`],
       ...(p.loans.length ? [
         ["Loans owed", rupees(p.owed_inr), "", `Interest adds about ${rupees(perYear)} a year`],
-        ["Left after loans", rupees(p.net_inr), dir(p.net_inr), "Total value minus loans owed"],
+        ["Left after loans", rupees(p.net_inr), dir(p.net_inr), p.net_without_coins_inr == null ? "Total value minus loans owed" : `${rupees(p.net_without_coins_inr)} if gold coins are not counted`],
       ] : []),
       ["Gain", rupees(p.gain_inr), dir(p.gain_inr), p.gain_pct == null ? "No buy prices" : `${pct(p.gain_pct)} on what you paid` + (p.no_buy_price.length ? ", without " + p.no_buy_price.map(t => t === "GOLD-24K" ? "gold" : t).join(", ") : "")],
       ["To rebalance", targets ? off : "—", "", targets ? `More than ${p.band_pct} points from target` : "No target weights set"],

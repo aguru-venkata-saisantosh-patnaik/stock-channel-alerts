@@ -179,7 +179,7 @@ holdings:
   - {ticker: reliance.ns, qty: 10, buy_price: 800, date: 2026-08-20, target_pct: 10}
   - {ticker: MSFT, qty: 2, buy_price: 300, target_pct: 60}
   - {ticker: BTC-USD, qty: 0.001, buy_price: 5000000, buy_currency: INR}
-  - {ticker: GOLD-24K, qty: 2}
+  - {ticker: GOLD-24K, qty: 2, target_qty: 5, target_by: 2027-12-31}
   - {ticker: OLD, qty: -1, buy_price: 5}
   - {ticker: NOPRICE, qty: 1, buy_price: 5}
 """)
@@ -195,12 +195,14 @@ holdings:
     # 10,000 + 80,000 + 4,000 + 6,000 of gold invested; 10,000 + 100 * 100 cash
     assert (s["invested_inr"], s["cash_inr"], s["total_inr"]) == (100000, 20000, 120000)
     assert s["gain_inr"] == (10000 - 8000) + (80000 - 60000) + (4000 - 5000)  # gold has no buy price
+    assert (s["net_inr"], s["net_without_coins_inr"]) == (120000, 114000)  # no loans; 6,000 of coins
     assert s["no_buy_price"] == ["GOLD-24K"] and s["gain_pct"] == round(21000 / 73000 * 100, 2)
     assert {c["name"]: c["value_inr"] for c in s["classes"]} == \
         {"US stocks": 80000, "Cash": 20000, "Indian stocks": 10000, "Gold": 6000, "Crypto": 4000}
     r = {x["ticker"]: x for x in s["holdings"]}
     assert "trade_inr" not in r["RELIANCE.NS"] and abs(r["RELIANCE.NS"]["drift_pct"] + 1.67) < 0.01  # inside the band
     assert r["RELIANCE.NS"]["flags"] == ["Fundamental re-check due (held 92 days)"]
+    assert (r["GOLD-24K"]["target_qty"], r["GOLD-24K"]["target_by"], r["MSFT"]["target_qty"]) == (5, "2027-12-31", None)
     m = r["MSFT"]  # 66.7% against a 60% target: trim 80,000 - 72,000
     assert abs(m["trade_inr"] + 8000) < 1 and abs(m["trade_qty"] - 0.2) < 1e-6
     assert m["flags"] == ["Reached the take-profit line"]
