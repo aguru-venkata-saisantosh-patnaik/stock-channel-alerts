@@ -219,6 +219,10 @@ def summarize(pf: dict, by_ticker: dict, usd_inr: float, cfg: dict, today: dt.da
     rows.sort(key=lambda r: -r["value_inr"])
     loans = loan_rows(pf["loans"], today)
     owed = sum(l["owed_inr"] for l in loans)
+    investing = total - pf["gold_money"] - sum(i[2] for i in items if i[0]["ticker"] == GOLD)
+    for l in loans:  # everyone's part of the investments, in proportion to what they are owed
+        l["share_inr"] = round(investing * l["owed_inr"] / owed, 2)
+        l["to_pay_inr"] = round(l["owed_inr"] - l["share_inr"], 2)
     return {
         "usd_inr": round(usd_inr, 4), "band_pct": pf["band"], "total_inr": round(total, 2), "cash_inr": round(cash, 2),
         "invested_inr": round(invested, 2), "gain_inr": round(gain, 2),
@@ -226,6 +230,7 @@ def summarize(pf: dict, by_ticker: dict, usd_inr: float, cfg: dict, today: dt.da
         "no_buy_price": [i[0]["ticker"] for i in items if i[3] is None],
         "classes": [{"name": c, "value_inr": round(v, 2), "pct": round(100 * v / total, 2)} for c, v in classes.most_common() if v],
         "loans": loans, "owed_inr": round(owed, 2), "net_inr": round(total - owed, 2),
+        "investing_inr": round(investing, 2), "to_pay_inr": round(owed - investing, 2),  # without gold coins and gold money
         "gold_money_inr": round(pf["gold_money"], 2),
         "holdings": rows, "problems": problems,
     }

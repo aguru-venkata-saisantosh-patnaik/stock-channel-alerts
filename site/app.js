@@ -200,10 +200,11 @@
       ["Total value", rupees(p.total_inr), "", `Includes ${rupees(p.cash_inr)} cash` + (p.gold_money_inr ? ` and ${rupees(p.gold_money_inr)} kept for gold` : "")],
       ...(p.loans.length ? [
         ["Loans owed", rupees(p.owed_inr), "", `Interest adds about ${rupees(perYear)} a year`],
-        ["Left after loans", rupees(p.net_inr), dir(p.net_inr), "Total value minus loans owed"],
+        [p.to_pay_inr > 0 ? "Still to pay back" : "Ahead of your loans", rupees(Math.abs(p.to_pay_inr)), p.to_pay_inr > 0 ? "dn" : "up", `Loans owed minus your ${rupees(p.investing_inr)} in stocks, funds, Bitcoin and cash. Gold is yours, so it is not used`],
+        ["Left after loans, with gold", rupees(p.net_inr), dir(p.net_inr), "Total value minus loans owed"],
       ] : []),
       ["Gain", rupees(p.gain_inr), dir(p.gain_inr), p.gain_pct == null ? "No buy prices" : `${pct(p.gain_pct)} on what you paid` + (p.no_buy_price.length ? ", without " + p.no_buy_price.map(t => t === "GOLD-24K" ? "gold" : t).join(", ") : "")],
-      ["To rebalance", targets ? off : "—", "", targets ? `More than ${p.band_pct} points from target` : "No target weights set"],
+      ...(targets ? [["To rebalance", off, "", `More than ${p.band_pct} points from target`]] : []),
       ["To review", review, "", "Flagged by your strategy rules"],
     ];
     const body = p.holdings.map(h => {
@@ -223,13 +224,13 @@
     const sum = k => rupees(p.loans.reduce((s, l) => s + l[k], 0));
     const loans = !p.loans.length ? "" : `
       <div class="list"><div class="table-scroll"><table class="loans">
-        <thead><tr><th>Lender</th><th class="num">Owed today</th><th class="num">Borrowed</th><th class="num">Interest so far</th>
+        <thead><tr><th>Lender</th><th class="num">Owed today</th><th class="num">Their share of investments</th><th class="num">Still to pay back</th><th class="num">Borrowed</th><th class="num">Interest so far</th>
           <th class="num">Interest a year</th><th class="num">Next year end</th></tr></thead>
         <tbody>${p.loans.map(l => `<tr><td><span class="tk">${esc(l.name)}</span><span class="nm">${l.rate_pct}% a year</span></td>
-          <td class="num">${rupees(l.owed_inr)}</td><td class="num">${rupees(l.borrowed_inr)}</td><td class="num">${rupees(l.interest_inr)}</td>
+          <td class="num">${rupees(l.owed_inr)}</td><td class="num">${rupees(l.share_inr)}</td><td class="num">${rupees(l.to_pay_inr)}</td><td class="num">${rupees(l.borrowed_inr)}</td><td class="num">${rupees(l.interest_inr)}</td>
           <td class="num">${rupees(l.per_year_inr)}</td><td class="num">${esc(l.year_end)}</td></tr>`).join("")}
-          <tr class="total"><td>Total</td><td class="num">${sum("owed_inr")}</td><td class="num">${sum("borrowed_inr")}</td><td class="num">${sum("interest_inr")}</td><td class="num">${sum("per_year_inr")}</td><td></td></tr></tbody></table></div></div>
-      <p class="chart-note">Loan interest is simple within a year and joins the balance at each loan's year end.</p>`;
+          <tr class="total"><td>Total</td><td class="num">${sum("owed_inr")}</td><td class="num">${sum("share_inr")}</td><td class="num">${sum("to_pay_inr")}</td><td class="num">${sum("borrowed_inr")}</td><td class="num">${sum("interest_inr")}</td><td class="num">${sum("per_year_inr")}</td><td></td></tr></tbody></table></div></div>
+      <p class="chart-note">Your stocks, funds, Bitcoin and cash are shared among the lenders by how much each is owed; what their share does not cover is still to pay back. Gold coins and money for gold are left out. Loan interest is simple within a year and joins the balance at each loan's year end.</p>`;
     el.innerHTML = `
       <div class="summary ${p.loans.length ? "six" : ""}">${tiles.map(([k, v, cls, help]) =>
         `<div class="stat"><span class="k">${k}</span><span class="v ${cls}">${v}</span><span class="h">${esc(help)}</span></div>`).join("")}</div>
@@ -248,10 +249,9 @@
 
   /* ---------- budget ----------
      Private: the page holds no figures. They live in the artifact's own database (opts.budgetStore), which only its owner can read.
-     { year, income: [{name, v[12]}], spending: [...], repay: [{name, to, v[12]}], gold: v[12], done: v[12], newLoan: {name, amount, month, rate_pct} }
-     repay.to: "portfolio" (goes back into investments), "new" (the planned loan), a lender's name, or "" */
+     { year, income: [{name, v[12]}], spending: [...], repay: [{name, to, v[12]}], gold: v[12] in grams, done: v[12] }
+     repay.to: "portfolio" (goes back into investments), a lender's name, or "" */
   const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  const DAY = 86400000;
   const zeros = () => Array(12).fill(0);
   const totals = rows => MON.map((_, i) => rows.reduce((s, r) => s + (r.v[i] || 0), 0));
   const running = v => { let s = 0; return v.map(x => s += x); };
@@ -293,23 +293,24 @@
       });
     }
 
-    const n = b.newLoan || { amount: 0, month: 0, rate_pct: 0 }, ns = { bal: 0, int: 0 }, toNew = paidTo("new");
-    const newLoan = ends.map((e, i) => {
-      if (i === n.month) ns.bal = n.amount;
-      ns.int += ns.bal * n.rate_pct / 100 * new Date(e).getUTCDate() / 365;
-      if (n.amount) pay(ns, toNew[i], n.name || "New loan", i);
-      return ns.bal + ns.int;
-    });
-
-    const coins = p.holdings.find(h => h.ticker === "GOLD-24K") || { qty: 0, value_inr: 0 };
-    let inv = p.total_inr - coins.value_inr - p.gold_money_inr, grams = coins.qty;
-    const back = paidTo("portfolio"), invest = zeros(), gold = zeros();
+    // Gold is paid from the money kept for it first, then from the investments.
+    const coins = p.holdings.find(h => h.ticker === "GOLD-24K") || { qty: 0, price: 0 };
+    let inv = p.investing_inr, grams = coins.qty, goldMoney = p.gold_money_inr, fromSalary = 0;
+    const back = paidTo("portfolio"), lenders = totals(b.repay.filter(r => p.loans.some(l => l.name === r.to)));
+    const invest = zeros(), gold = zeros(), goldPaid = zeros();
     MON.forEach((_, i) => {
-      if (!done[i]) { inv += back[i] + left[i]; grams += (b.gold || [])[i] || 0; }
+      if (!done[i]) {
+        const g = b.gold[i] || 0, cost = g * coins.price, kept = Math.min(goldMoney, cost);
+        goldMoney -= kept; goldPaid[i] = cost - kept; grams += g;
+        inv += back[i] + left[i] - goldPaid[i];
+        fromSalary += back[i] + left[i] + lenders[i];
+      }
       invest[i] = inv; gold[i] = grams;
     });
+    const toPay = loans.map((x, i) => x - invest[i]), even = toPay.findIndex((x, i) => !past[i] && x <= 0);
+    running(goldPaid).forEach((x, i) => { if (goldPaid[i] && x > leftSoFar[i]) warnings.push(`Gold in ${MON[i]}: it costs ${rupees(x - Math.max(0, leftSoFar[i]))} more than you have left over by then, so that part would come out of your investments.`); });
     leftSoFar.forEach((x, i) => { if (x < 0 && !(leftSoFar[i - 1] < 0)) warnings.push(`Money runs short in ${MON[i]}: by then you would have planned ${rupees(-x)} more than came in.`); });
-    return { past, done, income, spending, free, repay, left, leftSoFar, loans, newLoan, invest, gold, gap: invest.map((x, i) => x - loans[i]), goldTarget: coins.target_qty, warnings };
+    return { past, done, income, spending, free, repay, left, leftSoFar, loans, invest, gold, goldPaid, toPay, even, fromSalary, needed: fromSalary + toPay[11], monthsLeft: done.filter(d => !d).length, goldPrice: coins.price, goldTarget: coins.target_qty, warnings };
   }
 
   let budget = null, budgetDoc = null, budgetState = "", undo = [], saveTimer = 0, saving = false, dirty = false, cell = null;
@@ -360,8 +361,8 @@
   const listOf = (b, k) => k === "gold" ? b.gold : b[k.split(".")[0]][+k.split(".")[1]].v;
   const CALC = [  // key, label, kind: sum = add up the year, end = value at year end
     ["free", "Free cash", "sum"], ["repay", "Total repayments", "sum"], ["left", "Left for investing", "sum"], ["leftSoFar", "Left so far", "end"],
-    ["loans", "Owed to your lenders", "end"], ["newLoan", "Owed on the new loan", "end"], ["invest", "Stocks, funds, Bitcoin, cash", "end"],
-    ["gap", "Investments minus lenders", "end"], ["gold", "Gold you hold (g)", "end"],
+    ["loans", "Owed to your lenders", "end"], ["invest", "Stocks, funds, Bitcoin, cash", "end"],
+    ["toPay", "Still to pay back", "end"], ["goldPaid", "Paid from investing money", "sum"], ["gold", "Gold you hold (g)", "end"],
   ];
 
   function recalcBudget() {
@@ -369,19 +370,21 @@
     const put = (id, v, signed) => { const el = $(id); if (!el) return; el.textContent = v; el.classList.toggle("dn", !!signed); };
     const sum = v => v.reduce((a, x) => a + x, 0);
     for (const [k, , kind] of [["income", "", "sum"], ["spending", "", "sum"], ...CALC]) {
-      const fmt = k === "gold" ? count : rupees, projected = ["loans", "invest", "gap", "gold"].includes(k);
-      plan[k].forEach((v, i) => put(`b-${k}-${i}`, projected && plan.past[i] ? "—" : fmt(v), v < -0.5 && !(projected && plan.past[i])));
+      const fmt = k === "gold" ? count : k === "toPay" ? v => v > 0 ? rupees(v) : "Ahead " + rupees(-v) : rupees;
+      const projected = ["loans", "invest", "toPay", "gold", "goldPaid"].includes(k), red = v => k !== "toPay" && v < -0.5;
+      plan[k].forEach((v, i) => put(`b-${k}-${i}`, projected && plan.past[i] ? "—" : fmt(v), red(v) && !(projected && plan.past[i])));
       const t = kind === "sum" ? sum(plan[k]) : plan[k][last];
-      put(`b-${k}-t`, fmt(t), t < -0.5);
+      put(`b-${k}-t`, fmt(t), red(t));
     }
     for (const s of ["income", "spending", "repay"]) budget[s].forEach((r, i) => put(`b-row-${s}.${i}`, rupees(sum(r.v))));
     put("b-row-gold", count(sum(budget.gold)));
     const tiles = [
       ["Free cash in " + budget.year, rupees(sum(plan.free)), dir(sum(plan.free)), "Money in minus spending"],
-      ["Repayments planned", rupees(sum(plan.repay)), "", "Loans and money put back"],
-      ["Left for investing", rupees(plan.leftSoFar[last]), dir(plan.leftSoFar[last]), "After spending and repayments"],
+      ["From salary to investments and lenders", rupees(plan.fromSalary), "", "What your plan puts back, repays and leaves over"],
+      ["Needed to break even", rupees(Math.max(0, plan.needed)), "", `By Dec ${budget.year}, from salary` + (plan.needed > 0 && plan.monthsLeft ? `: about ${rupees(plan.needed / plan.monthsLeft)} a month` : "") + ". Covers interest and gold bought from investments"],
       ["Owed to your lenders", rupees(plan.loans[last]), "", `In Dec ${budget.year}, with interest. Today ${rupees(data.portfolio.owed_inr)}`],
-      ["Investments minus lenders", rupees(plan.gap[last]), dir(plan.gap[last]), `In Dec ${budget.year}, if prices do not move. Gold is not counted`],
+      [plan.toPay[last] > 0 ? "Still to pay back" : "Ahead of your loans", rupees(Math.abs(plan.toPay[last])), plan.toPay[last] > 0 ? "dn" : "up",
+        `In Dec ${budget.year}, if prices do not move. Today ${rupees(data.portfolio.to_pay_inr)}` + (plan.even >= 0 ? `. Break-even in ${MON[plan.even]}` : "")],
       ["Gold", count(plan.gold[last]) + " g", "", `In Dec ${budget.year}` + (plan.goldTarget ? `. Target ${count(plan.goldTarget)} g` : "")],
     ];
     $("b-tiles").innerHTML = tiles.map(([k, v, cls, help]) => `<div class="stat"><span class="k">${esc(k)}</span><span class="v ${cls}">${v}</span><span class="h">${esc(help)}</span></div>`).join("");
@@ -401,7 +404,7 @@
     if (!budget) {
       say(`<b>No budget saved yet.</b><br><button type="button" class="btn" id="b-new">Start an empty one</button>`);
       $("b-new").onclick = () => {
-        budget = { year: new Date().getFullYear(), income: [{ name: "Salary", v: zeros() }], spending: [{ name: "Rent", v: zeros() }], repay: [], gold: zeros(), done: zeros(), newLoan: { name: "New loan", amount: 0, month: 0, rate_pct: 8 } };
+        budget = { year: new Date().getFullYear(), income: [{ name: "Salary", v: zeros() }], spending: [{ name: "Rent", v: zeros() }], repay: [], gold: zeros(), done: zeros() };
         dirty = true; renderBudget(); saveBudget();
       };
       return;
@@ -413,7 +416,6 @@
     const calc = k => `<tr class="calc"><th scope="row">${k === "income" ? "Total money in" : k === "spending" ? "Total spending" : CALC.find(c => c[0] === k)[1]}</th>${MON.map((_, i) => `<td class="num" id="b-${k}-${i}"></td>`).join("")}<td class="num tot" id="b-${k}-t"></td></tr>`;
     const group = (title, add) => `<tr class="group"><th scope="row">${title}</th><td colspan="13">${add || ""}</td></tr>`;
     const lenders = data.portfolio.loans.map(l => `<option value="${esc(l.name)}">${esc(l.name)}</option>`).join("");
-    const n = b.newLoan;
     el.innerHTML = `
       <div class="summary six" id="b-tiles"></div>
       <div id="b-warn"></div>
@@ -424,16 +426,13 @@
         <tbody>
           ${group("Money in", `<button type="button" class="b-add" data-add="income">+ Add a line</button>`)}${b.income.map((r, i) => row("income", r, i)).join("")}${calc("income")}
           ${group("Spending", `<button type="button" class="b-add" data-add="spending">+ Add a line</button>`)}${b.spending.map((r, i) => row("spending", r, i)).join("")}${calc("spending")}${calc("free")}
-          ${group("Repayments", `<select id="b-to" aria-label="Add a repayment"><option value="">+ Add a repayment to…</option>${lenders}<option value="new">${esc(n.name)}</option><option value="portfolio">Back into the portfolio</option></select>`)}
+          ${group("Repayments", `<select id="b-to" aria-label="Add a repayment"><option value="">+ Add a repayment to…</option>${lenders}<option value="portfolio">Back into the portfolio</option></select>`)}
           ${b.repay.map((r, i) => row("repay", r, i)).join("")}${calc("repay")}${calc("left")}${calc("leftSoFar")}
-          ${group("Gold")}<tr><th scope="row">Gold to buy (g)</th>${inputs("gold", b.gold, "Gold to buy in grams")}<td class="num tot" id="b-row-gold"></td></tr>${calc("gold")}
-          ${group("At the end of each month")}${calc("loans")}${calc("newLoan")}${calc("invest")}${calc("gap")}
+          ${group("Gold")}<tr><th scope="row">Gold to buy (g)</th>${inputs("gold", b.gold, "Gold to buy in grams")}<td class="num tot" id="b-row-gold"></td></tr>${calc("goldPaid")}${calc("gold")}
+          ${group("At the end of each month")}${calc("loans")}${calc("invest")}${calc("toPay")}
         </tbody></table></div></div>
-      <div class="facts mix b-loan"><label>${esc(n.name)}: amount<input inputmode="decimal" data-loan="amount" value="${shown(n.amount)}"></label>
-        <label>Taken in<select data-loan="month">${MON.map((m, i) => `<option value="${i}" ${i === n.month ? "selected" : ""}>${m} ${b.year}</option>`).join("")}</select></label>
-        <label>Interest a year (%)<input inputmode="decimal" data-loan="rate_pct" value="${n.rate_pct}"></label></div>
       <p class="chart-note">Tap an amount to change it; totals and loans follow, and it saves by itself. Tick "done" once a month's money is in your portfolio figures, so it is not counted twice.
-        Repayments are taken at the end of the month. Stock, Bitcoin and gold prices are held at today's level: this is arithmetic, not a forecast. Gold is paid from your money for gold, the new loan and your parents, so it is not in the monthly spending.
+        Repayments are taken at the end of the month. Stock, Bitcoin and gold prices are held at today's level: this is arithmetic, not a forecast. Gold is priced at today's ${rupees(plan.goldPrice)} a gram, before GST and making charges. It is paid from your money for gold first, then from your investing money. "Still to pay back" is what you owe your lenders minus your stocks, funds, Bitcoin and cash.
         Only you can see this tab.</p>`;
     recalcBudget();
 
@@ -453,11 +452,6 @@
     el.querySelectorAll("[data-del]").forEach(x => x.onclick = () => { const [s, i] = x.dataset.del.split("."); cell = null; edit(bb => { bb[s].splice(+i, 1); }, true); saveNote("Line removed. Undo brings it back."); });
     el.querySelectorAll("[data-add]").forEach(x => x.onclick = () => edit(bb => { bb[x.dataset.add].push({ name: "New line", v: zeros() }); }, true));
     el.querySelectorAll("[data-done]").forEach(x => x.onchange = () => edit(bb => { bb.done[+x.dataset.done] = x.checked ? 1 : 0; }));
-    el.querySelectorAll("[data-loan]").forEach(x => x.onchange = () => {
-      const v = readNumber(x.value);
-      if (v == null || v < 0) { saveNote("That is not a number, so it was not changed.", true); x.value = plain(budget.newLoan[x.dataset.loan]); return; }
-      edit(bb => { bb.newLoan[x.dataset.loan] = v; });
-    });
     $("b-to").onchange = e => { const to = e.target.value, name = e.target.selectedOptions[0].textContent; if (to) edit(bb => { bb.repay.push({ name: to === "portfolio" ? name : "Repay " + name, to, v: zeros() }); }, true); };
     $("b-copy").onclick = () => {
       if (!cell) { saveNote("Tap an amount first, then copy it."); return; }
