@@ -260,7 +260,7 @@ def test_budget_plan():
               "repay": [{"name": "Back", "to": "portfolio", "v": v(mar=40)}, {"name": "A", "to": "A", "v": v(jun=300)}],
               "gold": v(feb=8, dec=8), "done": v(jan=1)}
     loan = {"name": "A", "borrowed": 1000.0, "started": d(2026, 5, 10), "as_of": d(2026, 5, 10), "rate_pct": 8, "balance": 1000.0, "interest": 0.0}
-    p = {"investing_inr": 3000, "gold_money_inr": 500, "loans": portfolio.loan_rows([loan], d(2026, 12, 29)),
+    p = {"investing_inr": 3000, "cash_inr": 100, "gold_money_inr": 500, "loans": portfolio.loan_rows([loan], d(2026, 12, 29)),
          "holdings": [{"ticker": "GOLD-24K", "qty": 28, "price": 60, "target_qty": 44}]}
     js = "global.window={};require(process.argv[1]);const[b,p]=JSON.parse(require('fs').readFileSync(0));console.log(JSON.stringify(window.SigmaApp.budgetPlan(b,p,'2026-12-29T10:00:00Z')))"
 
@@ -277,8 +277,9 @@ def test_budget_plan():
     assert (r["gold"][0], r["gold"][1], r["gold"][11]) == (28, 36, 44)
     assert r["goldPaid"][1] == 0 and r["goldPaid"][11] == 960 - 500  # 480 each; the money kept for gold goes first
     assert abs(r["toPay"][11] - (r["loans"][11] - r["invest"][11])) < 0.01
-    assert not any("Gold" in w for w in r["warnings"])  # 660 left over by December covers the 460
-    assert any("Gold in Mar: it costs ₹400 more" in w for w in plan({**budget, "gold": v(feb=8, mar=8)})["warnings"])  # only 60 left by March
+    assert r["cash"][0] == 100 and r["cash"][11] == 100 + (r["leftSoFar"][11] + 50) + 40 - 460  # January is done
+    assert not any("Cash runs out" in w for w in r["warnings"])
+    assert "Cash runs out in Mar: you would be ₹210 short." in plan({**budget, "gold": v(feb=8, mar=8)})["warnings"]
     more = copy.deepcopy(budget)  # putting in exactly what is "needed" breaks even
     more["income"].append({"name": "Extra", "v": v(dec=r["needed"] - r["fromSalary"])})
     assert abs(plan(more)["toPay"][11]) < 0.01

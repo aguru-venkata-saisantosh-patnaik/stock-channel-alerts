@@ -209,6 +209,7 @@
     ];
     const body = p.holdings.map(h => {
       const r = data.stocks.find(s => s.ticker === h.ticker) || h;  // gold coins are not a scanned stock
+      const ch = h.ticker === "GOLD-24K" && data.stocks.find(s => s.ticker === "GLD") || r;  // coins have no channel; the fund follows the same metal, in dollars
       const buy = h.buy_price == null ? "buy price?" : "at " + money(h.buy_price, { market: h.buy_currency === "INR" ? "IN" : "US" });
       return `<tr data-t="${esc(h.ticker)}" tabindex="0" class="${selected === h.ticker ? "sel" : ""}">
         <td><span class="tk">${symbol(h.ticker)}</span>${exTag(r)}<span class="nm">${esc(r.name)}</span></td>
@@ -217,7 +218,7 @@
         <td class="num">${rupees(h.value_inr)}<br><span class="chg ${dir(h.gain_pct)}">${pct(h.gain_pct)}</span></td>
         <td class="num">${h.weight_pct.toFixed(1)}%${h.target_pct == null ? "" : `<span class="sub2">target ${h.target_pct}% (${points(h.drift_pct)})</span>`}</td>
         <td>${tradeCell(h, r)}</td>
-        <td class="num">${sig(r.z)}<span class="sub2">${r.main_window ? r.main_window + "y channel" : r === h ? "no channel" : "under 1 year"}</span></td>
+        <td class="num">${sig(ch.z)}<span class="sub2">${ch !== r ? "GLD gold fund" : r.main_window ? r.main_window + "y channel" : r === h ? "no channel" : "under 1 year"}</span></td>
         <td class="flags">${h.flags.map(f => `<span>${esc(f)}</span>`).join("") || "—"}</td>
       </tr>`;
     }).join("");
@@ -293,24 +294,25 @@
       });
     }
 
-    // Gold is paid from the money kept for it first, then from the investments.
+    // What salary adds waits as cash. Gold is paid from the money kept for it first, then from that cash.
     const coins = p.holdings.find(h => h.ticker === "GOLD-24K") || { qty: 0, price: 0 };
-    let inv = p.investing_inr, grams = coins.qty, goldMoney = p.gold_money_inr, fromSalary = 0;
+    let inv = p.investing_inr, ready = p.cash_inr, grams = coins.qty, goldMoney = p.gold_money_inr, fromSalary = 0;
     const back = paidTo("portfolio"), lenders = totals(b.repay.filter(r => p.loans.some(l => l.name === r.to)));
-    const invest = zeros(), gold = zeros(), goldPaid = zeros();
+    const invest = zeros(), gold = zeros(), goldPaid = zeros(), cash = zeros();
     MON.forEach((_, i) => {
       if (!done[i]) {
         const g = b.gold[i] || 0, cost = g * coins.price, kept = Math.min(goldMoney, cost);
         goldMoney -= kept; goldPaid[i] = cost - kept; grams += g;
-        inv += back[i] + left[i] - goldPaid[i];
+        const added = back[i] + left[i] - goldPaid[i];
+        inv += added; ready += added;
         fromSalary += back[i] + left[i] + lenders[i];
       }
-      invest[i] = inv; gold[i] = grams;
+      invest[i] = inv; cash[i] = ready; gold[i] = grams;
     });
     const toPay = loans.map((x, i) => x - invest[i]), even = toPay.findIndex((x, i) => !past[i] && x <= 0);
-    running(goldPaid).forEach((x, i) => { if (goldPaid[i] && x > leftSoFar[i]) warnings.push(`Gold in ${MON[i]}: it costs ${rupees(x - Math.max(0, leftSoFar[i]))} more than you have left over by then, so that part would come out of your investments.`); });
+    cash.forEach((x, i) => { if (x < 0 && !(cash[i - 1] < 0)) warnings.push(`Cash runs out in ${MON[i]}: you would be ${rupees(-x)} short.`); });
     leftSoFar.forEach((x, i) => { if (x < 0 && !(leftSoFar[i - 1] < 0)) warnings.push(`Money runs short in ${MON[i]}: by then you would have planned ${rupees(-x)} more than came in.`); });
-    return { past, done, income, spending, free, repay, left, leftSoFar, loans, invest, gold, goldPaid, toPay, even, fromSalary, needed: fromSalary + toPay[11], monthsLeft: done.filter(d => !d).length, goldPrice: coins.price, goldTarget: coins.target_qty, warnings };
+    return { past, done, income, spending, free, repay, left, leftSoFar, loans, invest, cash, gold, goldPaid, toPay, even, fromSalary, needed: fromSalary + toPay[11], monthsLeft: done.filter(d => !d).length, goldPrice: coins.price, goldTarget: coins.target_qty, warnings };
   }
 
   let budget = null, budgetDoc = null, budgetState = "", undo = [], saveTimer = 0, saving = false, dirty = false, cell = null;
@@ -362,7 +364,7 @@
   const CALC = [  // key, label, kind: sum = add up the year, end = value at year end
     ["free", "Free cash", "sum"], ["repay", "Total repayments", "sum"], ["left", "Left for investing", "sum"], ["leftSoFar", "Left so far", "end"],
     ["loans", "Owed to your lenders", "end"], ["invest", "Stocks, funds, Bitcoin, cash", "end"],
-    ["toPay", "Still to pay back", "end"], ["goldPaid", "Paid from investing money", "sum"], ["gold", "Gold you hold (g)", "end"],
+    ["toPay", "Still to pay back", "end"], ["cash", "Cash ready for gold and stocks", "end"], ["goldPaid", "Paid from your cash", "sum"], ["gold", "Gold you hold (g)", "end"],
   ];
 
   function recalcBudget() {
@@ -371,7 +373,7 @@
     const sum = v => v.reduce((a, x) => a + x, 0);
     for (const [k, , kind] of [["income", "", "sum"], ["spending", "", "sum"], ...CALC]) {
       const fmt = k === "gold" ? count : k === "toPay" ? v => v > 0 ? rupees(v) : "Ahead " + rupees(-v) : rupees;
-      const projected = ["loans", "invest", "toPay", "gold", "goldPaid"].includes(k), red = v => k !== "toPay" && v < -0.5;
+      const projected = ["loans", "invest", "cash", "toPay", "gold", "goldPaid"].includes(k), red = v => k !== "toPay" && v < -0.5;
       plan[k].forEach((v, i) => put(`b-${k}-${i}`, projected && plan.past[i] ? "—" : fmt(v), red(v) && !(projected && plan.past[i])));
       const t = kind === "sum" ? sum(plan[k]) : plan[k][last];
       put(`b-${k}-t`, fmt(t), red(t));
@@ -379,13 +381,13 @@
     for (const s of ["income", "spending", "repay"]) budget[s].forEach((r, i) => put(`b-row-${s}.${i}`, rupees(sum(r.v))));
     put("b-row-gold", count(sum(budget.gold)));
     const tiles = [
-      ["Free cash in " + budget.year, rupees(sum(plan.free)), dir(sum(plan.free)), "Money in minus spending"],
+      ["Cash ready for gold and stocks", rupees(plan.cash[last]), dir(plan.cash[last]), `In Dec ${budget.year}, if you buy only the gold planned below. Today ${rupees(data.portfolio.cash_inr)}`],
       ["From salary to investments and lenders", rupees(plan.fromSalary), "", "What your plan puts back, repays and leaves over"],
-      ["Needed to break even", rupees(Math.max(0, plan.needed)), "", `By Dec ${budget.year}, from salary` + (plan.needed > 0 && plan.monthsLeft ? `: about ${rupees(plan.needed / plan.monthsLeft)} a month` : "") + ". Covers interest and gold bought from investments"],
+      ["Needed to break even", rupees(Math.max(0, plan.needed)), "", `By Dec ${budget.year}, from salary` + (plan.needed > 0 && plan.monthsLeft ? `: about ${rupees(plan.needed / plan.monthsLeft)} a month` : "") + ". Covers interest and gold paid from your cash"],
       ["Owed to your lenders", rupees(plan.loans[last]), "", `In Dec ${budget.year}, with interest. Today ${rupees(data.portfolio.owed_inr)}`],
       [plan.toPay[last] > 0 ? "Still to pay back" : "Ahead of your loans", rupees(Math.abs(plan.toPay[last])), plan.toPay[last] > 0 ? "dn" : "up",
         `In Dec ${budget.year}, if prices do not move. Today ${rupees(data.portfolio.to_pay_inr)}` + (plan.even >= 0 ? `. Break-even in ${MON[plan.even]}` : "")],
-      ["Gold", count(plan.gold[last]) + " g", "", `In Dec ${budget.year}` + (plan.goldTarget ? `. Target ${count(plan.goldTarget)} g` : "")],
+      ["Gold", count(plan.gold[last]) + " g", "", `In Dec ${budget.year}` + (plan.goldTarget ? `. Target ${count(plan.goldTarget)} g` + (plan.goldTarget > plan.gold[last] ? `: ${count(plan.goldTarget - plan.gold[last])} g waiting for a good price` : "") : "")],
     ];
     $("b-tiles").innerHTML = tiles.map(([k, v, cls, help]) => `<div class="stat"><span class="k">${esc(k)}</span><span class="v ${cls}">${v}</span><span class="h">${esc(help)}</span></div>`).join("");
     $("b-warn").innerHTML = plan.warnings.map(w => `<p class="reason">${esc(w)}</p>`).join("");
@@ -429,10 +431,10 @@
           ${group("Repayments", `<select id="b-to" aria-label="Add a repayment"><option value="">+ Add a repayment to…</option>${lenders}<option value="portfolio">Back into the portfolio</option></select>`)}
           ${b.repay.map((r, i) => row("repay", r, i)).join("")}${calc("repay")}${calc("left")}${calc("leftSoFar")}
           ${group("Gold")}<tr><th scope="row">Gold to buy (g)</th>${inputs("gold", b.gold, "Gold to buy in grams")}<td class="num tot" id="b-row-gold"></td></tr>${calc("goldPaid")}${calc("gold")}
-          ${group("At the end of each month")}${calc("loans")}${calc("invest")}${calc("toPay")}
+          ${group("At the end of each month")}${calc("cash")}${calc("invest")}${calc("loans")}${calc("toPay")}
         </tbody></table></div></div>
       <p class="chart-note">Tap an amount to change it; totals and loans follow, and it saves by itself. Tick "done" once a month's money is in your portfolio figures, so it is not counted twice.
-        Repayments are taken at the end of the month. Stock, Bitcoin and gold prices are held at today's level: this is arithmetic, not a forecast. Gold is priced at today's ${rupees(plan.goldPrice)} a gram, before GST and making charges. It is paid from your money for gold first, then from your investing money. "Still to pay back" is what you owe your lenders minus your stocks, funds, Bitcoin and cash.
+        Repayments are taken at the end of the month. Stock, Bitcoin and gold prices are held at today's level: this is arithmetic, not a forecast. Gold is priced at today's ${rupees(plan.goldPrice)} a gram, before GST and making charges. It is paid from your money for gold first, then from your cash. What you put back and what is left over waits as cash until you buy something. "Still to pay back" is what you owe your lenders minus your stocks, funds, Bitcoin and cash.
         Only you can see this tab.</p>`;
     recalcBudget();
 
