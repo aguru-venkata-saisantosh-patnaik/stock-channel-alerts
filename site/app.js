@@ -195,10 +195,10 @@
     const targets = p.holdings.some(h => h.target_pct != null);
     const perYear = p.loans.reduce((s, l) => s + l.per_year_inr, 0);
     const tiles = [
-      ["Total value", rupees(p.total_inr), "", `Includes ${rupees(p.cash_inr)} cash`],
+      ["Total value", rupees(p.total_inr), "", `Includes ${rupees(p.cash_inr)} cash` + (p.gold_money_inr ? ` and ${rupees(p.gold_money_inr)} kept for gold` : "")],
       ...(p.loans.length ? [
         ["Loans owed", rupees(p.owed_inr), "", `Interest adds about ${rupees(perYear)} a year`],
-        ["Left after loans", rupees(p.net_inr), dir(p.net_inr), p.net_without_coins_inr == null ? "Total value minus loans owed" : `${rupees(p.net_without_coins_inr)} if gold coins are not counted`],
+        ["Left after loans", rupees(p.net_inr), dir(p.net_inr), "Total value minus loans owed"],
       ] : []),
       ["Gain", rupees(p.gain_inr), dir(p.gain_inr), p.gain_pct == null ? "No buy prices" : `${pct(p.gain_pct)} on what you paid` + (p.no_buy_price.length ? ", without " + p.no_buy_price.map(t => t === "GOLD-24K" ? "gold" : t).join(", ") : "")],
       ["To rebalance", targets ? off : "—", "", targets ? `More than ${p.band_pct} points from target` : "No target weights set"],
@@ -221,7 +221,7 @@
     const sum = k => rupees(p.loans.reduce((s, l) => s + l[k], 0));
     const loans = !p.loans.length ? "" : `
       <div class="list"><div class="table-scroll"><table class="loans">
-        <thead><tr><th>Loan</th><th class="num">Owed today</th><th class="num">Borrowed</th><th class="num">Interest so far</th>
+        <thead><tr><th>Lender</th><th class="num">Owed today</th><th class="num">Borrowed</th><th class="num">Interest so far</th>
           <th class="num">Interest a year</th><th class="num">Next year end</th></tr></thead>
         <tbody>${p.loans.map(l => `<tr><td><span class="tk">${esc(l.name)}</span><span class="nm">${l.rate_pct}% a year</span></td>
           <td class="num">${rupees(l.owed_inr)}</td><td class="num">${rupees(l.borrowed_inr)}</td><td class="num">${rupees(l.interest_inr)}</td>

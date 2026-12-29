@@ -195,7 +195,6 @@ holdings:
     # 10,000 + 80,000 + 4,000 + 6,000 of gold invested; 10,000 + 100 * 100 cash
     assert (s["invested_inr"], s["cash_inr"], s["total_inr"]) == (100000, 20000, 120000)
     assert s["gain_inr"] == (10000 - 8000) + (80000 - 60000) + (4000 - 5000)  # gold has no buy price
-    assert (s["net_inr"], s["net_without_coins_inr"]) == (120000, 114000)  # no loans; 6,000 of coins
     assert s["no_buy_price"] == ["GOLD-24K"] and s["gain_pct"] == round(21000 / 73000 * 100, 2)
     assert {c["name"]: c["value_inr"] for c in s["classes"]} == \
         {"US stocks": 80000, "Cash": 20000, "Indian stocks": 10000, "Gold": 6000, "Crypto": 4000}
@@ -228,6 +227,7 @@ def test_loans():
         f = Path(t) / "p.yml"
         f.write_text("""
 cash: {INR: 50000}
+gold_money: 7000
 loans:
   - {name: A, borrowed: 1000, started: 2025-01-01, rate_pct: 10}
   - {name: B, borrowed: 5000, started: 2026-01-01, rate_pct: 8, as_of: 2026-02-01, balance: 5000, interest: 25}
@@ -239,7 +239,9 @@ loans:
     b, a = s["loans"]  # largest first
     assert (b["owed_inr"], b["interest_inr"], b["per_year_inr"], b["year_end"]) == (5025, 25, 400, "2027-01-01")
     assert a["owed_inr"] == round(1100 + 110 * 31 / 365, 2) and a["borrowed_inr"] == 1000 and a["year_end"] == "2027-01-01"
-    assert s["net_inr"] == round(50000 - s["owed_inr"], 2)
+    assert (s["cash_inr"], s["gold_money_inr"], s["total_inr"]) == (50000, 7000, 57000)  # kept apart, both owned
+    assert {c["name"]: c["value_inr"] for c in s["classes"]} == {"Cash": 50000, "Money for gold": 7000}
+    assert s["net_inr"] == round(57000 - s["owed_inr"], 2)
 
 
 def test_recent_holes():

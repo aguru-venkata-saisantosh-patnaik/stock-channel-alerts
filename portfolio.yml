@@ -1,9 +1,11 @@
 # Your holdings, shown in the dashboard's Portfolio tab and used for take-profit and re-check alerts.
-# This file and the dashboard are public: anyone with the link can see it. No account numbers or other people's names here.
+# This file and the dashboard are public: anyone with the link can see it. No account numbers here.
 
-# INR: 16,470 in the crypto wallet + 100,000 in the bank, set aside for a gold coin. USD: US brokerage.
-# When the coin is bought: take the 100,000 off here and add its grams to GOLD-24K below.
-cash: {INR: 116470, USD: 825}
+# Money to invest in stocks, ETFs or crypto. INR: crypto wallet. USD: US brokerage.
+cash: {INR: 16470, USD: 825}
+
+# Rupees in the bank kept for buying gold; shown apart from cash. When a coin is bought, lower this and add its grams to GOLD-24K.
+gold_money: 100000
 
 # Suggest a trade back to target when a holding drifts this many percentage points from its target weight
 rebalance_band_pct: 5
@@ -50,11 +52,11 @@ holdings:
 #   borrowed   taken minus repaid
 #   balance    what interest runs on (borrowed plus interest from past years) and
 #   interest   interest since the last anniversary, both on the `as_of` date (the last change); left out when nothing changed since `started`
-# After taking or repaying money, copy the new row's date, balance and interest here. No lenders' names: this file is public.
+# After taking or repaying money, copy the new row's date, balance and interest here.
 loans:
-  - {name: Loan 1, borrowed: 600000, started: 2026-05-22, rate_pct: 8}
-  - {name: Loan 2, borrowed: 104175, started: 2026-04-08, rate_pct: 8}
-  - {name: Loan 3, borrowed: 102500, started: 2026-05-14, rate_pct: 8, as_of: 2026-07-13, balance: 102500, interest: 1094.79}
-  - {name: Loan 4, borrowed: 21500, started: 2025-06-20, rate_pct: 8, as_of: 2026-01-24, balance: 21500, interest: 328.11}
-  - {name: Loan 5, borrowed: 12000, started: 2025-04-30, rate_pct: 8, as_of: 2026-12-23, balance: 12753.10, interest: 896.85}
-  - {name: Loan 6, borrowed: 10000, started: 2026-08-06, rate_pct: 8}
+  - {name: Santu Maya, borrowed: 600000, started: 2026-05-22, rate_pct: 8}
+  - {name: Vivek, borrowed: 104175, started: 2026-04-08, rate_pct: 8}
+  - {name: Saketh, borrowed: 102500, started: 2026-05-14, rate_pct: 8, as_of: 2026-07-13, balance: 102500, interest: 1094.79}
+  - {name: Paul, borrowed: 21500, started: 2025-06-20, rate_pct: 8, as_of: 2026-01-24, balance: 21500, interest: 328.11}
+  - {name: Nikhil, borrowed: 12000, started: 2025-04-30, rate_pct: 8, as_of: 2026-12-23, balance: 12753.10, interest: 896.85}
+  - {name: Vasanta, borrowed: 10000, started: 2026-08-06, rate_pct: 8}

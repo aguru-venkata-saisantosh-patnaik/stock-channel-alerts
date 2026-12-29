@@ -113,15 +113,16 @@ def loan_rows(loans: list[dict], today: dt.date) -> list[dict]:
 
 def load(path: Path) -> dict:
     """portfolio.yml, checked. A bad line is left out and reported in `problems` instead of stopping the scan."""
-    out = {"cash": {}, "band": 5.0, "holdings": [], "loans": [], "problems": []}
+    out = {"cash": {}, "gold_money": 0.0, "band": 5.0, "holdings": [], "loans": [], "problems": []}
     try:
         raw = (yaml.safe_load(path.read_text()) if path.exists() else None) or {}
         out["cash"] = {c: _number(v, f"cash {c}", positive=False) for c, v in (raw.get("cash") or {}).items()}
+        out["gold_money"] = _number(raw.get("gold_money", 0), "gold_money", positive=False)
         out["band"] = _number(raw.get("rebalance_band_pct", 5), "rebalance_band_pct")
         if unknown := set(out["cash"]) - {"INR", "USD"}:
             raise ValueError(f"cash must be in INR or USD, not {', '.join(sorted(unknown))}")
     except (yaml.YAMLError, ValueError, AttributeError) as e:
-        return {**out, "cash": {}, "problems": [f"portfolio.yml: {e}"]}
+        return {**out, "cash": {}, "gold_money": 0.0, "problems": [f"portfolio.yml: {e}"]}
     for h in raw.get("holdings") or []:
         try:
             out["holdings"].append({
@@ -156,7 +157,7 @@ def load(path: Path) -> dict:
 
 
 def is_empty(pf: dict) -> bool:
-    return not pf["holdings"] and not any(pf["cash"].values())
+    return not pf["holdings"] and not any(pf["cash"].values()) and not pf["gold_money"]
 
 
 def take_profit(row: dict, h: dict) -> bool:
@@ -193,8 +194,8 @@ def summarize(pf: dict, by_ticker: dict, usd_inr: float, cfg: dict, today: dt.da
     invested = sum(i[2] for i in items)
     known = [i for i in items if i[3] is not None]  # gain needs a buy price
     cost, gain = sum(i[3] for i in known), sum(i[2] - i[3] for i in known)
-    total = invested + cash
-    classes = Counter({"Cash": cash})
+    total = invested + cash + pf["gold_money"]
+    classes = Counter({"Cash": cash, "Money for gold": pf["gold_money"]})
     rows = []
     for h, row, value, _ in items:
         weight = 100 * value / total
@@ -218,7 +219,6 @@ def summarize(pf: dict, by_ticker: dict, usd_inr: float, cfg: dict, today: dt.da
     rows.sort(key=lambda r: -r["value_inr"])
     loans = loan_rows(pf["loans"], today)
     owed = sum(l["owed_inr"] for l in loans)
-    coins = sum(r["value_inr"] for r in rows if r["ticker"] == GOLD)
     return {
         "usd_inr": round(usd_inr, 4), "band_pct": pf["band"], "total_inr": round(total, 2), "cash_inr": round(cash, 2),
         "invested_inr": round(invested, 2), "gain_inr": round(gain, 2),
@@ -226,6 +226,6 @@ def summarize(pf: dict, by_ticker: dict, usd_inr: float, cfg: dict, today: dt.da
         "no_buy_price": [i[0]["ticker"] for i in items if i[3] is None],
         "classes": [{"name": c, "value_inr": round(v, 2), "pct": round(100 * v / total, 2)} for c, v in classes.most_common() if v],
         "loans": loans, "owed_inr": round(owed, 2), "net_inr": round(total - owed, 2),
-        "net_without_coins_inr": round(total - owed - coins, 2) if coins else None,
+        "gold_money_inr": round(pf["gold_money"], 2),
         "holdings": rows, "problems": problems,
     }
