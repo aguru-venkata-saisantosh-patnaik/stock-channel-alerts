@@ -18,6 +18,12 @@ markets:
     min_market_cap: 200000000000    # Rs 20,000 crore
     min_stocks: 300
     open_grace_minutes: 30          # Yahoo can show the day's first NSE bar late
+  CRYPTO:                           # no screener: only the crypto tickers in my_tickers
+    name: Crypto
+    calendar: 24/7
+    bars_per_year: 365              # trades every day, so 10 years = 3,650 bars
+    scan_every_minutes: 60          # when no stock market is open; otherwise it joins every stock scan
+    open_grace_minutes: 120         # the daily bar starts at 00:00 UTC
 
 top_n: 10               # the top-N by market cap in each market are "top tier" and buy at -3 sigma
 buy_sigma_top: 3        # top tier buys at or below -3 sigma
@@ -25,7 +31,7 @@ buy_sigma_other: 4      # everyone else waits for -4 sigma
 
 # Your own tickers: always scanned, use the longest window they have data for,
 # and alert at every level listed here. Indian tickers need Yahoo's suffix, e.g. RELIANCE.NS (BSE: .BO).
-my_tickers: [GLLD, DISK, QQQ, GDXU, SOXX, SMH, FNGD, PLTR, NFLX, SNDK, NVDA]
+my_tickers: [GLLD, DISK, QQQ, GDXU, SOXX, SMH, FNGD, PLTR, NFLX, SNDK, NVDA, BTC-USD]
 my_buy_levels: [-3, -4]
 
 near_sigma: 0.5         # "NEAR" = within this many sigma above the (shallowest) buy line
@@ -40,4 +46,4 @@ health:
   max_missing_pct: 5    # more tickers than this without today's price = data problem
   universe_fail_days: 10
 relay:
-  max_gap_hours: 42   # end the 10-minute relay when the next session in any market is further away (weekends)
+  max_gap_hours: 42   # end the 10-minute relay when the next session is further away than this (only applies without a 24/7 market)

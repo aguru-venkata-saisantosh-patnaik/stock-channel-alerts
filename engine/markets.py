@@ -9,7 +9,8 @@ INDIA_SUFFIXES = (".NS", ".BO")  # Yahoo's suffixes for NSE and BSE listings
 
 
 def market_of(ticker: str) -> str:
-    return "IN" if ticker.upper().endswith(INDIA_SUFFIXES) else "US"
+    t = ticker.upper()
+    return "IN" if t.endswith(INDIA_SUFFIXES) else "CRYPTO" if t.endswith("-USD") else "US"
 
 
 def normalize(ticker: str) -> str:
@@ -30,7 +31,13 @@ def tv_symbol(ticker: str) -> str:
     if market_of(ticker) == "IN":
         base, suffix = ticker.rsplit(".", 1)
         return ("BSE:" if suffix == "BO" else "NSE:") + base.replace("-", "_")
+    if market_of(ticker) == "CRYPTO":
+        return "BITSTAMP:" + ticker.replace("-", "")
     return ticker
+
+
+def always_open(mcfg: dict) -> bool:
+    return mcfg["calendar"] == "24/7"
 
 
 def _schedule(calendar: str, start: dt.date, end: dt.date) -> pd.DataFrame:
@@ -48,6 +55,9 @@ def state(mcfg: dict, post_close_minutes: float, now: dt.datetime) -> dict:
     expect    the session prices should have reached: `session`, or the one before it during the
               first `open_grace_minutes`, because Yahoo can take a while to show the day's first bar
     """
+    grace = dt.timedelta(minutes=mcfg.get("open_grace_minutes", 0))
+    if always_open(mcfg):  # a session is one UTC day
+        return {"scan": True, "status": "open", "session": now.date().isoformat(), "expect": (now - grace).date().isoformat()}
     sched = _schedule(mcfg["calendar"], now.date() - dt.timedelta(days=15), now.date())
     sched = sched[sched["market_open"] <= pd.Timestamp(now)]
     if sched.empty:
@@ -55,7 +65,7 @@ def state(mcfg: dict, post_close_minutes: float, now: dt.datetime) -> dict:
     days = [d.date().isoformat() for d in sched.index]
     o, c = sched.iloc[-1]["market_open"].to_pydatetime(), sched.iloc[-1]["market_close"].to_pydatetime()
     status = "open" if now <= c else "just closed" if now <= c + dt.timedelta(minutes=post_close_minutes) else "closed"
-    early = now < o + dt.timedelta(minutes=mcfg.get("open_grace_minutes", 0))
+    early = now < o + grace
     return {"scan": status != "closed", "status": status, "session": days[-1],
             "expect": days[-2] if early and len(days) > 1 else days[-1]}
 
@@ -65,9 +75,11 @@ def states(cfg: dict, now: dt.datetime) -> dict[str, dict]:
 
 
 def next_open(cfg: dict, now: dt.datetime) -> dt.datetime | None:
-    """The earliest upcoming open across all markets."""
+    """The earliest upcoming open across the markets that close."""
     opens = []
     for m in cfg["markets"].values():
+        if always_open(m):
+            continue
         sched = _schedule(m["calendar"], now.date(), now.date() + dt.timedelta(days=10))
         opens += [ts.to_pydatetime() for ts in sched["market_open"] if ts > pd.Timestamp(now)][:1]
     return min(opens, default=None)

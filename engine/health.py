@@ -51,13 +51,13 @@ def run_checks(cfg, rows, closes, uni, my_tickers, out: Path, now: dt.datetime, 
 
     # 2. enough stocks + all of your tickers present
     n_watch = {m: sum(1 for r in rs if r.get("rank")) for m, rs in by_market.items()}
-    least = {m: cfg["markets"][m]["min_stocks"] for m in states}
+    least = {m: cfg["markets"][m]["min_stocks"] for m in states if "min_stocks" in cfg["markets"][m]}
     have = {r["ticker"] for r in rows if r.get("bars", 0) > 0}
     missing_mine = [t for t in my_tickers if t not in have]
-    bad = missing_mine or any(n_watch[m] < least[m] for m in states)
+    bad = missing_mine or any(n_watch[m] < k for m, k in least.items())
     checks.append(_check(
         "count", "Enough stocks scanned", "fail" if bad else "ok",
-        ", ".join(f"{n_watch[m]} {s['name']} stocks (minimum {least[m]})" for m, s in states.items())
+        ", ".join(f"{n_watch[m]} {states[m]['name']} stocks (minimum {k})" for m, k in least.items())
         + (f"; missing your tickers: {', '.join(missing_mine)}" if missing_mine else f"; all {len(my_tickers)} of your tickers present"),
     ))
 

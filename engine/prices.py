@@ -1,12 +1,13 @@
 """Daily closes from Yahoo Finance (free, via yfinance), with a local cache.
 
 Close prices are split-adjusted but not dividend-adjusted, which is what a TradingView
-chart shows by default. The full history is downloaded once per day; every other run
+chart shows by default. Each market's full history is downloaded once per session; every other run
 only fetches the last few days (today's bar holds the live price during the session).
 """
 from __future__ import annotations
 
 import datetime as dt
+import json
 import time
 from pathlib import Path
 
@@ -95,37 +96,41 @@ def _heal_laggards(closes: pd.DataFrame, tickers: list[str], full_period: str, m
     return closes
 
 
-def load(tickers: list[str], cache_path: Path, full_period: str = "12y",
-         live: list[str] | None = None) -> pd.DataFrame:
+def _read_stamp(path: Path) -> dict[str, str]:
+    try:
+        stamp = json.loads(path.read_text())
+    except (OSError, ValueError):
+        return {}
+    return stamp if isinstance(stamp, dict) else {}
+
+
+def load(tickers: list[str], cache_path: Path, sessions: dict[str, str], live: list[str],
+         full_period: str = "12y") -> pd.DataFrame:
     """Wide DataFrame: index = date, columns = tickers, values = close.
 
-    `live` = tickers whose market is trading now. Between the daily full downloads only these
-    are fetched again; the others cannot have changed.
+    sessions   latest session per market. A market's full history is downloaded again on the first
+               scan of each session, after the open, because that is when Yahoo has adjusted it for
+               splits taking effect that day.
+    live       tickers whose market is trading now: their last few days are fetched on every scan.
     """
-    today = dt.datetime.now(dt.timezone.utc).date().isoformat()
-    stamp = cache_path.with_suffix(".day")
-    cached = None
-    if cache_path.exists() and stamp.exists() and stamp.read_text().strip() == today:
-        cached = pd.read_parquet(cache_path)
+    stamp_path = cache_path.with_suffix(".day")  # {market: session its full history was downloaded for}
+    stamp = _read_stamp(stamp_path) if cache_path.exists() else {}
+    cached = pd.read_parquet(cache_path) if stamp else pd.DataFrame()
+    full = [t for t in tickers if t not in cached.columns
+            or stamp.get(markets.market_of(t)) != sessions[markets.market_of(t)]]
+    keep = cached[[t for t in tickers if t not in set(full)]] if stamp else cached
+    closes = pd.concat([keep, _download(full, full_period)], axis=1).sort_index() if full else keep
 
-    missing = [t for t in tickers if cached is None or t not in cached.columns]
-    if cached is None:
-        closes = _download(tickers, full_period)
-    else:
-        closes = cached
-        if missing:
-            closes = closes.combine_first(_download(missing, full_period))
     # Always overlay the last few days: Yahoo sometimes serves a stale copy of the long
     # history for a ticker while the short request is current.
-    update = tickers if cached is None or not live else sorted(set(live) | set(missing))
+    update = sorted(set(full) | set(live)) or tickers
     closes = _download(update, "5d").combine_first(closes)  # newest values win
     closes = _heal_laggards(closes, update, full_period)
 
     closes = closes.reindex(columns=sorted(set(closes.columns) | set(tickers)))
     cache_path.parent.mkdir(parents=True, exist_ok=True)
     closes.to_parquet(cache_path)
-    if cached is None:
-        stamp.write_text(today)
+    stamp_path.write_text(json.dumps({**stamp, **{markets.market_of(t): sessions[markets.market_of(t)] for t in tickers}}))
     return closes
 
 

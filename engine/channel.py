@@ -33,10 +33,9 @@ class Channel:
     def lines(self) -> dict[str, float]:
         return {name: self.line(k) for name, k in LEVELS.items()}
 
-    @property
-    def slope_pct_per_year(self) -> float:
-        # growth of the regression line over ~252 trading days, relative to its current level
-        return 252 * self.slope / self.reg * 100 if self.reg else 0.0
+    def slope_pct_per_year(self, bars_per_year: int = 252) -> float:
+        # growth of the regression line over a year of bars, relative to its current level
+        return bars_per_year * self.slope / self.reg * 100 if self.reg else 0.0
 
 
 def compute(closes: np.ndarray, length: int) -> Channel | None:

@@ -79,7 +79,8 @@ def scan(cfg, out: Path, cache: Path, holdings, simulate: str | None, states: di
     known = {s["ticker"] for s in stocks}
     extra = [h["ticker"] for h in holdings if h["ticker"] not in known]  # held but no longer listed
     tickers = sorted(known | set(extra))
-    closes = prices.load(tickers, cache, live=[t for t in tickers if states[markets.market_of(t)]["scan"]])
+    closes = prices.load(tickers, cache, {m: s["session"] for m, s in states.items()},
+                         [t for t in tickers if states[markets.market_of(t)]["scan"]])
 
     # A sudden drop may be a bonus issue or demerger that Yahoo has not adjusted for: get
     # TradingView's current returns, so that rules.classify can tell it from a real crash.
@@ -100,7 +101,6 @@ def scan(cfg, out: Path, cache: Path, holdings, simulate: str | None, states: di
     charts.mkdir(parents=True, exist_ok=True)
     for old in charts.glob("*.json"):
         old.unlink()
-    max_bars = max(rules.window_bars(y, cfg) for y in cfg["windows_years"])
 
     rows, private_rows, bundle = [], {}, {}
     extra_stocks = [{"ticker": t, "tv_symbol": markets.tv_symbol(t), "market": markets.market_of(t), "name": t,
@@ -119,7 +119,7 @@ def scan(cfg, out: Path, cache: Path, holdings, simulate: str | None, states: di
             continue
         rows.append(row)
         if len(series) >= 20:
-            win = series.iloc[-max_bars:]
+            win = series.iloc[-max(rules.window_bars(y, cfg, s["market"]) for y in cfg["windows_years"]):]
             days = [int(ts.timestamp()) // 86400 for ts in win.index]
             c = [round(float(v), 2) for v in win.values]
             (charts / f"{s['ticker']}.json").write_text(
@@ -386,14 +386,16 @@ def main() -> int:
     meta = {
         "generated_at": now.isoformat(timespec="seconds"),
         "markets": {code: {"name": m["name"], "status": m["status"], "session": m["session"],
+                           "windows": {str(y): rules.window_bars(y, cfg, code) for y in cfg["windows_years"]},
                            "last_bar_date": max((r.get("last_date", "") for r in rows if r["market"] == code), default="")}
                     for code, m in states.items()},
         "universe_fetched_at": dt.datetime.fromtimestamp(uni["fetched_at"], dt.timezone.utc).isoformat(timespec="seconds"),
-        "config": {k: cfg[k] for k in ("length", "bars_per_year", "windows_years", "top_n",
+        "config": {k: cfg[k] for k in ("windows_years", "top_n",
                                        "buy_sigma_top", "buy_sigma_other", "near_sigma", "my_buy_levels")},
         "counts": counts,
         "health": hl,
         "prompt_template": prompt.TEMPLATE,
+        "crypto_prompt_template": prompt.CRYPTO_TEMPLATE,
     }
     (out / "signals.json").write_text(json.dumps({**meta, "stocks": rows}, separators=(",", ":"), default=float))
     (out / "health.json").write_text(json.dumps(hl, indent=1))

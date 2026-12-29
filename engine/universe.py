@@ -157,6 +157,8 @@ def load_or_refresh(out: Path, cfg: dict, refresh: set[str] = frozenset()) -> di
     left out, so the others keep running (the health check then reports it)."""
     lists, errors = {}, []
     for market, mcfg in cfg["markets"].items():
+        if "screener" not in mcfg:
+            continue
         try:
             max_age = 0 if market in refresh else cfg["universe_max_age_days"]
             lists[market] = _load_one(out / cache_file(market), market, mcfg, cfg["top_n"], max_age)

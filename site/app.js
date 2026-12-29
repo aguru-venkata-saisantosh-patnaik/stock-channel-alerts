@@ -12,7 +12,7 @@
     ["NEUTRAL", "Waiting"], ["EXCLUDED", "Excluded"], ["ALL", "All"],
   ];
   const WINDOWS = [["main", "Main"], ["10", "10y"], ["7", "7y"], ["5", "5y"], ["3", "3y"], ["1", "1y"]];
-  const MARKETS = [["ALL", "All"], ["US", "US"], ["IN", "India"]];
+  const MARKETS = [["ALL", "All"], ["US", "US"], ["IN", "India"], ["CRYPTO", "Crypto"]];
   // regular trading hours, minutes after midnight in the exchange's own time zone
   const HOURS = { US: ["America/New_York", 9 * 60 + 30, 16 * 60], IN: ["Asia/Kolkata", 9 * 60 + 15, 15 * 60 + 30] };
   const STATUS_LABEL = { BUY: "Buy zone", NEAR: "Near", NEUTRAL: "Waiting", EXCLUDED: "Excluded" };
@@ -41,7 +41,7 @@
   const inMarket = r => market === "ALL" || r.market === market;
   const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   const gx = z => ((Math.max(GAUGE_MIN, Math.min(GAUGE_MAX, z)) - GAUGE_MIN) / (GAUGE_MAX - GAUGE_MIN)) * 100;
-  const winBars = y => +y === 10 ? data.config.length : +y * data.config.bars_per_year;
+  const winBars = (y, r) => data.markets[r.market].windows[y];
 
   /* Same math as engine/channel.py: least-squares line over the last n closes,
      sigma = population standard deviation of the residuals. */
@@ -113,9 +113,10 @@
     let status = h.status;
     const extra = [];
     if (opts.staleCheck) {
-      const trading = Object.keys(data.markets).some(code => marketOpen(code, now));
+      const trading = Object.keys(HOURS).some(code => marketOpen(code, now));
       if (trading && age > 60) { status = "fail"; extra.push(`No scan for ${age} minutes during market hours. GitHub may have skipped runs (check the Actions tab), or today is a market holiday.`); }
       else if (trading && age > 25) { if (status === "ok") status = "warn"; extra.push(`Last scan ${age} minutes ago; scans should run every 10 minutes.`); }
+      else if (!trading && age > 150) { if (status === "ok") status = "warn"; extra.push(`Last scan ${Math.round(age / 60)} hours ago; crypto should be scanned every hour.`); }
     }
     const bad = h.checks.filter(c => c.status !== "ok");
     const word = { ok: "All checks pass", warn: "Needs attention", fail: "Problem detected" }[status];
@@ -300,7 +301,7 @@
       crosshair: { mode: 0 },
     });
     const yw = win === "main" ? r.main_window : win;
-    const n = yw ? winBars(yw) : null;
+    const n = yw ? winBars(yw, r) : null;
     const ch = n ? channel(c.c, n) : null;
     if (ch) {
       const start = c.c.length - n;
@@ -328,7 +329,7 @@
   async function copyPrompt() {
     const r = data && data.stocks.find(s => s.ticker === selected);
     if (!r) return;
-    const text = data.prompt_template.replace(/\{name\}/g, r.name).replace(/\{ticker\}/g, r.ticker);
+    const text = (r.market === "CRYPTO" ? data.crypto_prompt_template : data.prompt_template).replace(/\{name\}/g, r.name).replace(/\{ticker\}/g, r.ticker);
     const t = $("toast");
     try {
       await navigator.clipboard.writeText(text);

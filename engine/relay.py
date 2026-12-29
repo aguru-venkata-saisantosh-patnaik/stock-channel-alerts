@@ -5,9 +5,10 @@ next run itself, so scans keep coming every 10 minutes through the trading day o
 
     python -m engine.relay            -> prints one of:  scan | wait <seconds> | stop
 
-* scan      a market is open (or just closed): scan now
+* scan      a stock market is open (or just closed): scan now. When none is, 24/7 markets
+            (crypto) are still scanned once every `scan_every_minutes`
 * wait N    every market is closed but the next session opens within `max_gap_hours`: sleep N s
-* stop      the next session is further away (weekend, long holiday): end the relay;
+* stop      (only without a 24/7 market) the next session is further away (weekend, long holiday): end the relay;
             the cron schedule in the workflow starts a new one before the next session
 """
 from __future__ import annotations
@@ -21,11 +22,23 @@ from . import markets
 from .run import ROOT
 
 
+SCAN_SLOT = 600  # seconds: the workflow's INTERVAL_MINUTES
+
+
 def plan(cfg: dict, now: dt.datetime) -> tuple[str, int]:
     r = cfg.get("relay", {})
-    if any(s["scan"] for s in markets.states(cfg, now).values()):
+    nonstop = [m for m in cfg["markets"].values() if markets.always_open(m)]
+    states = markets.states(cfg, now)
+    if any(s["scan"] for code, s in states.items() if cfg["markets"][code] not in nonstop):
         return "scan", 0
     nxt = markets.next_open(cfg, now)
+    if nonstop:
+        every = min(m["scan_every_minutes"] for m in nonstop) * 60
+        into = (now.hour * 3600 + now.minute * 60 + now.second) % every
+        if into < SCAN_SLOT:  # the loop looks again after 10 minutes, so each slot is scanned once
+            return "scan", 0
+        gap = int((nxt - now).total_seconds()) + 30 if nxt else every
+        return "wait", min(every - into + 5, gap)
     if nxt is None:
         return "stop", 0
     gap = (nxt - now).total_seconds()

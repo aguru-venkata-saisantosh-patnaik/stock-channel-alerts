@@ -1,7 +1,8 @@
 name: scan
 
 # One run scans every 10 minutes for up to ~5h20m, then starts the next run itself ("relay"),
-# because GitHub's own schedule fires only about once a day. The cron entries below only
+# because GitHub's own schedule fires only about once a day. When no stock market is open it scans
+# crypto once an hour, so the relay normally never ends. The cron entries below only
 # (re)start the relay; while one is running, they queue behind it and are dropped.
 on:
   schedule:

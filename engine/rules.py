@@ -15,7 +15,13 @@ import numpy as np
 from . import channel
 
 
-def window_bars(years: int, cfg: dict) -> int:
+def bars_per_year(market: str, cfg: dict) -> int:
+    return cfg["markets"][market].get("bars_per_year", cfg["bars_per_year"])
+
+
+def window_bars(years: int, cfg: dict, market: str = "US") -> int:
+    if "bars_per_year" in cfg["markets"][market]:
+        return years * cfg["markets"][market]["bars_per_year"]
     return cfg["length"] if years == 10 else years * cfg["bars_per_year"]
 
 
@@ -34,7 +40,7 @@ def _r(x: float, n: int = 4):
     return None if x is None or not math.isfinite(x) else round(float(x), n)
 
 
-def evaluate(ch: channel.Channel, levels: list[float], cfg: dict) -> dict:
+def evaluate(ch: channel.Channel, levels: list[float], cfg: dict, market: str = "US") -> dict:
     """One window's numbers, status and reason."""
     valid = [lv for lv in levels if ch.line(lv) > 0]
     shallow = valid[0] if valid else levels[0]
@@ -45,7 +51,7 @@ def evaluate(ch: channel.Channel, levels: list[float], cfg: dict) -> dict:
         "reg": _r(ch.reg),
         "sigma": _r(ch.sigma),
         "z": _r(ch.z, 3),
-        "slope_pct_per_year": _r(ch.slope_pct_per_year, 2),
+        "slope_pct_per_year": _r(ch.slope_pct_per_year(bars_per_year(market, cfg)), 2),
         "lines": {k: _r(v) for k, v in ch.lines().items()},
         "buy_sigma": shallow,
         "buy_line": _r(buy_line),
@@ -85,9 +91,9 @@ def classify(stock: dict, closes: np.ndarray, cfg: dict, bad_years: list[int] = 
     row = {**stock, "buy_levels": levels, "bars": int(len(closes)), "windows": {}}
 
     for years in cfg["windows_years"]:
-        ch = channel.compute(closes, window_bars(years, cfg))
+        ch = channel.compute(closes, window_bars(years, cfg, stock["market"]))
         if ch is not None:
-            row["windows"][str(years)] = w = evaluate(ch, levels, cfg)
+            row["windows"][str(years)] = w = evaluate(ch, levels, cfg, stock["market"])
             if problem := history_problem(years, bad_years):
                 w.update(status="EXCLUDED", reason=problem, hit_levels=[])
 

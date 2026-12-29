@@ -1,8 +1,10 @@
 """Offline checks of the channel math, rules, alert dedupe and health checks.  Run:  python -m tests.test_engine"""
 import copy
 import datetime as dt
+import json
 import tempfile
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 import pandas as pd
@@ -185,6 +187,8 @@ def test_tickers_and_rupees():
     assert markets.yahoo_symbol("NSE", "BSE", "IN") == "NSE.BO"
     assert markets.yahoo_symbol("BRK.B", "NYSE", "US") == "BRK-B"
     assert markets.tv_symbol("BAJAJ-AUTO.NS") == "NSE:BAJAJ_AUTO" and markets.tv_symbol("QQQ") == "QQQ"
+    assert markets.normalize("btc-usd") == "BTC-USD" and markets.market_of("BTC-USD") == "CRYPTO"
+    assert markets.tv_symbol("BTC-USD") == "BITSTAMP:BTCUSD" and "bankruptcy risk to check" in run.prompt.build("Bitcoin", "BTC-USD")
     assert [run.fmt_money(x, "IN") for x in (99.5, 1234, 130450, 12345678.9)] == \
         ["₹99.50", "₹1,234.00", "₹1,30,450.00", "₹1,23,45,678.90"]
     assert run.fmt_money(1234567.891) == "$1,234,567.89"
@@ -224,6 +228,7 @@ def test_health_alert_dedupe_and_all_clear():
 
 
 def test_relay_plan():
+    CFG = {**globals()["CFG"], "markets": {k: v for k, v in globals()["CFG"]["markets"].items() if k != "CRYPTO"}}
     utc = dt.timezone.utc
     at = lambda *a: dt.datetime(*a, tzinfo=utc)
     assert relay.plan(CFG, at(2026, 12, 3, 16, 0)) == ("scan", 0)        # Thursday, market open
@@ -236,6 +241,44 @@ def test_relay_plan():
     assert relay.plan(CFG, at(2026, 12, 4, 22, 0))[0] == "stop"           # Friday evening: weekend
     assert relay.plan(CFG, at(2026, 12, 6, 10, 0))[0] == "wait"           # Sunday: Monday NSE open 17.75h away
     assert relay.plan(CFG, at(2026, 11, 26, 5, 0)) == ("scan", 0)         # Thanksgiving: NYSE closed, NSE open
+
+
+def test_relay_plan_with_crypto():
+    at = lambda *a: dt.datetime(*a, tzinfo=dt.timezone.utc)
+    assert relay.plan(CFG, at(2026, 12, 3, 16, 25)) == ("scan", 0)        # stocks open: every 10 minutes
+    assert relay.plan(CFG, at(2026, 12, 5, 10, 0, 5)) == ("scan", 0)      # Saturday, on the hour
+    assert relay.plan(CFG, at(2026, 12, 5, 10, 10)) == ("wait", 50 * 60 + 5)  # then not again until the next hour
+    assert relay.plan(CFG, at(2026, 12, 4, 14, 15)) == ("wait", 15 * 60 + 30)  # NYSE opens before the next hour
+
+
+def test_bitcoin_uses_calendar_years():
+    assert [rules.window_bars(y, CFG, "CRYPTO") for y in (10, 1)] == [3650, 365]
+    assert [rules.window_bars(y, CFG, "US") for y in (10, 1)] == [2500, 252]
+    r = cls(stock("BTC-USD", mine=True), series(-3.5, n=4000, window=3650))
+    assert r["main_window"] == "10" and r["windows"]["10"]["bars"] == 3650 and r["buy_levels"] == [-3.0, -4.0]
+    st = markets.states(CFG, dt.datetime(2026, 12, 6, 1, 0, tzinfo=dt.timezone.utc))["CRYPTO"]  # Sunday 01:00
+    assert st["scan"] and st["session"] == "2026-12-06" and st["expect"] == "2026-12-05"
+
+
+def test_full_history_is_refreshed_per_market_session():
+    days = pd.bdate_range(end="2026-12-03", periods=30)
+    calls = []
+
+    def fake(tickers, period, attempts=3, **span):
+        calls.append((sorted(tickers), period))
+        return pd.DataFrame({t: np.arange(30.0) + 1 for t in tickers}, index=days)
+
+    with tempfile.TemporaryDirectory() as d, mock.patch.object(prices, "_download", fake):
+        cache = Path(d) / "prices.parquet"
+        cache.with_suffix(".day").write_text("2026-12-02")  # the old stamp format is simply ignored
+        go = lambda us, ind, live: (calls.clear(), prices.load(["A", "B.NS"], cache, {"US": us, "IN": ind}, live))[1]
+        go("2026-12-02", "2026-12-03", ["B.NS"])
+        assert calls == [(["A", "B.NS"], "12y"), (["A", "B.NS"], "5d")]
+        go("2026-12-02", "2026-12-03", ["B.NS"])
+        assert calls == [(["B.NS"], "5d")]  # only the open market
+        c = go("2026-12-03", "2026-12-03", ["A"])  # the US opens: its history is downloaded again
+        assert calls == [(["A"], "12y"), (["A"], "5d")] and list(c.columns) == ["A", "B.NS"]
+        assert json.loads(cache.with_suffix(".day").read_text()) == {"US": "2026-12-03", "IN": "2026-12-03"}
 
 
 def test_market_states():
