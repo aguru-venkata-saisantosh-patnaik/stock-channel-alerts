@@ -20,6 +20,8 @@
 
   <section class="portfolio" id="portfolio" aria-label="Portfolio"></section>
 
+  <section class="portfolio" id="budget" aria-label="Budget"></section>
+
   <div class="lookback" id="market" role="group" aria-label="Market"></div>
 
   <div class="lookback" id="lookback" role="group" aria-label="Channel lookback"></div>
@@ -101,6 +103,11 @@
       return { d, c: e.c };
     }),
     noChartText: "No price history for this ticker yet.",
+    // the budget is private: it lives in this artifact's database, not in the page or the repository
+    budgetStore: async () => {
+      const db = window.claude && await window.claude.use("db");
+      return db ? db.doc("budget/2027") : null;
+    },
     refreshMs: 0,
     staleCheck: false,
   });

@@ -97,6 +97,8 @@ Physical gold is `GOLD-24K` with the quantity in grams, valued at MCX's 1-gram g
 
 A holding that is not on the watchlist is scanned anyway. A mistake in the file shows up as a failed health check.
 
+**Budget:** a month-by-month plan (money in, spending, repayments, gold) that also works out what is owed and invested at the end of each month. It is only in the Claude artifact, stored in the artifact's own private database, never in this repo or on the public site.
+
 **Crypto years:** Bitcoin trades every day, so its windows use 365 bars a year (10 years = 3,650 bars) instead of 252.
 
 **Dashboard lookback buttons:** *Main · 10y · 7y · 5y · 3y · 1y*. They recalculate the lines and the table instantly in your browser.

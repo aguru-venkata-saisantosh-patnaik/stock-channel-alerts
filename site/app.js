@@ -1,7 +1,8 @@
 /* Sigma Channel Watch: renders signals.json. Shared by the GitHub Pages site and the Claude artifact.
-   SigmaApp.start({ load, loadChart, refreshMs, staleCheck, noChartText })
+   SigmaApp.start({ load, loadChart, refreshMs, staleCheck, noChartText, budgetStore })
      load():          Promise<signals.json>
      loadChart(t):    Promise<{d: [days since epoch], c: [closes]} | null>
+     budgetStore():   Promise<private document holding the budget> (artifact only)
      staleCheck:      true → health bar shows "last scan N min ago" and flags missed scans */
 (function () {
   "use strict";
@@ -24,7 +25,8 @@
     win = localStorage.getItem("sigma.win") || "main";
     const m = localStorage.getItem("sigma.market");
     if (MARKETS.some(([k]) => k === m)) market = m;
-    if (localStorage.getItem("sigma.page") === "portfolio") page = "portfolio";
+    const pg = localStorage.getItem("sigma.page");
+    if (pg === "portfolio" || pg === "budget") page = pg;
   } catch (e) { /* storage blocked */ }
 
   const india = r => r.market === "IN";
@@ -142,7 +144,7 @@
   /* ---------- portfolio ---------- */
   function renderViews() {
     $("app").dataset.view = page;
-    $("views").innerHTML = [["signals", "Signals"], ["portfolio", "Portfolio"]].map(([k, label]) =>
+    $("views").innerHTML = [["signals", "Signals"], ["portfolio", "Portfolio"], ["budget", "Budget"]].map(([k, label]) =>
       `<button type="button" class="seg" data-v="${k}" aria-pressed="${k === page}">${label}</button>`).join("");
     $("views").querySelectorAll(".seg").forEach(b => b.onclick = () => {
       page = b.dataset.v;
@@ -156,9 +158,9 @@
   /* The largest holding that has a chart. */
   const topHolding = () => ((data.portfolio || {}).holdings || []).find(h => data.stocks.some(s => s.ticker === h.ticker));
 
-  /* With no holdings there is nothing to chart on the Portfolio page. */
+  /* The chart has no place on the Budget page, or on a Portfolio page without holdings. */
   const renderHidden = () => {
-    const empty = page === "portfolio" && !(data.portfolio && data.portfolio.holdings.length);
+    const empty = page === "budget" || (page === "portfolio" && !(data.portfolio && data.portfolio.holdings.length));
     $("detail").hidden = $("lookback").hidden = empty;
   };
 
@@ -242,6 +244,227 @@
       tr.onclick = () => select(tr.dataset.t, true);
       tr.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(tr.dataset.t, true); } };
     });
+  }
+
+  /* ---------- budget ----------
+     Private: the page holds no figures. They live in the artifact's own database (opts.budgetStore), which only its owner can read.
+     { year, income: [{name, v[12]}], spending: [...], repay: [{name, to, v[12]}], gold: v[12], done: v[12], newLoan: {name, amount, month, rate_pct} }
+     repay.to: "portfolio" (goes back into investments), "new" (the planned loan), a lender's name, or "" */
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const DAY = 86400000;
+  const zeros = () => Array(12).fill(0);
+  const totals = rows => MON.map((_, i) => rows.reduce((s, r) => s + (r.v[i] || 0), 0));
+  const running = v => { let s = 0; return v.map(x => s += x); };
+
+  /* Month-by-month result of a budget, from today's portfolio and loans. Prices are held flat.
+     A month marked done, or already over, is taken to be in the portfolio's figures. */
+  function budgetPlan(b, p, today) {
+    const now = Date.parse(today.slice(0, 10));
+    const ends = MON.map((_, i) => Date.UTC(b.year, i + 1, 0));
+    const past = ends.map(e => e < now), done = MON.map((_, i) => past[i] || !!(b.done || [])[i]);
+    const income = totals(b.income), spending = totals(b.spending), repay = totals(b.repay);
+    const free = income.map((x, i) => x - spending[i]), left = free.map((x, i) => x - repay[i]), leftSoFar = running(left);
+    const paidTo = to => totals(b.repay.filter(r => r.to === to));
+    const warnings = [];
+    const pay = (s, amount, who, i) => {
+      if (amount > s.bal + s.int + 1) warnings.push(`${who}: the ${MON[i]} repayment is more than what is owed by then.`);
+      s.bal -= amount;
+      if (s.bal < 0) { s.int = Math.max(0, s.int + s.bal); s.bal = 0; }
+    };
+
+    const loans = zeros();
+    for (const l of p.loans) {
+      const rate = l.rate_pct / 100, bal = rate ? l.per_year_inr / rate : l.owed_inr;
+      const s = { bal, int: l.owed_inr - bal, at: now, end: Date.parse(l.year_end) }, paid = paidTo(l.name);
+      const accrue = to => {  // simple within a loan year, joins the balance at its end (as engine/portfolio.py)
+        for (;;) {
+          const e = new Date(s.end), begin = Date.UTC(e.getUTCFullYear() - 1, e.getUTCMonth(), e.getUTCDate());
+          const until = Math.min(to, s.end);
+          s.int += s.bal * rate * (until - s.at) / (s.end - begin); s.at = until;
+          if (to < s.end) return;
+          s.bal += s.int; s.int = 0; s.end = Date.UTC(e.getUTCFullYear() + 1, e.getUTCMonth(), e.getUTCDate());
+        }
+      };
+      ends.forEach((e, i) => {
+        if (past[i]) return;
+        accrue(e);
+        if (!done[i]) pay(s, paid[i], l.name, i);
+        loans[i] += s.bal + s.int;
+      });
+    }
+
+    const n = b.newLoan || { amount: 0, month: 0, rate_pct: 0 }, ns = { bal: 0, int: 0 }, toNew = paidTo("new");
+    const newLoan = ends.map((e, i) => {
+      if (i === n.month) ns.bal = n.amount;
+      ns.int += ns.bal * n.rate_pct / 100 * new Date(e).getUTCDate() / 365;
+      if (n.amount) pay(ns, toNew[i], n.name || "New loan", i);
+      return ns.bal + ns.int;
+    });
+
+    const coins = p.holdings.find(h => h.ticker === "GOLD-24K") || { qty: 0, value_inr: 0 };
+    let inv = p.total_inr - coins.value_inr - p.gold_money_inr, grams = coins.qty;
+    const back = paidTo("portfolio"), invest = zeros(), gold = zeros();
+    MON.forEach((_, i) => {
+      if (!done[i]) { inv += back[i] + left[i]; grams += (b.gold || [])[i] || 0; }
+      invest[i] = inv; gold[i] = grams;
+    });
+    leftSoFar.forEach((x, i) => { if (x < 0 && !(leftSoFar[i - 1] < 0)) warnings.push(`Money runs short in ${MON[i]}: by then you would have planned ${rupees(-x)} more than came in.`); });
+    return { past, done, income, spending, free, repay, left, leftSoFar, loans, newLoan, invest, gold, gap: invest.map((x, i) => x - loans[i]), goldTarget: coins.target_qty, warnings };
+  }
+
+  let budget = null, budgetDoc = null, budgetState = "", undo = [], saveTimer = 0, saving = false, dirty = false, cell = null;
+  const canon = o => JSON.stringify(o, (k, v) => v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v);
+  const clone = o => JSON.parse(JSON.stringify(o));
+
+  async function openBudget() {
+    if (!opts.budgetStore) return;
+    budgetState = "loading"; renderBudget();
+    budgetDoc = await opts.budgetStore().catch(() => null);
+    if (!budgetDoc) { budgetState = "unavailable"; renderBudget(); return; }
+    const timer = setTimeout(() => { if (budgetState === "loading") { budgetState = "slow"; renderBudget(); } }, 10000);
+    budgetDoc.onSnapshot(snap => {
+      if (snap.metadata.fromCache || dirty || saving) return;
+      clearTimeout(timer);
+      const next = snap.exists ? clone(snap.data()) : null;
+      if (budgetState === "ready" && canon(next) === canon(budget)) return;
+      budget = next; budgetState = "ready"; undo = []; renderBudget();
+    }, () => { clearTimeout(timer); budgetState = "unavailable"; renderBudget(); });
+  }
+
+  const saveNote = (text, bad) => { const el = $("b-save"); if (el) { el.textContent = text; el.classList.toggle("err", !!bad); } };
+  async function saveBudget() {
+    clearTimeout(saveTimer);
+    if (saving || !dirty) return;
+    saving = true; dirty = false; saveNote("Saving…");
+    try {
+      await budgetDoc.set(clone(budget));
+      saving = false;
+      if (dirty) saveBudget(); else saveNote("Saved");
+    } catch (e) {
+      saving = false; dirty = true;
+      saveNote("Not saved. It is retried on your next change.", true);
+    }
+  }
+  /* Every edit goes through here, so it can be undone and is saved once typing pauses. */
+  function edit(change, redraw) {
+    undo.push(clone(budget)); if (undo.length > 50) undo.shift();
+    change(budget);
+    dirty = true; saveNote("Saving…");
+    clearTimeout(saveTimer); saveTimer = setTimeout(saveBudget, 800);
+    if (redraw) renderBudget(); else recalcBudget();
+  }
+
+  const plain = v => v ? Math.round(v * 100) / 100 : 0;
+  const shown = v => v ? Number(v).toLocaleString("en-IN", { maximumFractionDigits: 2 }) : "–";
+  const readNumber = s => { const t = s.replace(/[₹,\s]/g, "").replace(/^[–-]$/, ""); return t === "" ? 0 : /^-?\d*\.?\d+$/.test(t) ? Number(t) : null; };
+  const listOf = (b, k) => k === "gold" ? b.gold : b[k.split(".")[0]][+k.split(".")[1]].v;
+  const CALC = [  // key, label, kind: sum = add up the year, end = value at year end
+    ["free", "Free cash", "sum"], ["repay", "Total repayments", "sum"], ["left", "Left for investing", "sum"], ["leftSoFar", "Left so far", "end"],
+    ["loans", "Owed to your lenders", "end"], ["newLoan", "Owed on the new loan", "end"], ["invest", "Stocks, funds, Bitcoin, cash", "end"],
+    ["gap", "Investments minus lenders", "end"], ["gold", "Gold you hold (g)", "end"],
+  ];
+
+  function recalcBudget() {
+    const plan = budgetPlan(budget, data.portfolio, data.generated_at), last = 11;
+    const put = (id, v, signed) => { const el = $(id); if (!el) return; el.textContent = v; el.classList.toggle("dn", !!signed); };
+    const sum = v => v.reduce((a, x) => a + x, 0);
+    for (const [k, , kind] of [["income", "", "sum"], ["spending", "", "sum"], ...CALC]) {
+      const fmt = k === "gold" ? count : rupees, projected = ["loans", "invest", "gap", "gold"].includes(k);
+      plan[k].forEach((v, i) => put(`b-${k}-${i}`, projected && plan.past[i] ? "—" : fmt(v), v < -0.5 && !(projected && plan.past[i])));
+      const t = kind === "sum" ? sum(plan[k]) : plan[k][last];
+      put(`b-${k}-t`, fmt(t), t < -0.5);
+    }
+    for (const s of ["income", "spending", "repay"]) budget[s].forEach((r, i) => put(`b-row-${s}.${i}`, rupees(sum(r.v))));
+    put("b-row-gold", count(sum(budget.gold)));
+    const tiles = [
+      ["Free cash in " + budget.year, rupees(sum(plan.free)), dir(sum(plan.free)), "Money in minus spending"],
+      ["Repayments planned", rupees(sum(plan.repay)), "", "Loans and money put back"],
+      ["Left for investing", rupees(plan.leftSoFar[last]), dir(plan.leftSoFar[last]), "After spending and repayments"],
+      ["Owed to your lenders", rupees(plan.loans[last]), "", `In Dec ${budget.year}, with interest. Today ${rupees(data.portfolio.owed_inr)}`],
+      ["Investments minus lenders", rupees(plan.gap[last]), dir(plan.gap[last]), `In Dec ${budget.year}, if prices do not move. Gold is not counted`],
+      ["Gold", count(plan.gold[last]) + " g", "", `In Dec ${budget.year}` + (plan.goldTarget ? `. Target ${count(plan.goldTarget)} g` : "")],
+    ];
+    $("b-tiles").innerHTML = tiles.map(([k, v, cls, help]) => `<div class="stat"><span class="k">${esc(k)}</span><span class="v ${cls}">${v}</span><span class="h">${esc(help)}</span></div>`).join("");
+    $("b-warn").innerHTML = plan.warnings.map(w => `<p class="reason">${esc(w)}</p>`).join("");
+    $("b-undo").disabled = !undo.length;
+  }
+
+  function renderBudget() {
+    const el = $("budget");
+    const say = html => { el.innerHTML = `<div class="list"><div class="empty">${html}</div></div>`; };
+    if (!opts.budgetStore) return say(`<b>Your budget is kept private.</b><br>This site is public, so your salary and spending are not here. Open the
+      <a href="https://claude.ai/artifact/FsKgNRnpBnxHpoDboAXfds" target="_blank" rel="noopener">Claude artifact</a> and choose Budget to see and edit them.`);
+    if (budgetState === "unavailable") return say("<b>The budget could not be opened.</b><br>Check that you are signed in to Claude, then reload the page.");
+    if (budgetState === "slow") return say("<b>Still trying to reach your budget.</b><br>It opens here as soon as it answers.");
+    if (budgetState !== "ready") return say("Opening your budget…");
+    if (!data.portfolio) return say("The budget needs the portfolio's figures, which are missing from this scan.");
+    if (!budget) {
+      say(`<b>No budget saved yet.</b><br><button type="button" class="btn" id="b-new">Start an empty one</button>`);
+      $("b-new").onclick = () => {
+        budget = { year: new Date().getFullYear(), income: [{ name: "Salary", v: zeros() }], spending: [{ name: "Rent", v: zeros() }], repay: [], gold: zeros(), done: zeros(), newLoan: { name: "New loan", amount: 0, month: 0, rate_pct: 8 } };
+        dirty = true; renderBudget(); saveBudget();
+      };
+      return;
+    }
+    const b = budget, plan = budgetPlan(b, data.portfolio, data.generated_at);
+    const inputs = (key, v, label) => v.map((x, i) => `<td class="num"><input inputmode="decimal" data-k="${key}" data-i="${i}" value="${shown(x)}" aria-label="${esc(label)}, ${MON[i]}"></td>`).join("");
+    const row = (s, r, i) => `<tr><th scope="row"><span class="b-name"><input class="b-text" data-name="${s}.${i}" value="${esc(r.name)}" aria-label="Name of this line">
+      <button type="button" class="b-x" data-del="${s}.${i}" aria-label="Remove ${esc(r.name)}" title="Remove this line">×</button></span></th>${inputs(`${s}.${i}`, r.v, r.name)}<td class="num tot" id="b-row-${s}.${i}"></td></tr>`;
+    const calc = k => `<tr class="calc"><th scope="row">${k === "income" ? "Total money in" : k === "spending" ? "Total spending" : CALC.find(c => c[0] === k)[1]}</th>${MON.map((_, i) => `<td class="num" id="b-${k}-${i}"></td>`).join("")}<td class="num tot" id="b-${k}-t"></td></tr>`;
+    const group = (title, add) => `<tr class="group"><th scope="row">${title}</th><td colspan="13">${add || ""}</td></tr>`;
+    const lenders = data.portfolio.loans.map(l => `<option value="${esc(l.name)}">${esc(l.name)}</option>`).join("");
+    const n = b.newLoan;
+    el.innerHTML = `
+      <div class="summary six" id="b-tiles"></div>
+      <div id="b-warn"></div>
+      <div class="b-bar"><button type="button" class="btn ghost" id="b-copy">Copy amount to later months</button>
+        <button type="button" class="btn ghost" id="b-undo">Undo</button><span id="b-save" class="lb-help" aria-live="polite">Saved</span></div>
+      <div class="list"><div class="table-scroll"><table class="b-table">
+        <thead><tr><th>${b.year}, in rupees</th>${MON.map((m, i) => `<th class="num">${m}<label class="b-done"><input type="checkbox" data-done="${i}" ${plan.done[i] ? "checked" : ""} ${plan.past[i] ? "disabled" : ""}> done</label></th>`).join("")}<th class="num">Year</th></tr></thead>
+        <tbody>
+          ${group("Money in", `<button type="button" class="b-add" data-add="income">+ Add a line</button>`)}${b.income.map((r, i) => row("income", r, i)).join("")}${calc("income")}
+          ${group("Spending", `<button type="button" class="b-add" data-add="spending">+ Add a line</button>`)}${b.spending.map((r, i) => row("spending", r, i)).join("")}${calc("spending")}${calc("free")}
+          ${group("Repayments", `<select id="b-to" aria-label="Add a repayment"><option value="">+ Add a repayment to…</option>${lenders}<option value="new">${esc(n.name)}</option><option value="portfolio">Back into the portfolio</option></select>`)}
+          ${b.repay.map((r, i) => row("repay", r, i)).join("")}${calc("repay")}${calc("left")}${calc("leftSoFar")}
+          ${group("Gold")}<tr><th scope="row">Gold to buy (g)</th>${inputs("gold", b.gold, "Gold to buy in grams")}<td class="num tot" id="b-row-gold"></td></tr>${calc("gold")}
+          ${group("At the end of each month")}${calc("loans")}${calc("newLoan")}${calc("invest")}${calc("gap")}
+        </tbody></table></div></div>
+      <div class="facts mix b-loan"><label>${esc(n.name)}: amount<input inputmode="decimal" data-loan="amount" value="${shown(n.amount)}"></label>
+        <label>Taken in<select data-loan="month">${MON.map((m, i) => `<option value="${i}" ${i === n.month ? "selected" : ""}>${m} ${b.year}</option>`).join("")}</select></label>
+        <label>Interest a year (%)<input inputmode="decimal" data-loan="rate_pct" value="${n.rate_pct}"></label></div>
+      <p class="chart-note">Tap an amount to change it; totals and loans follow, and it saves by itself. Tick "done" once a month's money is in your portfolio figures, so it is not counted twice.
+        Repayments are taken at the end of the month. Stock, Bitcoin and gold prices are held at today's level: this is arithmetic, not a forecast. Gold is paid from your money for gold, the new loan and your parents, so it is not in the monthly spending.
+        Only you can see this tab.</p>`;
+    recalcBudget();
+
+    el.querySelectorAll("input[data-k]").forEach(x => {
+      const get = () => listOf(budget, x.dataset.k)[+x.dataset.i];
+      x.onfocus = () => { cell = { k: x.dataset.k, i: +x.dataset.i }; x.value = plain(get()) || ""; x.select(); };
+      x.onblur = () => { x.value = shown(get()); };
+      x.onchange = () => {
+        cell = { k: x.dataset.k, i: +x.dataset.i };
+        const v = readNumber(x.value);
+        if (v == null) { saveNote("That is not a number, so it was not changed.", true); return; }
+        if (v !== get()) edit(bb => { listOf(bb, x.dataset.k)[+x.dataset.i] = v; });
+      };
+      x.onkeydown = e => { if (e.key === "Enter") x.blur(); };
+    });
+    el.querySelectorAll("[data-name]").forEach(x => x.onchange = () => { const [s, i] = x.dataset.name.split("."); edit(bb => { bb[s][+i].name = x.value.trim() || "Unnamed"; }); });
+    el.querySelectorAll("[data-del]").forEach(x => x.onclick = () => { const [s, i] = x.dataset.del.split("."); cell = null; edit(bb => { bb[s].splice(+i, 1); }, true); saveNote("Line removed. Undo brings it back."); });
+    el.querySelectorAll("[data-add]").forEach(x => x.onclick = () => edit(bb => { bb[x.dataset.add].push({ name: "New line", v: zeros() }); }, true));
+    el.querySelectorAll("[data-done]").forEach(x => x.onchange = () => edit(bb => { bb.done[+x.dataset.done] = x.checked ? 1 : 0; }));
+    el.querySelectorAll("[data-loan]").forEach(x => x.onchange = () => {
+      const v = readNumber(x.value);
+      if (v == null || v < 0) { saveNote("That is not a number, so it was not changed.", true); x.value = plain(budget.newLoan[x.dataset.loan]); return; }
+      edit(bb => { bb.newLoan[x.dataset.loan] = v; });
+    });
+    $("b-to").onchange = e => { const to = e.target.value, name = e.target.selectedOptions[0].textContent; if (to) edit(bb => { bb.repay.push({ name: to === "portfolio" ? name : "Repay " + name, to, v: zeros() }); }, true); };
+    $("b-copy").onclick = () => {
+      if (!cell) { saveNote("Tap an amount first, then copy it."); return; }
+      const { k, i } = cell;
+      edit(bb => { const v = listOf(bb, k); for (let j = i + 1; j < 12; j++) v[j] = v[i]; }, true);
+    };
+    $("b-undo").onclick = () => { if (!undo.length) return; budget = undo.pop(); cell = null; dirty = true; renderBudget(); saveNote("Saving…"); saveBudget(); };
   }
 
   /* ---------- page ---------- */
@@ -460,7 +683,7 @@
       return;
     }
     if (!data || !data.stocks) return;
-    renderHealth(); renderMeta(); renderViews(); renderHidden(); renderPortfolio(); renderMarket(); renderLookback(); renderSummary(); renderChips(); renderRows();
+    renderHealth(); renderMeta(); renderViews(); renderHidden(); renderPortfolio(); if (first) { renderBudget(); openBudget(); } renderMarket(); renderLookback(); renderSummary(); renderChips(); renderRows();
     const keep = selected && data.stocks.some(s => s.ticker === selected);
     const held = page === "portfolio" && topHolding();
     const pick = keep ? selected : held ? held.ticker : firstPick();
@@ -486,10 +709,11 @@
     const redraw = () => { if (selected && chartData) drawChart(); };
     matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redraw);
     new MutationObserver(redraw).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    document.addEventListener("visibilitychange", () => { if (document.hidden) saveBudget(); });
     refresh(true);
     if (o.refreshMs) setInterval(() => refresh(false), o.refreshMs);
     if (o.staleCheck) setInterval(() => data && renderHealth(), 60000);
   }
 
-  window.SigmaApp = { start, refresh: () => opts && refresh(false), channel };
+  window.SigmaApp = { start, refresh: () => opts && refresh(false), channel, budgetPlan };
 })();

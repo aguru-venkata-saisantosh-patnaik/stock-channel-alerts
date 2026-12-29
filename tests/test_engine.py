@@ -2,6 +2,8 @@
 import copy
 import datetime as dt
 import json
+import shutil
+import subprocess
 import tempfile
 from pathlib import Path
 from unittest import mock
@@ -242,6 +244,33 @@ loans:
     assert (s["cash_inr"], s["gold_money_inr"], s["total_inr"]) == (50000, 7000, 57000)  # kept apart, both owned
     assert {c["name"]: c["value_inr"] for c in s["classes"]} == {"Cash": 50000, "Money for gold": 7000}
     assert s["net_inr"] == round(57000 - s["owed_inr"], 2)
+
+
+
+def test_budget_plan():
+    """The Budget tab's loan and investment figures (site/app.js), on made-up numbers."""
+    if not shutil.which("node"):
+        return
+    d = dt.date
+    v = lambda **k: [k.get(m, 0) for m in "jan feb mar apr may jun jul aug sep oct nov dec".split()]
+    budget = {"year": 2027, "income": [{"name": "Pay", "v": [100] * 12}], "spending": [{"name": "Rent", "v": v(jan=150, feb=50)}],
+              "repay": [{"name": "Back", "to": "portfolio", "v": v(mar=40)}, {"name": "A", "to": "A", "v": v(jun=300)}, {"name": "N", "to": "new", "v": v(dec=100)}],
+              "gold": v(feb=8), "done": v(jan=1), "newLoan": {"name": "N", "amount": 1000, "month": 1, "rate_pct": 10}}
+    loan = {"name": "A", "borrowed": 1000.0, "started": d(2026, 5, 10), "as_of": d(2026, 5, 10), "rate_pct": 8, "balance": 1000.0, "interest": 0.0}
+    p = {"total_inr": 5000, "gold_money_inr": 500, "loans": portfolio.loan_rows([loan], d(2026, 12, 29)),
+         "holdings": [{"ticker": "GOLD-24K", "qty": 28, "value_inr": 1500, "target_qty": 44}]}
+    js = "global.window={};require(process.argv[1]);const[b,p]=JSON.parse(require('fs').readFileSync(0));console.log(JSON.stringify(window.SigmaApp.budgetPlan(b,p,'2026-12-29T10:00:00Z')))"
+    out = subprocess.run(["node", "-e", js, str(ROOT / "site/app.js")], input=json.dumps([budget, p]), capture_output=True, text=True, check=True)
+    r = json.loads(out.stdout)
+    assert r["left"][:3] == [-50, 50, 60] and r["left"][5] == -200 and r["leftSoFar"][0] == -50
+    assert any("runs short in Jan" in w for w in r["warnings"])
+    on = lambda day: portfolio.accrue(1000, 0, d(2026, 5, 10), d(2026, 5, 10), 0.08, day)
+    assert abs(r["loans"][3] - sum(on(d(2027, 4, 30)))) < 0.02 and abs(r["loans"][4] - sum(on(d(2027, 5, 31)))) < 0.02  # across a year end
+    b, i = on(d(2027, 6, 30))
+    assert abs(r["loans"][11] - sum(portfolio.accrue(b - 300, i, d(2027, 6, 30), d(2026, 5, 10), 0.08, d(2027, 12, 31)))) < 0.02
+    assert r["newLoan"][0] == 0 and abs(r["newLoan"][11] - (900 + 1000 * 0.10 * 334 / 365)) < 0.01
+    assert r["invest"][0] == 3000 and r["invest"][2] == 3000 + 50 + 60 + 40  # January is done; what is left plus what is put back
+    assert (r["gold"][0], r["gold"][11]) == (28, 36)
 
 
 def test_recent_holes():
