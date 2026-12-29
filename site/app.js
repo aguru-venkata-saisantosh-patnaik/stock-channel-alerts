@@ -12,20 +12,33 @@
     ["NEUTRAL", "Waiting"], ["EXCLUDED", "Excluded"], ["ALL", "All"],
   ];
   const WINDOWS = [["main", "Main"], ["10", "10y"], ["7", "7y"], ["5", "5y"], ["3", "3y"], ["1", "1y"]];
+  const MARKETS = [["ALL", "All"], ["US", "US"], ["IN", "India"]];
+  // regular trading hours, minutes after midnight in the exchange's own time zone
+  const HOURS = { US: ["America/New_York", 9 * 60 + 30, 16 * 60], IN: ["Asia/Kolkata", 9 * 60 + 15, 15 * 60 + 30] };
   const STATUS_LABEL = { BUY: "Buy zone", NEAR: "Near", NEUTRAL: "Waiting", EXCLUDED: "Excluded" };
   const ORDER = { BUY: 0, NEAR: 1, NEUTRAL: 2, EXCLUDED: 3 };
 
   let opts, data = null, filter = "ACTIONABLE", query = "", sortKey = null, sortDir = 1;
-  let win = "main", selected = null, chart = null, chartReq = 0, chartData = null;
-  try { win = localStorage.getItem("sigma.win") || "main"; } catch (e) { /* storage blocked */ }
+  let win = "main", market = "ALL", selected = null, chart = null, chartReq = 0, chartData = null;
+  try {
+    win = localStorage.getItem("sigma.win") || "main";
+    const m = localStorage.getItem("sigma.market");
+    if (MARKETS.some(([k]) => k === m)) market = m;
+  } catch (e) { /* storage blocked */ }
 
-  const money = v => v == null ? "—" : "$" + Number(v).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const india = r => r.market === "IN";
+  const money = (v, r) => v == null ? "—" : (india(r) ? "₹" : "$") +
+    Number(v).toLocaleString(india(r) ? "en-IN" : undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const pct = v => v == null ? "—" : (v > 0 ? "+" : "") + Number(v).toFixed(1) + "%";
   const sig = v => v == null ? "—" : (v > 0 ? "+" : "") + Number(v).toFixed(2) + "σ";
   const lvl = v => (v > 0 ? "+" : "−") + Math.abs(v) + "σ";
-  const bigMoney = v => v == null ? "—" : v >= 1e12 ? "$" + (v / 1e12).toFixed(2) + "T" : "$" + (v / 1e9).toFixed(0) + "B";
+  const crores = v => "₹" + (v / 1e7 >= 1e5 ? (v / 1e12).toFixed(2) + " lakh Cr" : Math.round(v / 1e7).toLocaleString("en-IN") + " Cr");
+  const bigMoney = (v, r) => v == null ? "—" : india(r) ? crores(v) : v >= 1e12 ? "$" + (v / 1e12).toFixed(2) + "T" : "$" + (v / 1e9).toFixed(0) + "B";
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const tvUrl = r => "https://www.tradingview.com/chart/?symbol=" + encodeURIComponent(r.tv_symbol || r.ticker);
+  const symbol = t => esc(t.replace(/\.(NS|BO)$/, ""));  // Yahoo's suffix is shown as an exchange tag instead
+  const exTag = r => india(r) ? ` <span class="ex">${r.ticker.endsWith(".BO") ? "BSE" : "NSE"}</span>` : "";
+  const inMarket = r => market === "ALL" || r.market === market;
   const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   const gx = z => ((Math.max(GAUGE_MIN, Math.min(GAUGE_MAX, z)) - GAUGE_MIN) / (GAUGE_MAX - GAUGE_MIN)) * 100;
   const winBars = y => +y === 10 ? data.config.length : +y * data.config.bars_per_year;
@@ -84,12 +97,13 @@
   }
 
   /* ---------- health bar ---------- */
-  function nyMarketOpen(d) {
+  function marketOpen(code, d) {
+    const [timeZone, from, to] = HOURS[code];
     const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", {
-      timeZone: "America/New_York", weekday: "short", hour: "numeric", minute: "numeric", hourCycle: "h23",
+      timeZone, weekday: "short", hour: "numeric", minute: "numeric", hourCycle: "h23",
     }).formatToParts(d).map(x => [x.type, x.value]));
     const mins = +p.hour * 60 + +p.minute;
-    return !["Sat", "Sun"].includes(p.weekday) && mins >= 9 * 60 + 30 && mins <= 16 * 60;
+    return !["Sat", "Sun"].includes(p.weekday) && mins >= from && mins <= to;
   }
 
   function renderHealth() {
@@ -99,8 +113,9 @@
     let status = h.status;
     const extra = [];
     if (opts.staleCheck) {
-      if (nyMarketOpen(now) && age > 60) { status = "fail"; extra.push(`No scan for ${age} minutes during market hours. GitHub may have skipped runs (check the Actions tab), or today is a market holiday.`); }
-      else if (nyMarketOpen(now) && age > 25) { if (status === "ok") status = "warn"; extra.push(`Last scan ${age} minutes ago; scans should run every 10 minutes.`); }
+      const trading = Object.keys(data.markets).some(code => marketOpen(code, now));
+      if (trading && age > 60) { status = "fail"; extra.push(`No scan for ${age} minutes during market hours. GitHub may have skipped runs (check the Actions tab), or today is a market holiday.`); }
+      else if (trading && age > 25) { if (status === "ok") status = "warn"; extra.push(`Last scan ${age} minutes ago; scans should run every 10 minutes.`); }
     }
     const bad = h.checks.filter(c => c.status !== "ok");
     const word = { ok: "All checks pass", warn: "Needs attention", fail: "Problem detected" }[status];
@@ -123,16 +138,15 @@
 
   /* ---------- page ---------- */
   function renderMeta() {
-    const open = data.market === "open";
     $("meta").innerHTML =
-      `<div><span class="dot ${open ? "open" : ""}"></span>NYSE <b>${esc(data.market)}</b></div>` +
-      `<div>Last scan <b>${new Date(data.generated_at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}</b></div>` +
-      `<div>Prices as of ${esc(data.last_bar_date)}</div>`;
+      Object.values(data.markets).map(m =>
+        `<div><span class="dot ${m.status === "open" ? "open" : ""}"></span>${esc(m.name)} <b>${esc(m.status)}</b> · prices of ${esc(m.last_bar_date)}</div>`).join("") +
+      `<div>Last scan <b>${new Date(data.generated_at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}</b></div>`;
   }
 
   function renderSummary() {
     const c = { BUY: 0, NEAR: 0, NEUTRAL: 0, EXCLUDED: 0 };
-    data.stocks.forEach(r => { c[view(r).status]++; });
+    data.stocks.filter(inMarket).forEach(r => { c[view(r).status]++; });
     const tiles = [
       ["BUY", "buy", "Buy zone", "At or below a buy line"],
       ["NEAR", "near", "Near", `Within ${data.config.near_sigma}σ of the buy line`],
@@ -144,6 +158,24 @@
     ).join("");
     $("summary").querySelectorAll(".stat").forEach(b => b.onclick = () => { filter = b.dataset.f; renderChips(); renderRows(); });
   }
+
+  function renderMarket() {
+    const count = k => data.stocks.filter(r => k === "ALL" || r.market === k).length;
+    $("market").innerHTML = `<span class="lb-label">Market</span>` + MARKETS.map(([k, label]) =>
+      `<button type="button" class="seg" data-m="${k}" aria-pressed="${k === market}">${label} <span class="n">${count(k)}</span></button>`).join("");
+    $("market").querySelectorAll(".seg").forEach(b => b.onclick = () => {
+      market = b.dataset.m;
+      try { localStorage.setItem("sigma.market", market); } catch (e) { /* storage blocked */ }
+      renderMarket(); renderSummary(); renderRows();
+      if (!data.stocks.some(r => r.ticker === selected && inMarket(r))) select(firstPick(), false);
+    });
+  }
+
+  /* The stock closest to (or deepest in) its buy zone in the chosen market. */
+  const firstPick = () => {
+    const rows = data.stocks.filter(inMarket);
+    return (rows.find(s => s.z != null && s.status !== "EXCLUDED") || rows[0] || {}).ticker;
+  };
 
   function renderLookback() {
     $("lookback").innerHTML = `<span class="lb-label">Channel lookback</span>` + WINDOWS.map(([k, label]) =>
@@ -164,7 +196,7 @@
   }
 
   function visibleRows() {
-    let rows = data.stocks.map(r => [r, view(r)]).filter(([r, v]) =>
+    let rows = data.stocks.filter(inMarket).map(r => [r, view(r)]).filter(([r, v]) =>
       filter === "ALL" ? true : filter === "MINE" ? r.mine :
       filter === "ACTIONABLE" ? (v.status === "BUY" || v.status === "NEAR") : v.status === filter);
     if (query) {
@@ -198,11 +230,11 @@
     }
     $("rows").innerHTML = rows.map(([r, v]) => `
       <tr data-t="${esc(r.ticker)}" tabindex="0" class="${selected === r.ticker ? "sel" : ""}">
-        <td><span class="tk">${esc(r.ticker)}</span><span class="nm">${esc(r.name)}</span></td>
+        <td><span class="tk">${symbol(r.ticker)}</span>${exTag(r)}<span class="nm">${esc(r.name)}</span></td>
         <td class="hide-s">${tierLabel(r)}</td>
-        <td class="num">${money(r.price)}<br><span class="chg ${r.change_pct > 0 ? "up" : r.change_pct < 0 ? "dn" : ""}">${pct(r.change_pct)}</span></td>
+        <td class="num">${money(r.price, r)}<br><span class="chg ${r.change_pct > 0 ? "up" : r.change_pct < 0 ? "dn" : ""}">${pct(r.change_pct)}</span></td>
         <td>${gauge(v)}</td>
-        <td class="num hide-s">${money(v.buy_line)}</td>
+        <td class="num hide-s">${money(v.buy_line, r)}</td>
         <td class="num">${v.status === "BUY" ? "in zone" : pct(v.dist_to_buy_pct == null ? null : -v.dist_to_buy_pct)}</td>
         <td class="num hide-s">${pct(v.upside_to_reg_pct)}</td>
         <td>${statusPill(v)}</td>
@@ -219,17 +251,17 @@
     const r = data.stocks.find(s => s.ticker === ticker);
     if (!r) return;
     const v = view(r);
-    $("d-ticker").innerHTML = `${esc(r.ticker)} ${statusPill(v).replace(/<div class="why">.*<\/div>/, "")}`;
-    $("d-name").innerHTML = esc(`${r.name}${r.market_cap ? " · " + bigMoney(r.market_cap) : ""}${r.rank ? " · #" + r.rank + " by market cap" : ""}`)
+    $("d-ticker").innerHTML = `${symbol(r.ticker)}${exTag(r)} ${statusPill(v).replace(/<div class="why">.*<\/div>/, "")}`;
+    $("d-name").innerHTML = esc(`${r.name}${r.market_cap ? " · " + bigMoney(r.market_cap, r) : ""}${r.rank ? " · #" + r.rank + (india(r) ? " in India" : " in the US") + " by market cap" : ""}`)
       + (r.mine ? ` · <span class="tier mine">your ticker</span>` : "");
     $("tv-link").href = tvUrl(r);
     const levels = r.buy_levels || [v.buy_sigma];
     $("facts").innerHTML = v.z == null ? "" :
       fact("Channel", `${winLabel(r)}${r.short_channel && win === "main" ? " (short)" : ""}`) +
-      fact("Price", money(r.price)) +
+      fact("Price", money(r.price, r)) +
       fact("Position", sig(v.z)) +
-      levels.map(l => fact(`Buy line ${lvl(l)}`, money(v.buy_lines ? v.buy_lines[String(l)] : v.buy_line))).join("") +
-      fact("Target (regression)", money(v.reg)) +
+      levels.map(l => fact(`Buy line ${lvl(l)}`, money(v.buy_lines ? v.buy_lines[String(l)] : v.buy_line, r))).join("") +
+      fact("Target (regression)", money(v.reg, r)) +
       fact("Upside to target", pct(v.upside_to_reg_pct)) +
       fact("Trend growth / yr", pct(v.slope_pct_per_year));
     const old = $("detail").querySelector(".reason");
@@ -320,9 +352,9 @@
       return;
     }
     if (!data || !data.stocks) return;
-    renderHealth(); renderMeta(); renderLookback(); renderSummary(); renderChips(); renderRows();
+    renderHealth(); renderMeta(); renderMarket(); renderLookback(); renderSummary(); renderChips(); renderRows();
     const keep = selected && data.stocks.some(s => s.ticker === selected);
-    const pick = keep ? selected : (data.stocks.find(s => s.z != null && s.status !== "EXCLUDED") || data.stocks[0] || {}).ticker;
+    const pick = keep ? selected : firstPick();
     if (pick) select(pick, false);
   }
 

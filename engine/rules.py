@@ -70,7 +70,14 @@ def evaluate(ch: channel.Channel, levels: list[float], cfg: dict) -> dict:
     return w
 
 
-def classify(stock: dict, closes: np.ndarray, cfg: dict) -> dict:
+def history_problem(years: int, bad_years: list[int]) -> str:
+    """Why a window's price history cannot be trusted ("" = it can). See prices.bad_years()."""
+    checked_by = min((y for y in (1, 3, 5, 10) if y >= years), default=years)  # 7y is covered by the 10y check
+    bad = [y for y in bad_years if y <= years or y == checked_by]
+    return f"Yahoo's {bad[0]}-year price history does not match TradingView's (often a missed bonus issue or demerger)" if bad else ""
+
+
+def classify(stock: dict, closes: np.ndarray, cfg: dict, bad_years: list[int] = ()) -> dict:
     """Return the dashboard row for one stock (closes = its daily closes, oldest first)."""
     closes = np.asarray(closes, dtype=float)
     closes = closes[np.isfinite(closes)]
@@ -80,7 +87,9 @@ def classify(stock: dict, closes: np.ndarray, cfg: dict) -> dict:
     for years in cfg["windows_years"]:
         ch = channel.compute(closes, window_bars(years, cfg))
         if ch is not None:
-            row["windows"][str(years)] = evaluate(ch, levels, cfg)
+            row["windows"][str(years)] = w = evaluate(ch, levels, cfg)
+            if problem := history_problem(years, bad_years):
+                w.update(status="EXCLUDED", reason=problem, hit_levels=[])
 
     if stock.get("mine"):
         main = next((str(y) for y in cfg["windows_years"] if str(y) in row["windows"]), None)

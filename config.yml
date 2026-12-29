@@ -3,13 +3,28 @@ length: 2500            # bars in the 10-year window (as in the video)
 bars_per_year: 252      # bars per year for the shorter windows
 windows_years: [10, 7, 5, 3, 1]   # every window is scanned; alerts fire on any of them
 
-min_market_cap: 50000000000  # watchlist: US primary listings with market cap >= $50B
-top_n: 10               # the top-N by market cap are "top tier" and buy at -3 sigma
+# Watchlists: primary listings above each market's cap (in local currency)
+markets:
+  US:
+    name: NYSE
+    calendar: NYSE
+    screener: america
+    min_market_cap: 50000000000     # $50B
+    min_stocks: 200                 # health check: fewer watchlist stocks than this = screener problem
+  IN:
+    name: NSE
+    calendar: NSE
+    screener: india
+    min_market_cap: 200000000000    # Rs 20,000 crore
+    min_stocks: 300
+    open_grace_minutes: 30          # Yahoo can show the day's first NSE bar late
+
+top_n: 10               # the top-N by market cap in each market are "top tier" and buy at -3 sigma
 buy_sigma_top: 3        # top tier buys at or below -3 sigma
 buy_sigma_other: 4      # everyone else waits for -4 sigma
 
 # Your own tickers: always scanned, use the longest window they have data for,
-# and alert at every level listed here.
+# and alert at every level listed here. Indian tickers need Yahoo's suffix, e.g. RELIANCE.NS (BSE: .BO).
 my_tickers: [GLLD, DISK, QQQ, GDXU, SOXX, SMH, FNGD, PLTR, NFLX, SNDK, NVDA]
 my_buy_levels: [-3, -4]
 
@@ -19,11 +34,10 @@ tp_rearm_sigma: 0.5     # a take-profit alert re-arms after price falls this far
 recheck_days: 90        # remind to re-run the fundamental check on each holding this often
 universe_max_age_days: 7
 post_close_minutes: 30  # keep scanning this long after the close to capture the final bar
-daily_summary: true     # one Telegram/email summary after each US close (a daily "all is well" heartbeat)
+daily_summary: true     # one Telegram/email summary after each market's close (a daily "all is well" heartbeat)
 
 health:
-  min_stocks: 200       # fewer watchlist stocks than this = screener problem
   max_missing_pct: 5    # more tickers than this without today's price = data problem
   universe_fail_days: 10
 relay:
-  max_gap_hours: 42   # end the 10-minute relay when the next NYSE session is further away (weekends)
+  max_gap_hours: 42   # end the 10-minute relay when the next session in any market is further away (weekends)

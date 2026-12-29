@@ -1,7 +1,7 @@
 """One scan: watchlist -> prices -> channels (every window) -> signals -> alerts -> health -> site files.
 
-    python -m engine.run --out out                    normal run (skips when the NYSE is closed)
-    python -m engine.run --out out --force            run even when the market is closed
+    python -m engine.run --out out                    normal run (skips when every market is closed)
+    python -m engine.run --out out --force            run even when every market is closed
     python -m engine.run --out out --dry-run          print alerts instead of sending them
     python -m engine.run --out out --simulate stale   pretend the price feed is 3 days behind (tests health alerts)
 
@@ -22,35 +22,18 @@ import os
 import sys
 import traceback
 from pathlib import Path
+from urllib.parse import quote
 
 import pandas as pd
 import yaml
 
-from . import health, notify, prices, prompt, rules, universe
+from . import health, markets, notify, prices, prompt, rules, universe
 
 ROOT = Path(__file__).resolve().parent.parent
 STATUS_ORDER = {"BUY": 0, "NEAR": 1, "NEUTRAL": 2, "EXCLUDED": 3}
 
 
 # ---------------------------------------------------------------- helpers
-def market_info(cfg: dict, now: dt.datetime) -> tuple[bool, str, str]:
-    """(scan?, market status, latest session date). Scans while the NYSE is open and shortly after."""
-    import pandas_market_calendars as mcal
-
-    sched = mcal.get_calendar("NYSE").schedule(start_date=now.date() - dt.timedelta(days=10), end_date=now.date())
-    sched = sched[sched["market_open"] <= pd.Timestamp(now)]
-    if sched.empty:
-        return False, "closed", ""
-    session = sched.index[-1].date().isoformat()
-    s = sched.iloc[-1]
-    o, c = s["market_open"].to_pydatetime(), s["market_close"].to_pydatetime()
-    if o <= now <= c:
-        return True, "open", session
-    if c < now <= c + dt.timedelta(minutes=cfg["post_close_minutes"]):
-        return True, "just closed", session
-    return False, "closed", session
-
-
 def hkey(key: str) -> str:
     """Keyed hash so the public state file does not reveal which tickers you hold."""
     secret = os.environ.get("HOLDINGS_JSON", "none").encode()
@@ -63,17 +46,25 @@ def load_holdings() -> list[dict]:
         return []
     out = []
     for h in json.loads(raw):
-        t = str(h["ticker"]).upper().replace(".", "-")
+        t = markets.normalize(h["ticker"])
         out.append({"ticker": t, "entry": float(h.get("entry") or 0) or None, "date": h.get("date")})
     return out
 
 
-def fmt_money(x) -> str:
-    return "n/a" if x is None or (isinstance(x, float) and math.isnan(x)) else f"${x:,.2f}"
+def fmt_money(x, market: str = "US") -> str:
+    if x is None or (isinstance(x, float) and math.isnan(x)):
+        return "n/a"
+    if market != "IN":
+        return f"${x:,.2f}"
+    whole, dec = f"{abs(x):.2f}".split(".")  # Indian grouping: 1,30,450.00
+    head, tail = whole[:-3], whole[-3:]
+    while head:
+        head, tail = head[:-2], f"{head[-2:]},{tail}"
+    return f"{'-' if x < 0 else ''}₹{tail}.{dec}"
 
 
 def tv_link(row: dict) -> str:
-    return f"https://www.tradingview.com/chart/?symbol={row.get('tv_symbol') or row['ticker']}"
+    return f"https://www.tradingview.com/chart/?symbol={quote(row.get('tv_symbol') or row['ticker'], safe=':')}"
 
 
 def sort_key(r: dict):
@@ -82,14 +73,26 @@ def sort_key(r: dict):
 
 
 # ---------------------------------------------------------------- scan
-def scan(cfg, out: Path, cache: Path, holdings, simulate: str | None):
-    uni = universe.load_or_refresh(
-        out / "universe.json", cfg["min_market_cap"], cfg["top_n"], cfg["universe_max_age_days"]
-    )
+def scan(cfg, out: Path, cache: Path, holdings, simulate: str | None, states: dict):
+    uni = universe.load_or_refresh(out, cfg)
     stocks = universe.with_my_tickers(uni, cfg["my_tickers"], out / "my_tickers.json")
     known = {s["ticker"] for s in stocks}
     extra = [h["ticker"] for h in holdings if h["ticker"] not in known]  # held but no longer listed
-    closes = prices.load(sorted(known | set(extra)), cache)
+    tickers = sorted(known | set(extra))
+    closes = prices.load(tickers, cache, live=[t for t in tickers if states[markets.market_of(t)]["scan"]])
+
+    # A sudden drop may be a bonus issue or demerger that Yahoo has not adjusted for: get
+    # TradingView's current returns, so that rules.classify can tell it from a real crash.
+    fetch_day = {m: dt.datetime.fromtimestamp(ts, dt.timezone.utc).date() for m, ts in uni["fetched"].items()}
+    dropped = {m for m, day in fetch_day.items()
+               if prices.fresh_drops(closes, [s["ticker"] for s in stocks if s["market"] == m and s["rank"]], day)}
+    if dropped:
+        uni = universe.load_or_refresh(out, cfg, refresh=dropped)
+        fetch_day = {m: dt.datetime.fromtimestamp(ts, dt.timezone.utc).date() for m, ts in uni["fetched"].items()}
+        perf = {s["ticker"]: s.get("tv_perf", {}) for s in uni["stocks"]}
+        for s in stocks:
+            s["tv_perf"] = perf.get(s["ticker"], s.get("tv_perf", {}))
+
     if simulate == "stale":
         closes = closes.iloc[:-3]
 
@@ -100,11 +103,13 @@ def scan(cfg, out: Path, cache: Path, holdings, simulate: str | None):
     max_bars = max(rules.window_bars(y, cfg) for y in cfg["windows_years"])
 
     rows, private_rows, bundle = [], {}, {}
-    extra_stocks = [{"ticker": t, "tv_symbol": t, "name": t, "exchange": "", "market_cap": None,
-                     "rank": None, "tier": "other", "mine": False} for t in extra]
+    extra_stocks = [{"ticker": t, "tv_symbol": markets.tv_symbol(t), "market": markets.market_of(t), "name": t,
+                     "exchange": "", "market_cap": None, "rank": None, "tier": "other", "mine": False} for t in extra]
     for s in stocks + extra_stocks:
         series = closes[s["ticker"]].dropna() if s["ticker"] in closes else pd.Series(dtype=float)
-        row = rules.classify(s, series.values, cfg)
+        perf = s.pop("tv_perf", {})
+        bad = prices.bad_years(series, perf, fetch_day[s["market"]]) if perf else []
+        row = rules.classify(s, series.values, cfg, bad)
         if len(series):
             row["last_date"] = series.index[-1].date().isoformat()
             if len(series) >= 2:
@@ -182,8 +187,8 @@ def find_events(cfg, rows, by_ticker, holdings, state, today: dt.date):
     return events, new_state
 
 
-def _hits_text(hits) -> str:
-    return ", ".join(f"{h['level']:g}σ on {h['window']}y ({fmt_money(h['line'])})" for h in hits)
+def _hits_text(hits, market: str) -> str:
+    return ", ".join(f"{h['level']:g}σ on {h['window']}y ({fmt_money(h['line'], market)})" for h in hits)
 
 
 def compose(events: list[dict], pages_url: str) -> dict:
@@ -203,32 +208,33 @@ def compose(events: list[dict], pages_url: str) -> dict:
     short, text, html_parts, tg = [], [], [], []
     pre = "white-space:pre-wrap;background:#f4f4f5;padding:12px;border-radius:8px"
     for e in buys:
-        r, hits = e["row"], e["hits"]
-        main = f"main {r['main_window']}y channel at {r['z']:+.2f}σ, target {fmt_money(r['reg'])} ({r['upside_to_reg_pct']:+.1f}%)"
-        line = f"🟢 BUY {r['ticker']} ({r['name']}) {fmt_money(r['price'])}: {_hits_text(hits)} · {main}"
+        r = e["row"]
+        price, hits = fmt_money(r["price"], r["market"]), _hits_text(e["hits"], r["market"])
+        main = f"main {r['main_window']}y channel at {r['z']:+.2f}σ, target {fmt_money(r['reg'], r['market'])} ({r['upside_to_reg_pct']:+.1f}%)"
+        line = f"🟢 BUY {r['ticker']} ({r['name']}) {price}: {hits} · {main}"
         short.append(line)
         text.append(
             line + "\nRun the fundamental check before buying. Only buy if it PASSES."
             + f"\nChart: {tv_link(r)}\n\n--- Fundamental-check prompt ---\n" + prompt.build(r["name"], r["ticker"])
         )
         html_parts.append(
-            f"<h3>🟢 Buy zone: {html.escape(r['ticker'])} ({html.escape(r['name'])}) {fmt_money(r['price'])}</h3>"
-            f"<p>Hit: <b>{html.escape(_hits_text(hits))}</b><br>{html.escape(main)}</p>"
+            f"<h3>🟢 Buy zone: {html.escape(r['ticker'])} ({html.escape(r['name'])}) {price}</h3>"
+            f"<p>Hit: <b>{html.escape(hits)}</b><br>{html.escape(main)}</p>"
             f"<p><a href='{tv_link(r)}'>Open chart</a></p>"
             f"<p><b>Before buying</b>, paste this into an AI assistant with web search on. Only buy if it PASSES:</p>"
             f"<pre style='{pre}'>{html.escape(prompt.build(r['name'], r['ticker']))}</pre>"
         )
         tg.append(
-            f"🟢 <b>BUY {html.escape(r['ticker'])}</b> ({html.escape(r['name'])}) {fmt_money(r['price'])}\n"
-            f"Hit: {html.escape(_hits_text(hits))}\n{html.escape(main)}\n"
+            f"🟢 <b>BUY {html.escape(r['ticker'])}</b> ({html.escape(r['name'])}) {price}\n"
+            f"Hit: {html.escape(hits)}\n{html.escape(main)}\n"
             f"Run the fundamental check first. The prompt is in your email and on the dashboard.\n"
             f"<a href=\"{tv_link(r)}\">Chart</a>"
         )
     for e in tps:
         r, h = e["row"], e["holding"]
-        gain = f", {(r['price'] / h['entry'] - 1) * 100:+.1f}% vs entry {fmt_money(h['entry'])}" if h.get("entry") else ""
-        line = (f"🔵 TAKE PROFIT {r['ticker']} {fmt_money(r['price'])} has reached the {r['main_window']}y regression line "
-                f"{fmt_money(r['reg'])}{gain}. Sell all or part of the position.")
+        gain = f", {(r['price'] / h['entry'] - 1) * 100:+.1f}% vs entry {fmt_money(h['entry'], r['market'])}" if h.get("entry") else ""
+        line = (f"🔵 TAKE PROFIT {r['ticker']} {fmt_money(r['price'], r['market'])} has reached the {r['main_window']}y regression line "
+                f"{fmt_money(r['reg'], r['market'])}{gain}. Sell all or part of the position.")
         short.append(line)
         text.append(line + f"\nChart: {tv_link(r)}")
         html_parts.append(f"<h3>🔵 Take profit: {html.escape(r['ticker'])}</h3><p>{html.escape(line)}</p>")
@@ -262,41 +268,42 @@ def send_simple(subject: str, text: str, dry: bool) -> list[str]:
     return notify.send_all(subject, text, text, f"<pre>{html.escape(text)}</pre>", html.escape(text))
 
 
-def health_alerts(hl: dict, state: dict, session: str, pages_url: str, dry: bool) -> dict:
+def health_alerts(hl: dict, state: dict, day: str, pages_url: str, dry: bool) -> dict:
     """One failure message per failing check per day; an all-clear when everything recovers."""
     alerted = dict(state.get("health_alerted", {}))
     failing = [c for c in hl["checks"] if c["status"] == "fail"]
-    new = [c for c in failing if alerted.get(c["id"]) != session]
+    new = [c for c in failing if alerted.get(c["id"]) != day]
     if new:
         text = "\n".join(f"❌ {c['label']}: {c['detail']}" for c in new)
         send_simple("Sigma Channel: health check failed", f"⚠️ Health check failed\n{text}\n{pages_url}".strip(), dry)
         for c in new:
-            alerted[c["id"]] = session
+            alerted[c["id"]] = day
     if not failing and state.get("health_bad"):
         send_simple("Sigma Channel: all clear", "✅ All health checks pass again.", dry)
         alerted = {}
     return {**state, "health_alerted": alerted, "health_bad": bool(failing)}
 
 
-def daily_summary(rows, hl, state, session, market, cfg, dry) -> dict:
-    if not cfg.get("daily_summary") or market != "just closed" or state.get("summary_day") == session:
-        return state
-    scans = state.get("scans", {}).get(session, 0)
-    counts = {k: sum(1 for r in rows if r["status"] == k) for k in ("BUY", "NEAR")}
-    closest = []
-    for r in rows:
-        if not r["alerts_on"]:
+def daily_summary(rows, hl, state, states, cfg, dry) -> dict:
+    """One message per market after its close."""
+    sent = dict(state.get("summary_days", {}))
+    for code, m in states.items():
+        if not cfg.get("daily_summary") or m["status"] != "just closed" or sent.get(code) == m["session"]:
             continue
-        for w, v in r["windows"].items():
-            if v["status"] != "EXCLUDED":
-                closest.append((v["z"] - v["buy_sigma"], r["ticker"], w, v["z"]))
-    closest.sort()
-    best = ", ".join(f"{t} {z:+.1f}σ ({w}y)" for _, t, w, z in closest[:5])
-    icon = {"ok": "✅", "warn": "🟡", "fail": "❌"}[hl["status"]]
-    text = (f"{icon} {session} · health {hl['status'].upper()} · {scans} scans · {len(rows)} tickers · "
-            f"{counts['BUY']} BUY · {counts['NEAR']} NEAR\nClosest to a buy line: {best}")
-    send_simple(f"Sigma Channel daily summary {session}", text, dry)
-    return {**state, "summary_day": session}
+        mine = [r for r in rows if r["market"] == code]
+        scans = state.get("scans", {}).get(f"{code}:{m['session']}", 0)
+        counts = {k: sum(1 for r in mine if r["status"] == k) for k in ("BUY", "NEAR")}
+        closest = sorted(
+            (v["z"] - v["buy_sigma"], r["ticker"], w, v["z"])
+            for r in mine if r["alerts_on"] for w, v in r["windows"].items() if v["status"] != "EXCLUDED"
+        )
+        best = ", ".join(f"{t} {z:+.1f}σ ({w}y)" for _, t, w, z in closest[:5])
+        icon = {"ok": "✅", "warn": "🟡", "fail": "❌"}[hl["status"]]
+        text = (f"{icon} {m['name']} {m['session']} · health {hl['status'].upper()} · {scans} scans · {len(mine)} tickers · "
+                f"{counts['BUY']} BUY · {counts['NEAR']} NEAR\nClosest to a buy line: {best}")
+        send_simple(f"Sigma Channel daily summary {m['name']} {m['session']}", text, dry)
+        sent[code] = m["session"]
+    return {**state, "summary_days": sent}
 
 
 # ---------------------------------------------------------------- main
@@ -318,16 +325,16 @@ def main() -> int:
     pages_url = os.environ.get("PAGES_URL", "")
     gh_out = os.environ.get("GITHUB_OUTPUT")
 
-    go, market, session = market_info(cfg, now)
-    if not go and not args.force:
-        print(f"NYSE is {market}; nothing to do (use --force to scan anyway).")
+    states = markets.states(cfg, now)
+    if not any(m["scan"] for m in states.values()) and not args.force:
+        print("Every market is closed; nothing to do (use --force to scan anyway).")
         if gh_out:
             Path(gh_out).open("a").write("scanned=false\n")
         return 0
 
     try:
         holdings = load_holdings()
-        rows, by_ticker, uni, closes = scan(cfg, out, Path(args.cache), holdings, args.simulate)
+        rows, by_ticker, uni, closes = scan(cfg, out, Path(args.cache), holdings, args.simulate, states)
     except Exception as e:
         traceback.print_exc()
         today = now.date().isoformat()
@@ -338,8 +345,12 @@ def main() -> int:
         return 1
 
     new_state = dict(state)
-    scans = {k: v for k, v in state.get("scans", {}).items() if k >= (now.date() - dt.timedelta(days=7)).isoformat()}
-    scans[session] = scans.get(session, 0) + 1
+    week_ago = (now.date() - dt.timedelta(days=7)).isoformat()
+    scans = {k: v for k, v in state.get("scans", {}).items() if ":" in k and k.split(":")[1] >= week_ago}
+    for code, m in states.items():
+        if m["scan"]:
+            key = f"{code}:{m['session']}"
+            scans[key] = scans.get(key, 0) + 1
     new_state["scans"] = scans
 
     send_failures: list[str] = []
@@ -363,21 +374,22 @@ def main() -> int:
     else:
         print("no new alerts")
 
-    hl = health.run_checks(cfg, rows, closes, uni, [universe.yahoo_symbol(t) for t in cfg["my_tickers"]],
-                           out, now, session, send_failures, notify.configured())
+    hl = health.run_checks(cfg, rows, closes, uni, [markets.normalize(t) for t in cfg["my_tickers"]],
+                           out, now, states, send_failures, notify.configured())
     for c in hl["checks"]:
         print(f"  health {c['status']:4} {c['label']}: {c['detail']}")
-    new_state = health_alerts(hl, new_state, session, pages_url, args.dry_run)
-    new_state = daily_summary(rows, hl, new_state, session, market, cfg, args.dry_run)
+    new_state = health_alerts(hl, new_state, now.date().isoformat(), pages_url, args.dry_run)
+    new_state = daily_summary(rows, hl, new_state, states, cfg, args.dry_run)
+    new_state.pop("summary_day", None)  # key used before markets were tracked separately
 
     counts = {k: sum(1 for r in rows if r["status"] == k) for k in STATUS_ORDER}
     meta = {
         "generated_at": now.isoformat(timespec="seconds"),
-        "market": market,
-        "session": session,
-        "last_bar_date": max((r.get("last_date", "") for r in rows), default=""),
+        "markets": {code: {"name": m["name"], "status": m["status"], "session": m["session"],
+                           "last_bar_date": max((r.get("last_date", "") for r in rows if r["market"] == code), default="")}
+                    for code, m in states.items()},
         "universe_fetched_at": dt.datetime.fromtimestamp(uni["fetched_at"], dt.timezone.utc).isoformat(timespec="seconds"),
-        "config": {k: cfg[k] for k in ("length", "bars_per_year", "windows_years", "min_market_cap", "top_n",
+        "config": {k: cfg[k] for k in ("length", "bars_per_year", "windows_years", "top_n",
                                        "buy_sigma_top", "buy_sigma_other", "near_sigma", "my_buy_levels")},
         "counts": counts,
         "health": hl,
@@ -387,7 +399,7 @@ def main() -> int:
     (out / "health.json").write_text(json.dumps(hl, indent=1))
     if not args.dry_run:
         state_path.write_text(json.dumps(new_state, indent=1))
-    print(f"{len(rows)} tickers: {counts}  (session {session}, market {market}, health {hl['status']})")
+    print(f"{len(rows)} tickers: {counts}  ({', '.join(m["name"] + " " + m["status"] for m in states.values())}; health {hl['status']})")
     if gh_out:
         Path(gh_out).open("a").write("scanned=true\n")
     return 0

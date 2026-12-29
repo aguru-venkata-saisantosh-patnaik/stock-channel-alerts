@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from engine import channel, health, prices, relay, rules, run
+from engine import channel, health, markets, prices, relay, rules, run, universe
 from engine.run import ROOT
 
 CFG = yaml.safe_load((ROOT / "config.yml").read_text())
@@ -28,7 +28,7 @@ def series(last_z: float, n=L, slope=0.05, noise=5.0, seed=1, window=None):
 
 
 def stock(t="TEST", tier="other", mine=False):
-    return {"ticker": t, "tv_symbol": f"NASDAQ:{t}", "name": t, "exchange": "NASDAQ",
+    return {"ticker": t, "market": markets.market_of(t), "tv_symbol": f"NASDAQ:{t}", "name": t, "exchange": "NASDAQ",
             "market_cap": 1e11, "rank": 1 if tier == "top" else 50, "tier": tier, "mine": mine}
 
 
@@ -110,7 +110,7 @@ def test_take_profit_and_recheck():
 
 
 # ---------------------------------------------------------------- health
-def _health_fixture(tmp: Path, *, stale=False, nan=False, few=False, lose_chart=False):
+def _health_fixture(tmp: Path, *, stale=False, nan=False, few=False, lose_chart=False, stale_india=False):
     days = pd.bdate_range(end="2026-11-20", periods=L + 10)
     msft = pd.Series(series(-1.0, n=L + 10), index=days)
     rows = []
@@ -119,6 +119,10 @@ def _health_fixture(tmp: Path, *, stale=False, nan=False, few=False, lose_chart=
         y = series(-1.0, seed=i)
         r = cls(stock(f"T{i}"), y)
         r["last_date"] = "2026-11-17" if stale else "2026-11-20"
+        rows.append(r)
+    for i in range(320):
+        r = cls(stock(f"I{i}.NS"), series(-1.0, seed=i))
+        r["last_date"] = "2026-11-19" if stale_india else "2026-11-20"
         rows.append(r)
     for t in CFG["my_tickers"]:
         r = cls(stock(t, mine=True), series(-1.0))
@@ -137,7 +141,7 @@ def _checks(tmp, **kw):
     rows, closes = _health_fixture(tmp, **kw)
     now = dt.datetime(2026, 11, 20, 20, tzinfo=dt.timezone.utc)
     hl = health.run_checks(CFG, rows, closes, {"fetched_at": now.timestamp()}, CFG["my_tickers"],
-                           tmp, now, "2026-11-20", [], ["telegram"])
+                           tmp, now, markets.states(CFG, now), [], ["telegram"])
     return {c["id"]: c["status"] for c in hl["checks"]}
 
 
@@ -149,6 +153,8 @@ def test_health_checks():
     with tempfile.TemporaryDirectory() as d:
         st = _checks(Path(d), stale=True)
         assert st["fresh"] == "fail" and st["prices"] == "fail"
+    with tempfile.TemporaryDirectory() as d:
+        assert _checks(Path(d), stale_india=True)["fresh"] == "fail"  # current US prices do not hide it
     with tempfile.TemporaryDirectory() as d:
         assert _checks(Path(d), nan=True)["math"] == "fail"
     with tempfile.TemporaryDirectory() as d:
@@ -165,6 +171,45 @@ def test_recent_holes():
     assert prices.recent_holes(c, list(c.columns)) == {}
     c.loc[days[-5:-1], "T3"] = np.nan  # four bars missing mid-week, newest present
     assert prices.recent_holes(c, list(c.columns)) == {"T3": 4}
+    for i in range(20):  # a second market with its own holiday
+        c[f"I{i}.NS"] = np.arange(60.0) + 1
+    c.loc[days[-3], [f"I{i}.NS" for i in range(20)]] = np.nan
+    assert prices.recent_holes(c, list(c.columns)) == {"T3": 4}
+    c.loc[days[-2], "I7.NS"] = np.nan
+    assert prices.recent_holes(c, list(c.columns)) == {"T3": 4, "I7.NS": 1}
+
+
+def test_tickers_and_rupees():
+    assert markets.normalize("brk.b") == "BRK-B" and markets.normalize("reliance.ns") == "RELIANCE.NS"
+    assert markets.yahoo_symbol("BAJAJ_AUTO", "NSE", "IN") == "BAJAJ-AUTO.NS"
+    assert markets.yahoo_symbol("NSE", "BSE", "IN") == "NSE.BO"
+    assert markets.yahoo_symbol("BRK.B", "NYSE", "US") == "BRK-B"
+    assert markets.tv_symbol("BAJAJ-AUTO.NS") == "NSE:BAJAJ_AUTO" and markets.tv_symbol("QQQ") == "QQQ"
+    assert [run.fmt_money(x, "IN") for x in (99.5, 1234, 130450, 12345678.9)] == \
+        ["₹99.50", "₹1,234.00", "₹1,30,450.00", "₹1,23,45,678.90"]
+    assert run.fmt_money(1234567.891) == "$1,234,567.89"
+    assert run.tv_link({"tv_symbol": "NSE:M&M"}).endswith("symbol=NSE:M%26M")
+    assert universe._is_trust("IN", "NHIT", "National Highways Infra Trust Units") and not universe._is_trust("US", "X", "Trust")
+
+
+def test_unadjusted_history_is_excluded():
+    day = dt.date(2026, 11, 20)
+    s = pd.Series(np.linspace(100, 300, 3000), index=pd.bdate_range(end=day, periods=3000))
+    past = lambda y: s[s.index <= pd.Timestamp(day) - pd.DateOffset(years=y)].iloc[-1]
+    tv = {str(y): (300 / past(y) - 1) * 100 for y in (1, 3, 5, 10)}
+    assert prices.bad_years(s, tv, day) == []
+    cut = s.copy()
+    cut[cut.index < pd.Timestamp("2024-06-03")] *= 4  # a 4-for-1 split Yahoo missed, between 1 and 3 years ago
+    assert prices.bad_years(cut, tv, day) == [3, 5, 10]
+    assert [y for y in (10, 7, 5, 3, 1) if rules.history_problem(y, [3, 5, 10])] == [10, 7, 5, 3]
+    assert [y for y in (10, 7, 5, 3, 1) if rules.history_problem(y, [10])] == [10, 7]
+    r = rules.classify(stock("X.NS"), series(-4.5), CFG, [10])
+    assert r["status"] == "EXCLUDED" and "TradingView" in r["reason"]
+    ev, _ = run.find_events(CFG, [r], {"X.NS": r}, [], {}, TODAY)
+    assert all(h["window"] not in ("10", "7") for e in ev for h in e["hits"])
+    drop = pd.DataFrame({"X.NS": [100, 101, 60.0]}, index=pd.bdate_range(end=day, periods=3))
+    assert prices.fresh_drops(drop, ["X.NS"], dt.date(2026, 11, 19)) == ["X.NS"]
+    assert prices.fresh_drops(drop, ["X.NS"], day) == []
 
 
 def test_health_alert_dedupe_and_all_clear():
@@ -183,11 +228,23 @@ def test_relay_plan():
     at = lambda *a: dt.datetime(*a, tzinfo=utc)
     assert relay.plan(CFG, at(2026, 12, 3, 16, 0)) == ("scan", 0)        # Thursday, market open
     assert relay.plan(CFG, at(2026, 12, 3, 21, 20))[0] == "scan"         # just after the close
-    a, s = relay.plan(CFG, at(2026, 12, 4, 4, 0))                         # Friday night-time UTC
-    assert a == "wait" and abs(s - (10.5 * 3600 + 30)) < 5               # until 14:30 UTC open
+    assert relay.plan(CFG, at(2026, 12, 4, 4, 0)) == ("scan", 0)          # Friday 09:30 in Mumbai: NSE open
+    a, s = relay.plan(CFG, at(2026, 12, 4, 12, 0))                        # between the NSE close and NYSE open
+    assert a == "wait" and abs(s - (2.5 * 3600 + 30)) < 5                # until 14:30 UTC
+    a, s = relay.plan(CFG, at(2026, 12, 3, 22, 0))                        # Thursday night: NSE opens 03:45 UTC
+    assert a == "wait" and abs(s - (5.75 * 3600 + 30)) < 5
     assert relay.plan(CFG, at(2026, 12, 4, 22, 0))[0] == "stop"           # Friday evening: weekend
-    assert relay.plan(CFG, at(2026, 12, 6, 10, 0))[0] == "wait"           # Sunday: Monday open 28.5h away
-    assert relay.plan(CFG, at(2026, 11, 25, 22, 0))[0] == "wait"          # before Thanksgiving: Fri open 40.5h
+    assert relay.plan(CFG, at(2026, 12, 6, 10, 0))[0] == "wait"           # Sunday: Monday NSE open 17.75h away
+    assert relay.plan(CFG, at(2026, 11, 26, 5, 0)) == ("scan", 0)         # Thanksgiving: NYSE closed, NSE open
+
+
+def test_market_states():
+    at = lambda *a: dt.datetime(*a, tzinfo=dt.timezone.utc)
+    st = markets.states(CFG, at(2026, 12, 3, 3, 50))  # Thursday, 5 minutes after the NSE open
+    assert st["IN"]["status"] == "open" and st["IN"]["session"] == "2026-12-03" and st["IN"]["expect"] == "2026-12-02"
+    assert st["US"] == {"name": "NYSE", "scan": False, "status": "closed", "session": "2026-12-02", "expect": "2026-12-02"}
+    assert markets.states(CFG, at(2026, 12, 3, 4, 30))["IN"]["expect"] == "2026-12-03"
+    assert markets.states(CFG, at(2027, 1, 26, 5, 0))["IN"]["status"] == "closed"  # Republic Day
 
 
 if __name__ == "__main__":

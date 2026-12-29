@@ -1,4 +1,4 @@
-"""Watchlist: US primary listings with market cap >= min_market_cap (TradingView screener, free)."""
+"""Watchlists: each market's primary listings with market cap >= min_market_cap (TradingView screener, free)."""
 from __future__ import annotations
 
 import json
@@ -7,16 +7,14 @@ from pathlib import Path
 
 import requests
 
-SCAN_URL = "https://scanner.tradingview.com/america/scan"
+from . import markets
+
+PERF_COLUMNS = {1: "Perf.Y", 3: "Perf.3Y", 5: "Perf.5Y", 10: "Perf.10Y"}  # TradingView's own returns
+SCAN_URL = "https://scanner.tradingview.com/{screener}/scan"
 
 
-def yahoo_symbol(tv_name: str) -> str:
-    # TradingView uses BRK.A, Yahoo uses BRK-A
-    return tv_name.replace(".", "-").replace("/", "-")
-
-
-def _query(min_market_cap: float) -> dict:
-    """The screener request: US primary listings (common/preferred stock, ADRs) above the cap."""
+def _query(screener: str, min_market_cap: float) -> dict:
+    """The screener request: primary listings (common/preferred stock, ADRs) above the cap."""
     def expr(left, op, right):
         return {"expression": {"left": left, "operation": op, "right": right}}
 
@@ -24,10 +22,10 @@ def _query(min_market_cap: float) -> dict:
         return {"operation": {"operator": "and", "operands": list(xs)}}
 
     return {
-        "markets": ["america"],
+        "markets": [screener],
         "symbols": {},
         "options": {"lang": "en"},
-        "columns": ["name", "description", "exchange", "market_cap_basic", "type"],
+        "columns": ["name", "description", "exchange", "market_cap_basic", "type", *PERF_COLUMNS.values()],
         "filter": [
             {"left": "market_cap_basic", "operation": "egreater", "right": float(min_market_cap)},
             {"left": "is_primary", "operation": "equal", "right": True},
@@ -48,31 +46,39 @@ def _query(min_market_cap: float) -> dict:
     }
 
 
-def fetch(min_market_cap: float, top_n: int) -> dict:
-    r = requests.post(SCAN_URL, json=_query(min_market_cap), timeout=30,
+def _is_trust(market: str, name: str, description: str) -> bool:
+    """Indian REITs and infrastructure trusts: units, not stocks, and Yahoo has no data for some."""
+    return market == "IN" and (name.endswith(".RR") or "trust" in description.lower().split())
+
+
+def fetch(market: str, mcfg: dict, top_n: int) -> dict:
+    r = requests.post(SCAN_URL.format(screener=mcfg["screener"]), timeout=30,
+                      json=_query(mcfg["screener"], mcfg["min_market_cap"]),
                       headers={"accept": "application/json", "user-agent": "sigma-channel-watch/1.0"})
     r.raise_for_status()
     data = r.json().get("data") or []
-    cols = ["ticker", "name", "description", "exchange", "market_cap_basic", "type"]
+    cols = ["ticker", "name", "description", "exchange", "market_cap_basic", "type", *(f"perf{y}" for y in PERF_COLUMNS)]
     import pandas as pd
 
     df = pd.DataFrame(([row["s"], *row["d"]] for row in data), columns=cols)
     if df is None or len(df) < 20:
         raise RuntimeError(f"screener returned only {0 if df is None else len(df)} stocks")
+    df = df[[not _is_trust(market, n, d or "") for n, d in zip(df["name"], df["description"])]]
     stocks = []
     for rank, row in enumerate(df.itertuples(index=False), start=1):
         stocks.append(
             {
-                "ticker": yahoo_symbol(row.name),
+                "ticker": markets.yahoo_symbol(row.name, row.exchange, market),
                 "tv_symbol": row.ticker,  # e.g. NASDAQ:MSFT
                 "name": row.description,
                 "exchange": row.exchange,
                 "market_cap": float(row.market_cap_basic),
                 "rank": rank,
                 "tier": "top" if rank <= top_n else "other",
+                "tv_perf": {str(y): round(v, 2) for y in PERF_COLUMNS if pd.notna(v := getattr(row, f"perf{y}"))},
             }
         )
-    return {"fetched_at": time.time(), "stocks": stocks}
+    return {"fetched_at": time.time(), "min_market_cap": mcfg["min_market_cap"], "stocks": stocks}
 
 
 def _names(tickers: list[str], cache_path: Path) -> dict:
@@ -97,8 +103,8 @@ def _names(tickers: list[str], cache_path: Path) -> dict:
 
 
 def with_my_tickers(uni: dict, my_tickers: list[str], names_cache: Path) -> list[dict]:
-    """The watchlist plus your own tickers, each of yours flagged `mine`."""
-    mine = [yahoo_symbol(t.upper()) for t in my_tickers]
+    """The watchlists plus your own tickers, each of yours flagged `mine`."""
+    mine = [markets.normalize(t) for t in my_tickers]
     stocks = [dict(s, mine=s["ticker"] in mine) for s in uni["stocks"]]
     have = {s["ticker"] for s in stocks}
     names = _names([t for t in mine if t not in have], names_cache)
@@ -109,7 +115,7 @@ def with_my_tickers(uni: dict, my_tickers: list[str], names_cache: Path) -> list
         stocks.append(
             {
                 "ticker": t,
-                "tv_symbol": t,
+                "tv_symbol": markets.tv_symbol(t),
                 "name": n.get("name", t),
                 "exchange": n.get("exchange", ""),
                 "kind": n.get("kind", ""),
@@ -119,16 +125,20 @@ def with_my_tickers(uni: dict, my_tickers: list[str], names_cache: Path) -> list
                 "mine": True,
             }
         )
+    for s in stocks:
+        s["market"] = markets.market_of(s["ticker"])
     return stocks
 
 
-def load_or_refresh(path: Path, min_market_cap: float, top_n: int, max_age_days: float) -> dict:
+def _load_one(path: Path, market: str, mcfg: dict, top_n: int, max_age_days: float) -> dict:
     if path.exists():
         cached = json.loads(path.read_text())
-        if time.time() - cached.get("fetched_at", 0) < max_age_days * 86400:
+        # a list made for another cap is out of date (lists saved before the cap was recorded are kept)
+        same_cap = cached.get("min_market_cap", mcfg["min_market_cap"]) == mcfg["min_market_cap"]
+        if same_cap and time.time() - cached.get("fetched_at", 0) < max_age_days * 86400:
             return cached
     try:
-        fresh = fetch(min_market_cap, top_n)
+        fresh = fetch(market, mcfg, top_n)
     except Exception:
         if path.exists():  # screener down: keep the last good list
             return json.loads(path.read_text())
@@ -136,3 +146,24 @@ def load_or_refresh(path: Path, min_market_cap: float, top_n: int, max_age_days:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(fresh, indent=1))
     return fresh
+
+
+def cache_file(market: str) -> str:
+    return "universe.json" if market == "US" else f"universe_{market.lower()}.json"
+
+
+def load_or_refresh(out: Path, cfg: dict, refresh: set[str] = frozenset()) -> dict:
+    """Every market's watchlist in one list (markets in `refresh` are fetched again now). A market whose screener fails with nothing cached is
+    left out, so the others keep running (the health check then reports it)."""
+    lists, errors = {}, []
+    for market, mcfg in cfg["markets"].items():
+        try:
+            max_age = 0 if market in refresh else cfg["universe_max_age_days"]
+            lists[market] = _load_one(out / cache_file(market), market, mcfg, cfg["top_n"], max_age)
+        except Exception as e:
+            errors.append(e)
+            print(f"universe: {market} watchlist unavailable: {type(e).__name__}: {e}")
+    if not lists:
+        raise errors[0]
+    fetched = {market: u["fetched_at"] for market, u in lists.items()}
+    return {"fetched_at": min(fetched.values()), "fetched": fetched, "stocks": [s for u in lists.values() for s in u["stocks"]]}

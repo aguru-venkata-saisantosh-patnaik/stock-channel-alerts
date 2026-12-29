@@ -13,6 +13,8 @@ from pathlib import Path
 import pandas as pd
 import yfinance as yf
 
+from . import markets
+
 
 def _download(tickers: list[str], period: str | None, attempts: int = 3, **span) -> pd.DataFrame:
     last_err: Exception | None = None
@@ -46,22 +48,25 @@ def _download(tickers: list[str], period: str | None, attempts: int = 3, **span)
 def recent_holes(closes: pd.DataFrame, tickers: list[str], n: int = 10) -> dict[str, int]:
     """Bars missing per ticker over the last `n` sessions (only tickers with at least one hole).
 
-    A session counts as real when at least 90% of tickers have a close for it; a ticker
-    with history before it but no close on it is missing that bar.
+    Each market is judged on its own calendar: a session counts as real when at least 90% of
+    that market's tickers have a close for it; a ticker with history before it but no close
+    on it is missing that bar.
     """
-    cols = [t for t in tickers if t in closes.columns]
-    if closes.empty or not cols:
-        return {}
-    recent = closes[cols].iloc[-n:]
-    sessions = recent.index[recent.notna().mean(axis=1) >= 0.9]
     out = {}
-    for t in cols:
-        first = closes[t].first_valid_index()
-        if first is None:
-            continue
-        k = int(closes.loc[[d for d in sessions if d > first], t].isna().sum())
-        if k:
-            out[t] = k
+    by_market: dict[str, list[str]] = {}
+    for t in tickers:
+        if t in closes.columns:
+            by_market.setdefault(markets.market_of(t), []).append(t)
+    for cols in by_market.values():
+        recent = closes[cols].dropna(how="all").iloc[-n:]
+        sessions = recent.index[recent.notna().mean(axis=1) >= 0.9]
+        for t in cols:
+            first = closes[t].first_valid_index()
+            if first is None:
+                continue
+            k = int(recent.loc[sessions[sessions > first], t].isna().sum())
+            if k:
+                out[t] = k
     return out
 
 
@@ -90,8 +95,13 @@ def _heal_laggards(closes: pd.DataFrame, tickers: list[str], full_period: str, m
     return closes
 
 
-def load(tickers: list[str], cache_path: Path, full_period: str = "12y") -> pd.DataFrame:
-    """Wide DataFrame: index = date, columns = tickers, values = close."""
+def load(tickers: list[str], cache_path: Path, full_period: str = "12y",
+         live: list[str] | None = None) -> pd.DataFrame:
+    """Wide DataFrame: index = date, columns = tickers, values = close.
+
+    `live` = tickers whose market is trading now. Between the daily full downloads only these
+    are fetched again; the others cannot have changed.
+    """
     today = dt.datetime.now(dt.timezone.utc).date().isoformat()
     stamp = cache_path.with_suffix(".day")
     cached = None
@@ -107,8 +117,9 @@ def load(tickers: list[str], cache_path: Path, full_period: str = "12y") -> pd.D
             closes = closes.combine_first(_download(missing, full_period))
     # Always overlay the last few days: Yahoo sometimes serves a stale copy of the long
     # history for a ticker while the short request is current.
-    closes = _download(tickers, "5d").combine_first(closes)  # newest values win
-    closes = _heal_laggards(closes, tickers, full_period)
+    update = tickers if cached is None or not live else sorted(set(live) | set(missing))
+    closes = _download(update, "5d").combine_first(closes)  # newest values win
+    closes = _heal_laggards(closes, update, full_period)
 
     closes = closes.reindex(columns=sorted(set(closes.columns) | set(tickers)))
     cache_path.parent.mkdir(parents=True, exist_ok=True)
@@ -116,3 +127,33 @@ def load(tickers: list[str], cache_path: Path, full_period: str = "12y") -> pd.D
     if cached is None:
         stamp.write_text(today)
     return closes
+
+
+def bad_years(series: pd.Series, tv_perf: dict, as_of: dt.date, tolerance: float = 0.20) -> list[int]:
+    """Lookbacks (years) over which Yahoo's return disagrees with TradingView's.
+
+    Yahoo sometimes misses a bonus issue or demerger, mostly on Indian stocks: its history then
+    shows a crash that never happened, which would look like a buy signal. `as_of` is the day
+    `tv_perf` (percent returns) was fetched.
+    """
+    s = series[series.index <= pd.Timestamp(as_of)]
+    out = []
+    for years, perf in tv_perf.items():
+        past = s[s.index <= pd.Timestamp(as_of) - pd.DateOffset(years=int(years))]
+        if past.empty or perf <= -100:
+            continue
+        ratio = (s.iloc[-1] / past.iloc[-1]) / (1 + perf / 100)
+        if max(ratio, 1 / ratio) > 1 + tolerance:
+            out.append(int(years))
+    return sorted(out)
+
+
+def fresh_drops(closes: pd.DataFrame, tickers: list[str], since: dt.date, drop: float = 0.20) -> list[str]:
+    """Tickers that fell by `drop` or more in one day after `since`: a crash, or a new unadjusted split."""
+    out = []
+    for t in tickers:
+        if t in closes.columns:
+            ch = closes[t].dropna().iloc[-10:].pct_change()
+            if (ch[ch.index > pd.Timestamp(since)] <= -drop).any():
+                out.append(t)
+    return out

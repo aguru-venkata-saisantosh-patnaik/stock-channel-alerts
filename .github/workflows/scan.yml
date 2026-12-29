@@ -5,12 +5,12 @@ name: scan
 # (re)start the relay; while one is running, they queue behind it and are dropped.
 on:
   schedule:
-    - cron: "*/10 13-21 * * 1-5"   # weekdays around NYSE hours
-    - cron: "0 */2 * * 0"          # Sundays, so the relay is up before Monday's open
+    - cron: "*/10 3-21 * * 1-5"    # weekdays, from the NSE open to the NYSE close (UTC)
+    - cron: "0 */2 * * 0"          # Sundays, so the relay is up before Monday's NSE open
   workflow_dispatch:
     inputs:
       force:
-        description: "Scan once now even if the market is closed"
+        description: "Scan once now even if every market is closed"
         type: boolean
         default: true
       relay:
@@ -72,7 +72,7 @@ jobs:
         run: |
           mkdir -p out
           if git fetch --depth=1 origin gh-pages 2>/dev/null; then
-            for f in state.json universe.json my_tickers.json; do
+            for f in state.json universe.json universe_in.json my_tickers.json; do
               git show "FETCH_HEAD:$f" > "out/$f" 2>/dev/null || rm -f "out/$f"
             done
           fi

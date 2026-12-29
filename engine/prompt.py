@@ -8,7 +8,7 @@ Context: the stock has dropped far below its own 10-year price trend, and I hand
 
 2. Can it survive? Judge how financially strong the company is: debt and when it falls due, cash and liquidity, free cash flow, interest coverage, and anything that could hurt existing shareholders even without bankruptcy (big share dilution, a dividend cut forced by debt, covenant problems). Use the measures that fit the industry. For banks and insurers, for example, look at capital ratios, liquidity and asset quality. Rate the bankruptcy risk as Low, Moderate, High or Unclear, and explain why.
 
-How to research: start from the most recent annual report and quarterly filing (on SEC EDGAR or the investor-relations site), the latest earnings release, and reliable news about the decline. Treat what management says as claims to check, not as facts.
+How to research: start from the most recent annual report and quarterly filing (on the investor-relations site or the official filing site: SEC EDGAR for US companies, NSE or BSE announcements for Indian ones), the latest earnings release, and reliable news about the decline. Treat what management says as claims to check, not as facts.
 
 How to answer: write for a beginner, briefly explaining any jargon, in about 500-800 words. List your sources at the end. Leave out chart or technical analysis.
 

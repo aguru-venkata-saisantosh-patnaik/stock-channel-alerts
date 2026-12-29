@@ -34,37 +34,41 @@ def known_answer(closes: pd.DataFrame, length: int) -> tuple[str, str]:
     return "fail", "MSFT no longer matches the video's trade (" + ", ".join(t for _, t in out) + "). Data or math changed"
 
 
-def run_checks(cfg, rows, closes, uni, my_tickers, out: Path, now: dt.datetime, session: str,
+def run_checks(cfg, rows, closes, uni, my_tickers, out: Path, now: dt.datetime, states: dict,
                send_failures: list[str], channels: list[str]) -> dict:
+    """`states` = markets.states(): the session each market's prices should have reached."""
     h = cfg["health"]
     checks = []
+    by_market = {m: [r for r in rows if r["market"] == m] for m in states}
 
-    # 1. freshness: newest bar should be the current/last trading session
-    newest = max((r.get("last_date", "") for r in rows), default="")
+    # 1. freshness: each market's newest bar should be its current/last trading session
+    newest = {m: max((r.get("last_date", "") for r in rs), default="") for m, rs in by_market.items()}
     checks.append(_check(
         "fresh", "Price data is fresh",
-        "ok" if newest >= session else "fail",
-        f"newest bar {newest or 'none'}, expected {session}",
+        "ok" if all(newest[m] >= s["expect"] for m, s in states.items()) else "fail",
+        "; ".join(f"{s['name']} newest bar {newest[m] or 'none'}, expected {s['expect']}" for m, s in states.items()),
     ))
 
     # 2. enough stocks + all of your tickers present
-    n_watch = sum(1 for r in rows if r.get("rank"))
+    n_watch = {m: sum(1 for r in rs if r.get("rank")) for m, rs in by_market.items()}
+    least = {m: cfg["markets"][m]["min_stocks"] for m in states}
     have = {r["ticker"] for r in rows if r.get("bars", 0) > 0}
     missing_mine = [t for t in my_tickers if t not in have]
-    bad = n_watch < h["min_stocks"] or missing_mine
+    bad = missing_mine or any(n_watch[m] < least[m] for m in states)
     checks.append(_check(
         "count", "Enough stocks scanned", "fail" if bad else "ok",
-        f"{n_watch} watchlist stocks (minimum {h['min_stocks']})"
+        ", ".join(f"{n_watch[m]} {s['name']} stocks (minimum {least[m]})" for m, s in states.items())
         + (f"; missing your tickers: {', '.join(missing_mine)}" if missing_mine else f"; all {len(my_tickers)} of your tickers present"),
     ))
 
     # 3. per-ticker price coverage for the session
-    stale = [r["ticker"] for r in rows if r.get("last_date", "") < session]
-    pct = 100 * len(stale) / max(1, len(rows))
+    behind = {m: [r["ticker"] for r in rs if r.get("last_date", "") < states[m]["expect"]] for m, rs in by_market.items()}
+    stale = [t for ts in behind.values() for t in ts]
+    pct = max((100 * len(behind[m]) / max(1, len(rs)) for m, rs in by_market.items()), default=0)
     checks.append(_check(
         "prices", "Prices downloaded",
         "ok" if pct == 0 else "warn" if pct <= h["max_missing_pct"] else "fail",
-        f"{len(stale)} of {len(rows)} tickers without a {session} price"
+        f"{len(stale)} of {len(rows)} tickers without their latest session's price"
         + (f" ({', '.join(stale[:8])}{'…' if len(stale) > 8 else ''})" if stale else ""),
     ))
 

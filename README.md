@@ -2,17 +2,20 @@
 
 This repo automates the "standard deviation channel" strategy from a Revelio Trading video. It runs for free on GitHub Actions and works like this:
 
-- **Watchlist:** US stocks with a market cap of at least $50B, primary listings only. It comes from the TradingView screener and refreshes weekly.
+- **Watchlist:** primary listings only, from the TradingView screener, refreshed weekly:
+  - US stocks with a market cap of at least $50B,
+  - Indian stocks (NSE, or BSE if that is the main listing) of at least ₹20,000 crore. REITs and infrastructure trusts are left out.
 - **Indicator:** a 2,500-day (about 10-year) linear-regression channel on daily closes, with ±σ lines. It matches TradingView's *Standard Deviation Channel*. It was checked against the video's trades: MSFT crossed −3σ on 2026-03-27 and reached the regression line on 2026-08-03, and META crossed −4σ in June 2022.
-- **Buy zone:** the top 10 by market cap enter at **−3σ**, every other stock at **−4σ**.
+- **Buy zone:** the top 10 by market cap in each market enter at **−3σ**, every other stock at **−4σ**.
 - **Excluded stocks:**
   - fewer than 2,500 daily bars of history,
   - the channel is flat or slopes down,
-  - the buy line is below $0.
+  - the buy line is below zero,
+  - Yahoo's price history disagrees with TradingView's by more than 20% over that window. Yahoo misses some Indian bonus issues and demergers, which would otherwise look like a crash and a false buy signal.
 - **Take profit:** a stock you hold touches the **regression line**.
 - **Re-check reminder:** every 90 days per holding, re-run the fundamental check. Failing it is the only reason to sell at a loss.
 
-A scan runs **every 10 minutes during NYSE hours**. It publishes the dashboard to GitHub Pages and sends alerts **only when something changes**, by email, Telegram and WhatsApp.
+A scan runs **every 10 minutes during NSE hours (09:15–15:30 IST) and NYSE hours**. It publishes the dashboard to GitHub Pages and sends alerts **only when something changes**, by email, Telegram and WhatsApp.
 
 Everything is free:
 - GitHub Actions (unlimited minutes on public repos) and GitHub Pages
@@ -70,11 +73,11 @@ cp site/* out/ && python3 -m http.server 8765 --directory out
 `config.yml` holds:
 - the lookback windows (`windows_years`)
 - the σ levels and the "near" band
-- the market-cap minimum and the top-N tier size
+- the markets, each with its market-cap minimum, and the top-N tier size
 - the re-check interval
 - **your own tickers** (`my_tickers`) and their alert levels (`my_buy_levels`)
 
-To add or remove a ticker, edit `my_tickers` and push.
+To add or remove a ticker, edit `my_tickers` and push. Indian tickers need Yahoo's suffix: `RELIANCE.NS` for NSE, `.BO` for BSE. The same goes for `HOLDINGS_JSON`.
 
 **Windows and alerts:**
 - Every ticker is scanned on its 10, 7, 5, 3 and 1-year channels.
@@ -91,14 +94,15 @@ To add or remove a ticker, edit `my_tickers` and push.
   - Amber or red names the problem. Open **Details** for the full list: fresh prices, stock count, missing prices, missing bars in the last 10 sessions, channel math, the MSFT known answer, chart files, alert channels and screener age.
   - It turns red if no scan has run for 60 minutes during market hours.
 - **Failure alerts:** any failing check sends one Telegram/email alert per day, and an "all clear" when it recovers.
-- **Daily summary:** one message after each US close. **If it doesn't arrive, something is wrong.**
+- **Daily summary:** one message after each market's close (NSE and NYSE). **If it doesn't arrive, something is wrong.**
 - **Fire drill:** run **Actions → scan → Run workflow** with `simulate = stale`. You should get a red health bar and one failure alert. The next normal run sends the all-clear.
 - **GitHub emails:** keep the email for failed workflow runs turned on (GitHub → Settings → Notifications → Actions).
 
 ## Limits
-- **How the 10-minute scans keep going:** GitHub's own schedule fires only about once a day, so one workflow run scans every 10 minutes for about 5 hours 20 minutes, then starts the next run itself (the "relay"). Overnight a run just waits for the next open. The relay ends on Friday evening (or before any break longer than 42 hours, `relay.max_gap_hours` in config.yml), and the cron schedule starts it again on Sunday or Monday. In **Actions** you will usually see one run in progress and, near the end of it, the next one queued. A manual **Run workflow** joins the queue behind the running relay.
-- If GitHub's schedule doesn't fire before Monday's open, the relay starts late that day. Run the workflow by hand to start it right away.
+- **How the 10-minute scans keep going:** GitHub's own schedule fires only about once a day, so one workflow run scans every 10 minutes for about 5 hours 20 minutes, then starts the next run itself (the "relay"). Between sessions a run just waits for the next open. The relay ends on Friday evening (or before any break longer than 42 hours, `relay.max_gap_hours` in config.yml), and the cron schedule starts it again on Sunday or Monday. In **Actions** you will usually see one run in progress and, near the end of it, the next one queued. A manual **Run workflow** joins the queue behind the running relay.
+- If GitHub's schedule doesn't fire before Monday's NSE open (09:15 IST), the relay starts late that day. Run the workflow by hand to start it right away.
 - Yahoo Finance and the TradingView screener are unofficial free sources and can change or rate-limit. If a scan fails, you get one alert per day.
+- The Indian holiday calendar comes from `pandas_market_calendars`, which covers 2027. Update that package each December for the next year's NSE holidays.
 - CallMeBot is a free relay for personal use. Telegram is the most reliable push channel.
 - The fundamental check is not automated. Each BUY alert includes a ready-made prompt to paste into an AI assistant with web search turned on.
 
