@@ -5,7 +5,7 @@
 cash: {INR: 16470, USD: 825}
 
 # Rupees in the bank kept for buying gold; shown apart from cash. When a coin is bought, lower this and add its grams to GOLD-24K.
-gold_money: 100000
+gold_money: 0
 
 # Suggest a trade back to target when a holding drifts this many percentage points from its target weight
 rebalance_band_pct: 5
@@ -44,9 +44,9 @@ holdings:
   - {ticker: JIOFIN.NS, qty: 31, buy_price: 326.29}
   - {ticker: CENTRALBK.NS, qty: 196, buy_price: 37.3}
 
-  # Crypto and physical gold, as of 2026-12-29
+  # Crypto as of 2026-12-29, physical gold as of 2026-12-30
   - {ticker: BTC-USD, qty: 0.00702048, buy_price: 4750673.95, buy_currency: INR}
-  - {ticker: GOLD-24K, qty: 28, target_qty: 44, target_by: 2027-12-31}      # coins; two more of 8 g planned for 2027
+  - {ticker: GOLD-24K, qty: 36, target_qty: 44, target_by: 2027-12-31}      # coins; 8 g bought 2026-12-30 for 100,000 rupees, price of the first 28 g not known; 8 g to go
 
 # Money borrowed to invest, as of 2026-12-29. Simple interest that joins the balance on each anniversary of `started`.
 #   borrowed   taken minus repaid
