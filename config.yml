@@ -44,6 +44,8 @@ daily_summary: true     # one Telegram/email summary after each market's close (
 
 health:
   max_missing_pct: 5    # more tickers than this without today's price = data problem
+  gap_ok_bars: 1        # a ticker may miss this many of its last 10 sessions before the health bar warns
+  gap_ok_tickers: 5     # ...as long as no more tickers than this have a gap
   universe_fail_days: 10
 relay:
   max_gap_hours: 42   # end the 10-minute relay when the next session is further away than this (only applies without a 24/7 market)

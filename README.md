@@ -107,6 +107,7 @@ A holding that is not on the watchlist is scanned anyway. A mistake in the file 
 - **Health bar at the top of the dashboard:**
   - Green means all checks pass.
   - Amber or red names the problem. Open **Details** for the full list: fresh prices, stock count, missing prices, missing bars in the last 10 sessions, channel math, the MSFT known answer, chart files, alert channels and screener age.
+  - If Yahoo is missing a single day for a few stocks, the bar stays green and Details lists them. It turns amber when a stock misses 2 or more of its last 10 sessions, or when more than 5 stocks have a gap.
   - It turns red if no scan has run for 60 minutes during market hours.
 - **Failure alerts:** any failing check sends one Telegram/email alert per day, and an "all clear" when it recovers.
 - **Daily summary:** one message after each market's close (NSE and NYSE). **If it doesn't arrive, something is wrong.**

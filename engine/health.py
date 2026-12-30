@@ -34,6 +34,22 @@ def known_answer(closes: pd.DataFrame, length: int) -> tuple[str, str]:
     return "fail", "MSFT no longer matches the video's trade (" + ", ".join(t for _, t in out) + "). Data or math changed"
 
 
+def gap_check(holes: dict[str, int], h: dict) -> dict:
+    """A lone day Yahoo never recorded moves a channel by about 0.03 sigma at most, and no retry can
+    bring it back, so it is only listed. Several days in one ticker, or gaps in many, are a warning."""
+    label = "Recent price history"
+    if not holes:
+        return _check("gaps", label, "ok", "every ticker has all of its last 10 sessions")
+    worst = sorted(holes.items(), key=lambda x: (-x[1], x[0]))
+    names = ", ".join(f"{t} ({k})" for t, k in worst[:8]) + ("…" if len(worst) > 8 else "")
+    small = worst[0][1] <= h["gap_ok_bars"] and len(holes) <= h["gap_ok_tickers"]
+    return _check(
+        "gaps", label, "ok" if small else "warn",
+        f"missing bars in the last 10 sessions: {names}; "
+        + ("too few to matter for the channels, " if small else "") + "retried on every scan",
+    )
+
+
 def run_checks(cfg, rows, closes, uni, my_tickers, out: Path, now: dt.datetime, states: dict,
                send_failures: list[str], channels: list[str], portfolio_problems: list[str] = ()) -> dict:
     """`states` = markets.states(): the session each market's prices should have reached."""
@@ -74,14 +90,7 @@ def run_checks(cfg, rows, closes, uni, my_tickers, out: Path, now: dt.datetime, 
 
     # 3b. holes in the last two weeks (Yahoo sometimes leaves out a few bars for one ticker)
     holes = prices.recent_holes(closes, list(closes.columns))
-    checks.append(_check(
-        "gaps", "No missing recent bars",
-        "warn" if holes else "ok",
-        ("missing bars in the last 10 sessions: "
-         + ", ".join(f"{t} ({k})" for t, k in sorted(holes.items())[:8])
-         + ("…" if len(holes) > 8 else "") + "; retried on every scan") if holes
-        else "every ticker has all of its last 10 sessions",
-    ))
+    checks.append(gap_check(holes, h))
 
     # 4. channel math sane
     broken = []

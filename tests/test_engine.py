@@ -301,6 +301,15 @@ def test_recent_holes():
     assert prices.recent_holes(c, list(c.columns)) == {"T3": 4, "I7.NS": 1}
 
 
+def test_gap_check():
+    h = {"gap_ok_bars": 1, "gap_ok_tickers": 5}
+    status = lambda holes: health.gap_check(holes, h)["status"]
+    assert status({}) == "ok" and status({"TECH.NS": 1}) == "ok"
+    assert "TECH.NS (1)" in health.gap_check({"TECH.NS": 1}, h)["detail"]  # still listed
+    assert status({"SNDK": 2}) == "warn"
+    assert status({f"T{i}": 1 for i in range(5)}) == "ok" and status({f"T{i}": 1 for i in range(6)}) == "warn"
+
+
 def test_tickers_and_rupees():
     assert markets.normalize("brk.b") == "BRK-B" and markets.normalize("reliance.ns") == "RELIANCE.NS"
     assert markets.yahoo_symbol("BAJAJ_AUTO", "NSE", "IN") == "BAJAJ-AUTO.NS"
