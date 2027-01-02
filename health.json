@@ -1,0 +1,60 @@
+{
+ "status": "ok",
+ "checked_at": "2027-01-02T15:00:08+00:00",
+ "checks": [
+  {
+   "id": "fresh",
+   "label": "Price data is fresh",
+   "status": "ok",
+   "detail": "NYSE newest bar 2026-12-31, expected 2026-12-31; NSE newest bar 2027-01-01, expected 2027-01-01; Crypto newest bar 2027-01-02, expected 2027-01-02"
+  },
+  {
+   "id": "count",
+   "label": "Enough stocks scanned",
+   "status": "ok",
+   "detail": "255 NYSE stocks (minimum 200), 368 NSE stocks (minimum 300); all 13 of your tickers present"
+  },
+  {
+   "id": "prices",
+   "label": "Prices downloaded",
+   "status": "ok",
+   "detail": "0 of 636 tickers without their latest session's price"
+  },
+  {
+   "id": "gaps",
+   "label": "Recent price history",
+   "status": "ok",
+   "detail": "missing bars in the last 10 sessions: TECH.NS (1); too few to matter for the channels, retried on every scan"
+  },
+  {
+   "id": "math",
+   "label": "Channel math sane",
+   "status": "ok",
+   "detail": "all channels finite with \u03c3 > 0"
+  },
+  {
+   "id": "known",
+   "label": "Known answer still right",
+   "status": "ok",
+   "detail": "MSFT reproduces the video's trade (2026-03-27 -3.36\u03c3, 2026-08-03 +0.20\u03c3)"
+  },
+  {
+   "id": "charts",
+   "label": "Charts written",
+   "status": "ok",
+   "detail": "631 chart files"
+  },
+  {
+   "id": "alerts",
+   "label": "Alert channels",
+   "status": "ok",
+   "detail": "configured: email, telegram"
+  },
+  {
+   "id": "universe",
+   "label": "Watchlist fresh",
+   "status": "ok",
+   "detail": "screener list is 5.0 days old"
+  }
+ ]
+}

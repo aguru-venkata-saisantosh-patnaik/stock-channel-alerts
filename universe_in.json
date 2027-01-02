@@ -1,0 +1,5526 @@
+{
+ "fetched_at": 1798694412.962377,
+ "min_market_cap": 200000000000,
+ "stocks": [
+  {
+   "ticker": "RELIANCE.NS",
+   "tv_symbol": "NSE:RELIANCE",
+   "name": "Reliance Industries Limited",
+   "exchange": "NSE",
+   "market_cap": 16509697656250.0,
+   "rank": 1,
+   "tier": "top",
+   "tv_perf": {
+    "1": -20.75,
+    "3": -5.35,
+    "5": 13.38,
+    "10": 410.16
+   }
+  },
+  {
+   "ticker": "HDFCBANK.NS",
+   "tv_symbol": "NSE:HDFCBANK",
+   "name": "HDFC Bank Limited",
+   "exchange": "NSE",
+   "market_cap": 13120971044922.0,
+   "rank": 2,
+   "tier": "top",
+   "tv_perf": {
+    "1": -15.69,
+    "3": -2.05,
+    "5": 14.34,
+    "10": 178.52
+   }
+  },
+  {
+   "ticker": "JPL.NS",
+   "tv_symbol": "NSE:JPL",
+   "name": "Jio Platforms Limited",
+   "exchange": "NSE",
+   "market_cap": 12633409295483.0,
+   "rank": 3,
+   "tier": "top",
+   "tv_perf": {
+    "1": 0.07,
+    "3": 0.07,
+    "5": 0.07,
+    "10": 0.07
+   }
+  },
+  {
+   "ticker": "BHARTIARTL.NS",
+   "tv_symbol": "NSE:BHARTIARTL",
+   "name": "Bharti Airtel Limited",
+   "exchange": "NSE",
+   "market_cap": 12185590585189.0,
+   "rank": 4,
+   "tier": "top",
+   "tv_perf": {
+    "1": -7.49,
+    "3": 87.9,
+    "5": 184.94,
+    "10": 614.18
+   }
+  },
+  {
+   "ticker": "ICICIBANK.NS",
+   "tv_symbol": "NSE:ICICIBANK",
+   "name": "ICICI Bank Limited",
+   "exchange": "NSE",
+   "market_cap": 11804385031633.0,
+   "rank": 5,
+   "tier": "top",
+   "tv_perf": {
+    "1": 21.11,
+    "3": 64.02,
+    "5": 120.8,
+    "10": 609.89
+   }
+  },
+  {
+   "ticker": "SBIN.NS",
+   "tv_symbol": "NSE:SBIN",
+   "name": "State Bank of India",
+   "exchange": "NSE",
+   "market_cap": 10015381762695.0,
+   "rank": 6,
+   "tier": "top",
+   "tv_perf": {
+    "1": 9.69,
+    "3": 66.58,
+    "5": 135.51,
+    "10": 331.81
+   }
+  },
+  {
+   "ticker": "TCS.NS",
+   "tv_symbol": "NSE:TCS",
+   "name": "Tata Consultancy Services Limited",
+   "exchange": "NSE",
+   "market_cap": 8926545062398.0,
+   "rank": 7,
+   "tier": "top",
+   "tv_perf": {
+    "1": -23.1,
+    "3": -34.26,
+    "5": -33.43,
+    "10": 111.6
+   }
+  },
+  {
+   "ticker": "BAJFINANCE.NS",
+   "tv_symbol": "NSE:BAJFINANCE",
+   "name": "Bajaj Finance Limited",
+   "exchange": "NSE",
+   "market_cap": 6912247410376.0,
+   "rank": 8,
+   "tier": "top",
+   "tv_perf": {
+    "1": 10.0,
+    "3": 48.43,
+    "5": 58.24,
+    "10": 1196.43
+   }
+  },
+  {
+   "ticker": "NSE.BO",
+   "tv_symbol": "BSE:NSE",
+   "name": "National Stock Exchange of India Limited",
+   "exchange": "BSE",
+   "market_cap": 6365823870850.0,
+   "rank": 9,
+   "tier": "top",
+   "tv_perf": {
+    "1": 41.37,
+    "3": 41.37,
+    "5": 41.37,
+    "10": 41.37
+   }
+  },
+  {
+   "ticker": "LT.NS",
+   "tv_symbol": "NSE:LT",
+   "name": "Larsen & Toubro Limited",
+   "exchange": "NSE",
+   "market_cap": 5765638849032.0,
+   "rank": 10,
+   "tier": "top",
+   "tv_perf": {
+    "1": 2.11,
+    "3": 17.12,
+    "5": 119.55,
+    "10": 362.11
+   }
+  },
+  {
+   "ticker": "SUNPHARMA.NS",
+   "tv_symbol": "NSE:SUNPHARMA",
+   "name": "Sun Pharmaceutical Industries Limited",
+   "exchange": "NSE",
+   "market_cap": 5180042420654.0,
+   "rank": 11,
+   "tier": "other",
+   "tv_perf": {
+    "1": 23.79,
+    "3": 68.87,
+    "5": 155.19,
+    "10": 244.01
+   }
+  },
+  {
+   "ticker": "KOTAKBANK.NS",
+   "tv_symbol": "NSE:KOTAKBANK",
+   "name": "Kotak Mahindra Bank Limited",
+   "exchange": "NSE",
+   "market_cap": 5134298261719.0,
+   "rank": 12,
+   "tier": "other",
+   "tv_perf": {
+    "1": 18.27,
+    "3": 33.7,
+    "5": 44.85,
+    "10": 257.41
+   }
+  },
+  {
+   "ticker": "LICI.NS",
+   "tv_symbol": "NSE:LICI",
+   "name": "Life Insurance Corp. of India",
+   "exchange": "NSE",
+   "market_cap": 5097948032227.0,
+   "rank": 13,
+   "tier": "other",
+   "tv_perf": {
+    "1": -7.92,
+    "3": -6.25,
+    "5": -10.61,
+    "10": -10.61
+   }
+  },
+  {
+   "ticker": "HINDUNILVR.NS",
+   "tv_symbol": "NSE:HINDUNILVR",
+   "name": "Hindustan Unilever Limited",
+   "exchange": "NSE",
+   "market_cap": 5039873356934.0,
+   "rank": 14,
+   "tier": "other",
+   "tv_perf": {
+    "1": -7.83,
+    "3": -19.52,
+    "5": -8.38,
+    "10": 161.62
+   }
+  },
+  {
+   "ticker": "INFY.NS",
+   "tv_symbol": "NSE:INFY",
+   "name": "Infosys Limited",
+   "exchange": "NSE",
+   "market_cap": 4383464865237.9995,
+   "rank": 15,
+   "tier": "other",
+   "tv_perf": {
+    "1": -32.67,
+    "3": -29.08,
+    "5": -42.25,
+    "10": 118.74
+   }
+  },
+  {
+   "ticker": "AXISBANK.NS",
+   "tv_symbol": "NSE:AXISBANK",
+   "name": "Axis Bank Limited",
+   "exchange": "NSE",
+   "market_cap": 4356428418456.9995,
+   "rank": 16,
+   "tier": "other",
+   "tv_perf": {
+    "1": 11.5,
+    "3": 26.88,
+    "5": 106.45,
+    "10": 211.85
+   }
+  },
+  {
+   "ticker": "M&M.NS",
+   "tv_symbol": "NSE:M&M",
+   "name": "Mahindra & Mahindra Ltd.",
+   "exchange": "NSE",
+   "market_cap": 4298941750470.9995,
+   "rank": 17,
+   "tier": "other",
+   "tv_perf": {
+    "1": -6.97,
+    "3": 96.51,
+    "5": 307.09,
+    "10": 476.86
+   }
+  },
+  {
+   "ticker": "TITAN.NS",
+   "tv_symbol": "NSE:TITAN",
+   "name": "Titan Company Limited",
+   "exchange": "NSE",
+   "market_cap": 4236515717041.0,
+   "rank": 18,
+   "tier": "other",
+   "tv_perf": {
+    "1": 18.01,
+    "3": 27.45,
+    "5": 92.12,
+    "10": 1357.44
+   }
+  },
+  {
+   "ticker": "ADANIPORTS.NS",
+   "tv_symbol": "NSE:ADANIPORTS",
+   "name": "Adani Ports & Special Economic Zone Ltd",
+   "exchange": "NSE",
+   "market_cap": 4197813269531.0005,
+   "rank": 19,
+   "tier": "other",
+   "tv_perf": {
+    "1": 25.01,
+    "3": 78.82,
+    "5": 153.2,
+    "10": 592.72
+   }
+  },
+  {
+   "ticker": "MARUTI.NS",
+   "tv_symbol": "NSE:MARUTI",
+   "name": "Maruti Suzuki India Limited",
+   "exchange": "NSE",
+   "market_cap": 4084089220276.0,
+   "rank": 20,
+   "tier": "other",
+   "tv_perf": {
+    "1": -22.73,
+    "3": 23.85,
+    "5": 75.75,
+    "10": 139.61
+   }
+  },
+  {
+   "ticker": "ETERNAL.NS",
+   "tv_symbol": "NSE:ETERNAL",
+   "name": "Eternal Limited",
+   "exchange": "NSE",
+   "market_cap": 3975944441406.0,
+   "rank": 21,
+   "tier": "other",
+   "tv_perf": {
+    "1": 48.55,
+    "3": 229.45,
+    "5": 206.31,
+    "10": 253.45
+   }
+  },
+  {
+   "ticker": "HCLTECH.NS",
+   "tv_symbol": "NSE:HCLTECH",
+   "name": "HCL Technologies Limited",
+   "exchange": "NSE",
+   "market_cap": 3785562729492.0,
+   "rank": 22,
+   "tier": "other",
+   "tv_perf": {
+    "1": -13.12,
+    "3": -3.34,
+    "5": 6.92,
+    "10": 243.38
+   }
+  },
+  {
+   "ticker": "ITC.NS",
+   "tv_symbol": "NSE:ITC",
+   "name": "ITC Limited",
+   "exchange": "NSE",
+   "market_cap": 3737331434240.0,
+   "rank": 23,
+   "tier": "other",
+   "tv_perf": {
+    "1": -26.51,
+    "3": -32.63,
+    "5": 43.96,
+    "10": 31.5
+   }
+  },
+  {
+   "ticker": "HAL.NS",
+   "tv_symbol": "NSE:HAL",
+   "name": "Hindustan Aeronautics Limited",
+   "exchange": "NSE",
+   "market_cap": 3646161433105.0,
+   "rank": 24,
+   "tier": "other",
+   "tv_perf": {
+    "1": 24.03,
+    "3": 91.28,
+    "5": 785.94,
+    "10": 831.51
+   }
+  },
+  {
+   "ticker": "ADANIPOWER.NS",
+   "tv_symbol": "NSE:ADANIPOWER",
+   "name": "Adani Power Limited",
+   "exchange": "NSE",
+   "market_cap": 3596595311523.0,
+   "rank": 25,
+   "tier": "other",
+   "tv_perf": {
+    "1": 27.31,
+    "3": 75.22,
+    "5": 821.07,
+    "10": 2936.8
+   }
+  },
+  {
+   "ticker": "DIVISLAB.NS",
+   "tv_symbol": "NSE:DIVISLAB",
+   "name": "Divi's Laboratories Limited",
+   "exchange": "NSE",
+   "market_cap": 3517458511353.0,
+   "rank": 26,
+   "tier": "other",
+   "tv_perf": {
+    "1": 100.15,
+    "3": 232.71,
+    "5": 179.82,
+    "10": 1544.63
+   }
+  },
+  {
+   "ticker": "ULTRACEMCO.NS",
+   "tv_symbol": "NSE:ULTRACEMCO",
+   "name": "UltraTech Cement Limited",
+   "exchange": "NSE",
+   "market_cap": 3456314685669.0,
+   "rank": 27,
+   "tier": "other",
+   "tv_perf": {
+    "1": -1.89,
+    "3": 9.11,
+    "5": 53.83,
+    "10": 254.8
+   }
+  },
+  {
+   "ticker": "JSWSTEEL.NS",
+   "tv_symbol": "NSE:JSWSTEEL",
+   "name": "JSW Steel Limited",
+   "exchange": "NSE",
+   "market_cap": 3218217597656.0,
+   "rank": 28,
+   "tier": "other",
+   "tv_perf": {
+    "1": 13.07,
+    "3": 48.49,
+    "5": 101.78,
+    "10": 717.45
+   }
+  },
+  {
+   "ticker": "NTPC.NS",
+   "tv_symbol": "NSE:NTPC",
+   "name": "NTPC Limited",
+   "exchange": "NSE",
+   "market_cap": 3073843126953.0,
+   "rank": 29,
+   "tier": "other",
+   "tv_perf": {
+    "1": -3.43,
+    "3": 0.51,
+    "5": 147.32,
+    "10": 130.59
+   }
+  },
+  {
+   "ticker": "ADANIENT.NS",
+   "tv_symbol": "NSE:ADANIENT",
+   "name": "Adani Enterprises Limited",
+   "exchange": "NSE",
+   "market_cap": 3047925030762.0,
+   "rank": 30,
+   "tier": "other",
+   "tv_perf": {
+    "1": 0.82,
+    "3": -19.23,
+    "5": 35.91,
+    "10": 5357.59
+   }
+  },
+  {
+   "ticker": "BEL.NS",
+   "tv_symbol": "NSE:BEL",
+   "name": "Bharat Electronics Limited",
+   "exchange": "NSE",
+   "market_cap": 2923911523438.0,
+   "rank": 31,
+   "tier": "other",
+   "tv_perf": {
+    "1": 0.56,
+    "3": 115.42,
+    "5": 468.71,
+    "10": 853.74
+   }
+  },
+  {
+   "ticker": "BAJAJFINSV.NS",
+   "tv_symbol": "NSE:BAJAJFINSV",
+   "name": "Bajaj Finserv Limited",
+   "exchange": "NSE",
+   "market_cap": 2912547627686.0,
+   "rank": 32,
+   "tier": "other",
+   "tv_perf": {
+    "1": -11.23,
+    "3": 6.9,
+    "5": 11.26,
+    "10": 525.76
+   }
+  },
+  {
+   "ticker": "BAJAJ-AUTO.NS",
+   "tv_symbol": "NSE:BAJAJ_AUTO",
+   "name": "Bajaj Auto Limited",
+   "exchange": "NSE",
+   "market_cap": 2855115750955.0,
+   "rank": 33,
+   "tier": "other",
+   "tv_perf": {
+    "1": 13.0,
+    "3": 55.57,
+    "5": 226.07,
+    "10": 297.12
+   }
+  },
+  {
+   "ticker": "ONGC.NS",
+   "tv_symbol": "NSE:ONGC",
+   "name": "Oil & Natural Gas Corp. Ltd.",
+   "exchange": "NSE",
+   "market_cap": 2708534171009.0,
+   "rank": 34,
+   "tier": "other",
+   "tv_perf": {
+    "1": -8.2,
+    "3": 4.59,
+    "5": 53.4,
+    "10": 11.81
+   }
+  },
+  {
+   "ticker": "POWERGRID.NS",
+   "tv_symbol": "NSE:POWERGRID",
+   "name": "Power Grid Corporation of India Limited",
+   "exchange": "NSE",
+   "market_cap": 2497212043945.0,
+   "rank": 35,
+   "tier": "other",
+   "tv_perf": {
+    "1": 2.91,
+    "3": 13.07,
+    "5": 75.82,
+    "10": 165.09
+   }
+  },
+  {
+   "ticker": "NESTLEIND.NS",
+   "tv_symbol": "NSE:NESTLEIND",
+   "name": "Nestle India Ltd.",
+   "exchange": "NSE",
+   "market_cap": 2476437679657.0,
+   "rank": 36,
+   "tier": "other",
+   "tv_perf": {
+    "1": 0.41,
+    "3": -3.98,
+    "5": 32.07,
+    "10": 329.33
+   }
+  },
+  {
+   "ticker": "COALINDIA.NS",
+   "tv_symbol": "NSE:COALINDIA",
+   "name": "Coal India Ltd.",
+   "exchange": "NSE",
+   "market_cap": 2360325021484.0,
+   "rank": 37,
+   "tier": "other",
+   "tv_perf": {
+    "1": -3.9,
+    "3": 1.34,
+    "5": 162.32,
+    "10": 28.47
+   }
+  },
+  {
+   "ticker": "ASIANPAINT.NS",
+   "tv_symbol": "NSE:ASIANPAINT",
+   "name": "Asian Paints Ltd.",
+   "exchange": "NSE",
+   "market_cap": 2348116101562.0,
+   "rank": 38,
+   "tier": "other",
+   "tv_perf": {
+    "1": -11.95,
+    "3": -28.72,
+    "5": -28.45,
+    "10": 174.11
+   }
+  },
+  {
+   "ticker": "EICHERMOT.NS",
+   "tv_symbol": "NSE:EICHERMOT",
+   "name": "Eicher Motors Limited",
+   "exchange": "NSE",
+   "market_cap": 2303536992981.0,
+   "rank": 39,
+   "tier": "other",
+   "tv_perf": {
+    "1": 17.54,
+    "3": 103.86,
+    "5": 230.34,
+    "10": 291.2
+   }
+  },
+  {
+   "ticker": "DMART.NS",
+   "tv_symbol": "NSE:DMART",
+   "name": "Avenue Supermarts Ltd.",
+   "exchange": "NSE",
+   "market_cap": 2221554577333.0,
+   "rank": 40,
+   "tier": "other",
+   "tv_perf": {
+    "1": -6.82,
+    "3": -14.17,
+    "5": -24.64,
+    "10": 482.9
+   }
+  },
+  {
+   "ticker": "HINDZINC.NS",
+   "tv_symbol": "NSE:HINDZINC",
+   "name": "Hindustan Zinc Limited",
+   "exchange": "NSE",
+   "market_cap": 2209841757324.0,
+   "rank": 41,
+   "tier": "other",
+   "tv_perf": {
+    "1": -13.86,
+    "3": 67.65,
+    "5": 68.2,
+    "10": 107.23
+   }
+  },
+  {
+   "ticker": "GRASIM.NS",
+   "tv_symbol": "NSE:GRASIM",
+   "name": "Grasim Industries Ltd.",
+   "exchange": "NSE",
+   "market_cap": 2109163716064.0,
+   "rank": 42,
+   "tier": "other",
+   "tv_perf": {
+    "1": 9.78,
+    "3": 46.17,
+    "5": 95.58,
+    "10": 356.18
+   }
+  },
+  {
+   "ticker": "IOC.NS",
+   "tv_symbol": "NSE:IOC",
+   "name": "Indian Oil Corp. Ltd.",
+   "exchange": "NSE",
+   "market_cap": 2075822027344.0,
+   "rank": 43,
+   "tier": "other",
+   "tv_perf": {
+    "1": -9.83,
+    "3": 10.29,
+    "5": 97.59,
+    "10": 35.34
+   }
+  },
+  {
+   "ticker": "INDIGO.NS",
+   "tv_symbol": "NSE:INDIGO",
+   "name": "InterGlobe Aviation Ltd",
+   "exchange": "NSE",
+   "market_cap": 2049338293457.0,
+   "rank": 44,
+   "tier": "other",
+   "tv_perf": {
+    "1": 7.0,
+    "3": 78.33,
+    "5": 168.84,
+    "10": 552.6
+   }
+  },
+  {
+   "ticker": "TVSMOTOR.NS",
+   "tv_symbol": "NSE:TVSMOTOR",
+   "name": "TVS Motor Company Limited",
+   "exchange": "NSE",
+   "market_cap": 2036650961280.0,
+   "rank": 45,
+   "tier": "other",
+   "tv_perf": {
+    "1": 17.93,
+    "3": 111.77,
+    "5": 598.9,
+    "10": 1082.5
+   }
+  },
+  {
+   "ticker": "HINDALCO.NS",
+   "tv_symbol": "NSE:HINDALCO",
+   "name": "Hindalco Industries Limited",
+   "exchange": "NSE",
+   "market_cap": 2027447832119.0,
+   "rank": 46,
+   "tier": "other",
+   "tv_perf": {
+    "1": 3.16,
+    "3": 48.8,
+    "5": 100.75,
+    "10": 489.94
+   }
+  },
+  {
+   "ticker": "SHRIRAMFIN.NS",
+   "tv_symbol": "NSE:SHRIRAMFIN",
+   "name": "Shriram Finance Limited",
+   "exchange": "NSE",
+   "market_cap": 2009132906968.0,
+   "rank": 47,
+   "tier": "other",
+   "tv_perf": {
+    "1": -15.24,
+    "3": 102.67,
+    "5": 245.81,
+    "10": 409.65
+   }
+  },
+  {
+   "ticker": "TATASTEEL.NS",
+   "tv_symbol": "NSE:TATASTEEL",
+   "name": "Tata Steel Limited",
+   "exchange": "NSE",
+   "market_cap": 1971149662381.0,
+   "rank": 48,
+   "tier": "other",
+   "tv_perf": {
+    "1": -13.18,
+    "3": 11.63,
+    "5": 41.43,
+    "10": 321.96
+   }
+  },
+  {
+   "ticker": "TORNTPHARM.NS",
+   "tv_symbol": "NSE:TORNTPHARM",
+   "name": "Torrent Pharmaceuticals Ltd",
+   "exchange": "NSE",
+   "market_cap": 1945511978760.0,
+   "rank": 49,
+   "tier": "other",
+   "tv_perf": {
+    "1": 33.06,
+    "3": 119.42,
+    "5": 220.57,
+    "10": 692.71
+   }
+  },
+  {
+   "ticker": "DLF.NS",
+   "tv_symbol": "NSE:DLF",
+   "name": "DLF Limited",
+   "exchange": "NSE",
+   "market_cap": 1929629067879.0,
+   "rank": 50,
+   "tier": "other",
+   "tv_perf": {
+    "1": 13.57,
+    "3": 6.3,
+    "5": 102.44,
+    "10": 602.73
+   }
+  },
+  {
+   "ticker": "WIPRO.NS",
+   "tv_symbol": "NSE:WIPRO",
+   "name": "Wipro Limited",
+   "exchange": "NSE",
+   "market_cap": 1816039826660.0,
+   "rank": 51,
+   "tier": "other",
+   "tv_perf": {
+    "1": -30.28,
+    "3": -22.18,
+    "5": -48.58,
+    "10": 107.24
+   }
+  },
+  {
+   "ticker": "MOTHERSON.NS",
+   "tv_symbol": "NSE:MOTHERSON",
+   "name": "Samvardhana Motherson International Limited",
+   "exchange": "NSE",
+   "market_cap": 1801081521484.0,
+   "rank": 52,
+   "tier": "other",
+   "tv_perf": {
+    "1": 35.9,
+    "3": 137.96,
+    "5": 127.81,
+    "10": 235.79
+   }
+  },
+  {
+   "ticker": "SOLARINDS.NS",
+   "tv_symbol": "NSE:SOLARINDS",
+   "name": "Solar Industries India Limited",
+   "exchange": "NSE",
+   "market_cap": 1796227517700.0,
+   "rank": 53,
+   "tier": "other",
+   "tv_perf": {
+    "1": 64.92,
+    "3": 196.55,
+    "5": 755.69,
+    "10": 2885.23
+   }
+  },
+  {
+   "ticker": "TECHM.NS",
+   "tv_symbol": "NSE:TECHM",
+   "name": "Tech Mahindra Limited",
+   "exchange": "NSE",
+   "market_cap": 1773024955078.0,
+   "rank": 54,
+   "tier": "other",
+   "tv_perf": {
+    "1": 12.4,
+    "3": 42.58,
+    "5": 0.83,
+    "10": 276.58
+   }
+  },
+  {
+   "ticker": "ADANIGREEN.NS",
+   "tv_symbol": "NSE:ADANIGREEN",
+   "name": "Adani Green Energy Limited",
+   "exchange": "NSE",
+   "market_cap": 1746006716309.0,
+   "rank": 55,
+   "tier": "other",
+   "tv_perf": {
+    "1": 3.35,
+    "3": -34.49,
+    "5": -20.99,
+    "10": 3389.67
+   }
+  },
+  {
+   "ticker": "TRENT.NS",
+   "tv_symbol": "NSE:TRENT",
+   "name": "Trent Limited",
+   "exchange": "NSE",
+   "market_cap": 1738870131592.0,
+   "rank": 56,
+   "tier": "other",
+   "tv_perf": {
+    "1": 17.87,
+    "3": 62.65,
+    "5": 377.7,
+    "10": 2377.0
+   }
+  },
+  {
+   "ticker": "SBILIFE.NS",
+   "tv_symbol": "NSE:SBILIFE",
+   "name": "SBI Life Insurance Co. Ltd.",
+   "exchange": "NSE",
+   "market_cap": 1724043066285.0,
+   "rank": 57,
+   "tier": "other",
+   "tv_perf": {
+    "1": -14.48,
+    "3": 19.73,
+    "5": 43.39,
+    "10": 133.9
+   }
+  },
+  {
+   "ticker": "BSE.NS",
+   "tv_symbol": "NSE:BSE",
+   "name": "BSE Ltd.",
+   "exchange": "NSE",
+   "market_cap": 1723974862729.0,
+   "rank": 58,
+   "tier": "other",
+   "tv_perf": {
+    "1": 57.8,
+    "3": 452.13,
+    "5": 1819.63,
+    "10": 3296.77
+   }
+  },
+  {
+   "ticker": "BOSCHLTD.NS",
+   "tv_symbol": "NSE:BOSCHLTD",
+   "name": "Bosch Limited",
+   "exchange": "NSE",
+   "market_cap": 1651781591797.0,
+   "rank": 59,
+   "tier": "other",
+   "tv_perf": {
+    "1": 56.58,
+    "3": 150.66,
+    "5": 230.97,
+    "10": 170.05
+   }
+  },
+  {
+   "ticker": "PNB.NS",
+   "tv_symbol": "NSE:PNB",
+   "name": "Punjab National Bank",
+   "exchange": "NSE",
+   "market_cap": 1623378249512.0,
+   "rank": 60,
+   "tier": "other",
+   "tv_perf": {
+    "1": 16.31,
+    "3": 47.79,
+    "5": 281.88,
+    "10": 25.88
+   }
+  },
+  {
+   "ticker": "PIDILITIND.NS",
+   "tv_symbol": "NSE:PIDILITIND",
+   "name": "Pidilite Industries Limited",
+   "exchange": "NSE",
+   "market_cap": 1619507193604.0,
+   "rank": 61,
+   "tier": "other",
+   "tv_perf": {
+    "1": 8.43,
+    "3": 14.89,
+    "5": 29.15,
+    "10": 432.08
+   }
+  },
+  {
+   "ticker": "ABB.NS",
+   "tv_symbol": "NSE:ABB",
+   "name": "ABB India Limited",
+   "exchange": "NSE",
+   "market_cap": 1615239792170.0,
+   "rank": 62,
+   "tier": "other",
+   "tv_perf": {
+    "1": 44.34,
+    "3": 59.01,
+    "5": 231.11,
+    "10": 702.96
+   }
+  },
+  {
+   "ticker": "BHEL.NS",
+   "tv_symbol": "NSE:BHEL",
+   "name": "Bharat Heavy Electricals Limited",
+   "exchange": "NSE",
+   "market_cap": 1580856707520.0,
+   "rank": 63,
+   "tier": "other",
+   "tv_perf": {
+    "1": 54.99,
+    "3": 121.03,
+    "5": 666.29,
+    "10": 452.11
+   }
+  },
+  {
+   "ticker": "LAURUSLABS.NS",
+   "tv_symbol": "NSE:LAURUSLABS",
+   "name": "Laurus Labs Ltd.",
+   "exchange": "NSE",
+   "market_cap": 1545292877197.0,
+   "rank": 64,
+   "tier": "other",
+   "tv_perf": {
+    "1": 140.52,
+    "3": 511.07,
+    "5": 387.63,
+    "10": 2622.17
+   }
+  },
+  {
+   "ticker": "GROWW.NS",
+   "tv_symbol": "NSE:GROWW",
+   "name": "Billionbrains Garage Ventures Limited",
+   "exchange": "NSE",
+   "market_cap": 1539226983652.0,
+   "rank": 65,
+   "tier": "other",
+   "tv_perf": {
+    "1": 53.2,
+    "3": 118.86,
+    "5": 118.86,
+    "10": 118.86
+   }
+  },
+  {
+   "ticker": "ADANIENSOL.NS",
+   "tv_symbol": "NSE:ADANIENSOL",
+   "name": "Adani Energy Solutions Ltd",
+   "exchange": "NSE",
+   "market_cap": 1538476720459.0,
+   "rank": 66,
+   "tier": "other",
+   "tv_perf": {
+    "1": 19.2,
+    "3": 17.38,
+    "5": -27.55,
+    "10": 2060.71
+   }
+  },
+  {
+   "ticker": "UNIONBANK.NS",
+   "tv_symbol": "NSE:UNIONBANK",
+   "name": "Union Bank of India Limited",
+   "exchange": "NSE",
+   "market_cap": 1493133276279.0,
+   "rank": 67,
+   "tier": "other",
+   "tv_perf": {
+    "1": 28.2,
+    "3": 63.34,
+    "5": 356.64,
+    "10": 60.26
+   }
+  },
+  {
+   "ticker": "CHOLAFIN.NS",
+   "tv_symbol": "NSE:CHOLAFIN",
+   "name": "Cholamandalam Investment and Finance Co. Ltd.",
+   "exchange": "NSE",
+   "market_cap": 1492853524122.0,
+   "rank": 68,
+   "tier": "other",
+   "tv_perf": {
+    "1": 0.79,
+    "3": 36.18,
+    "5": 234.88,
+    "10": 770.76
+   }
+  },
+  {
+   "ticker": "BANKBARODA.NS",
+   "tv_symbol": "NSE:BANKBARODA",
+   "name": "Bank of Baroda",
+   "exchange": "NSE",
+   "market_cap": 1489352203125.0,
+   "rank": 69,
+   "tier": "other",
+   "tv_perf": {
+    "1": -2.25,
+    "3": 23.08,
+    "5": 257.18,
+    "10": 88.72
+   }
+  },
+  {
+   "ticker": "HYUNDAI.NS",
+   "tv_symbol": "NSE:HYUNDAI",
+   "name": "Hyundai Motor India Limited",
+   "exchange": "NSE",
+   "market_cap": 1474559029633.0,
+   "rank": 70,
+   "tier": "other",
+   "tv_perf": {
+    "1": -22.15,
+    "3": -7.34,
+    "5": -7.34,
+    "10": -7.34
+   }
+  },
+  {
+   "ticker": "ICICIAMC.NS",
+   "tv_symbol": "NSE:ICICIAMC",
+   "name": "ICICI Prudential Asset Management Company Ltd.",
+   "exchange": "NSE",
+   "market_cap": 1452230432556.0,
+   "rank": 71,
+   "tier": "other",
+   "tv_perf": {
+    "1": 11.43,
+    "3": 13.23,
+    "5": 13.23,
+    "10": 13.23
+   }
+  },
+  {
+   "ticker": "TATACAP.NS",
+   "tv_symbol": "NSE:TATACAP",
+   "name": "Tata Capital Ltd.",
+   "exchange": "NSE",
+   "market_cap": 1447097705218.0,
+   "rank": 72,
+   "tier": "other",
+   "tv_perf": {
+    "1": 1.18,
+    "3": 4.02,
+    "5": 4.02,
+    "10": 4.02
+   }
+  },
+  {
+   "ticker": "TMCV.NS",
+   "tv_symbol": "NSE:TMCV",
+   "name": "Tata Motors Limited",
+   "exchange": "NSE",
+   "market_cap": 1445336673668.0,
+   "rank": 73,
+   "tier": "other",
+   "tv_perf": {
+    "1": -7.64,
+    "3": 13.55,
+    "5": 13.55,
+    "10": 13.55
+   }
+  },
+  {
+   "ticker": "VBL.NS",
+   "tv_symbol": "NSE:VBL",
+   "name": "Varun Beverages Ltd.",
+   "exchange": "NSE",
+   "market_cap": 1405958023398.0,
+   "rank": 74,
+   "tier": "other",
+   "tv_perf": {
+    "1": -15.2,
+    "3": -17.06,
+    "5": 256.28,
+    "10": 1743.05
+   }
+  },
+  {
+   "ticker": "JIOFIN.NS",
+   "tv_symbol": "NSE:JIOFIN",
+   "name": "Jio Financial Services Limited",
+   "exchange": "NSE",
+   "market_cap": 1380565354721.0,
+   "rank": 75,
+   "tier": "other",
+   "tv_perf": {
+    "1": -32.6,
+    "3": -15.49,
+    "5": -24.73,
+    "10": -24.73
+   }
+  },
+  {
+   "ticker": "POWERINDIA.NS",
+   "tv_symbol": "NSE:POWERINDIA",
+   "name": "Hitachi Energy India Limited",
+   "exchange": "NSE",
+   "market_cap": 1360569172297.0,
+   "rank": 76,
+   "tier": "other",
+   "tv_perf": {
+    "1": 62.52,
+    "3": 454.06,
+    "5": 1047.69,
+    "10": 4213.97
+   }
+  },
+  {
+   "ticker": "APOLLOHOSP.NS",
+   "tv_symbol": "NSE:APOLLOHOSP",
+   "name": "Apollo Hospitals Enterprise Limited",
+   "exchange": "NSE",
+   "market_cap": 1360490383942.0,
+   "rank": 77,
+   "tier": "other",
+   "tv_perf": {
+    "1": 35.55,
+    "3": 65.04,
+    "5": 90.26,
+    "10": 709.83
+   }
+  },
+  {
+   "ticker": "SIEMENS.NS",
+   "tv_symbol": "NSE:SIEMENS",
+   "name": "Siemens Limited",
+   "exchange": "NSE",
+   "market_cap": 1347203904144.0,
+   "rank": 78,
+   "tier": "other",
+   "tv_perf": {
+    "1": 21.65,
+    "3": 77.03,
+    "5": 202.3,
+    "10": 554.35
+   }
+  },
+  {
+   "ticker": "VAML.NS",
+   "tv_symbol": "NSE:VAML",
+   "name": "Vedanta Aluminium Metal Limited",
+   "exchange": "NSE",
+   "market_cap": 1332269218706.0,
+   "rank": 79,
+   "tier": "other",
+   "tv_perf": {
+    "1": -33.7,
+    "3": -33.7,
+    "5": -33.7,
+    "10": -33.7
+   }
+  },
+  {
+   "ticker": "ZYDUSLIFE.NS",
+   "tv_symbol": "NSE:ZYDUSLIFE",
+   "name": "Zydus Lifesciences Limited",
+   "exchange": "NSE",
+   "market_cap": 1304734949707.0,
+   "rank": 80,
+   "tier": "other",
+   "tv_perf": {
+    "1": 43.24,
+    "3": 87.76,
+    "5": 168.19,
+    "10": 266.06
+   }
+  },
+  {
+   "ticker": "BAJAJHLDNG.NS",
+   "tv_symbol": "NSE:BAJAJHLDNG",
+   "name": "Bajaj Holdings & Investment Limited.",
+   "exchange": "NSE",
+   "market_cap": 1292295770906.0,
+   "rank": 81,
+   "tier": "other",
+   "tv_perf": {
+    "1": 4.43,
+    "3": 49.26,
+    "5": 123.5,
+    "10": 535.56
+   }
+  },
+  {
+   "ticker": "INDHOTEL.NS",
+   "tv_symbol": "NSE:INDHOTEL",
+   "name": "Indian Hotels Co. Ltd.",
+   "exchange": "NSE",
+   "market_cap": 1289985477448.0,
+   "rank": 82,
+   "tier": "other",
+   "tv_perf": {
+    "1": 25.18,
+    "3": 108.55,
+    "5": 421.36,
+    "10": 933.53
+   }
+  },
+  {
+   "ticker": "BPCL.NS",
+   "tv_symbol": "NSE:BPCL",
+   "name": "Bharat Petroleum Corporation Limited",
+   "exchange": "NSE",
+   "market_cap": 1271171486816.0,
+   "rank": 83,
+   "tier": "other",
+   "tv_perf": {
+    "1": -20.64,
+    "3": 27.67,
+    "5": 55.78,
+    "10": 38.42
+   }
+  },
+  {
+   "ticker": "HDFCLIFE.NS",
+   "tv_symbol": "NSE:HDFCLIFE",
+   "name": "HDFC Life Insurance Co. Ltd.",
+   "exchange": "NSE",
+   "market_cap": 1269399734483.0,
+   "rank": 84,
+   "tier": "other",
+   "tv_perf": {
+    "1": -23.36,
+    "3": -11.41,
+    "5": -11.19,
+    "10": 84.89
+   }
+  },
+  {
+   "ticker": "LENSKART.NS",
+   "tv_symbol": "NSE:LENSKART",
+   "name": "Lenskart Solutions Limited",
+   "exchange": "NSE",
+   "market_cap": 1244862482849.0,
+   "rank": 85,
+   "tier": "other",
+   "tv_perf": {
+    "1": 57.0,
+    "3": 79.27,
+    "5": 79.27,
+    "10": 79.27
+   }
+  },
+  {
+   "ticker": "MARICO.NS",
+   "tv_symbol": "NSE:MARICO",
+   "name": "Marico Limited",
+   "exchange": "NSE",
+   "market_cap": 1227612322380.0,
+   "rank": 86,
+   "tier": "other",
+   "tv_perf": {
+    "1": 26.62,
+    "3": 70.47,
+    "5": 84.39,
+    "10": 270.59
+   }
+  },
+  {
+   "ticker": "MEESHO.NS",
+   "tv_symbol": "NSE:MEESHO",
+   "name": "Meesho Limited",
+   "exchange": "NSE",
+   "market_cap": 1226761064932.0,
+   "rank": 87,
+   "tier": "other",
+   "tv_perf": {
+    "1": 44.26,
+    "3": 65.26,
+    "5": 65.26,
+    "10": 65.26
+   }
+  },
+  {
+   "ticker": "CIPLA.NS",
+   "tv_symbol": "NSE:CIPLA",
+   "name": "Cipla Ltd",
+   "exchange": "NSE",
+   "market_cap": 1223956331177.0,
+   "rank": 88,
+   "tier": "other",
+   "tv_perf": {
+    "1": 0.23,
+    "3": 19.45,
+    "5": 56.65,
+    "10": 164.5
+   }
+  },
+  {
+   "ticker": "CGPOWER.NS",
+   "tv_symbol": "NSE:CGPOWER",
+   "name": "CG Power & Industrial Solutions Ltd",
+   "exchange": "NSE",
+   "market_cap": 1216864445183.0,
+   "rank": 89,
+   "tier": "other",
+   "tv_perf": {
+    "1": 16.96,
+    "3": 63.45,
+    "5": 280.58,
+    "10": 1172.92
+   }
+  },
+  {
+   "ticker": "LTM.NS",
+   "tv_symbol": "NSE:LTM",
+   "name": "LTM Limited",
+   "exchange": "NSE",
+   "market_cap": 1209406689789.0,
+   "rank": 90,
+   "tier": "other",
+   "tv_perf": {
+    "1": -32.76,
+    "3": -35.5,
+    "5": -44.45,
+    "10": 497.62
+   }
+  },
+  {
+   "ticker": "LODHA.NS",
+   "tv_symbol": "NSE:LODHA",
+   "name": "Lodha Developers Ltd.",
+   "exchange": "NSE",
+   "market_cap": 1193485787109.0,
+   "rank": 91,
+   "tier": "other",
+   "tv_perf": {
+    "1": 12.62,
+    "3": 17.93,
+    "5": 91.98,
+    "10": 449.08
+   }
+  },
+  {
+   "ticker": "ENRIN.NS",
+   "tv_symbol": "NSE:ENRIN",
+   "name": "Siemens Energy India Limited",
+   "exchange": "NSE",
+   "market_cap": 1187964651124.0,
+   "rank": 92,
+   "tier": "other",
+   "tv_perf": {
+    "1": 25.95,
+    "3": 14.15,
+    "5": 14.15,
+    "10": 14.15
+   }
+  },
+  {
+   "ticker": "CUMMINSIND.NS",
+   "tv_symbol": "NSE:CUMMINSIND",
+   "name": "Cummins India Limited",
+   "exchange": "NSE",
+   "market_cap": 1187247652283.0,
+   "rank": 93,
+   "tier": "other",
+   "tv_perf": {
+    "1": -3.87,
+    "3": 113.54,
+    "5": 350.02,
+    "10": 420.43
+   }
+  },
+  {
+   "ticker": "GAIL.NS",
+   "tv_symbol": "NSE:GAIL",
+   "name": "GAIL (India) Limited",
+   "exchange": "NSE",
+   "market_cap": 1173984055320.0,
+   "rank": 94,
+   "tier": "other",
+   "tv_perf": {
+    "1": 4.79,
+    "3": 9.27,
+    "5": 109.63,
+    "10": 124.06
+   }
+  },
+  {
+   "ticker": "MANKIND.NS",
+   "tv_symbol": "NSE:MANKIND",
+   "name": "Mankind Pharma Ltd.",
+   "exchange": "NSE",
+   "market_cap": 1172331048523.0,
+   "rank": 95,
+   "tier": "other",
+   "tv_perf": {
+    "1": 28.14,
+    "3": 39.41,
+    "5": 113.41,
+    "10": 113.41
+   }
+  },
+  {
+   "ticker": "HDFCAMC.NS",
+   "tv_symbol": "NSE:HDFCAMC",
+   "name": "HDFC Asset Management Co. Ltd.",
+   "exchange": "NSE",
+   "market_cap": 1145824392365.0,
+   "rank": 96,
+   "tier": "other",
+   "tv_perf": {
+    "1": 0.15,
+    "3": 64.99,
+    "5": 118.87,
+    "10": 206.32
+   }
+  },
+  {
+   "ticker": "IDEA.NS",
+   "tv_symbol": "NSE:IDEA",
+   "name": "Vodafone Idea Ltd",
+   "exchange": "NSE",
+   "market_cap": 1138685283235.0,
+   "rank": 97,
+   "tier": "other",
+   "tv_perf": {
+    "1": -18.42,
+    "3": -38.77,
+    "5": -29.89,
+    "10": -77.53
+   }
+  },
+  {
+   "ticker": "BRITANNIA.NS",
+   "tv_symbol": "NSE:BRITANNIA",
+   "name": "Britannia Industries Ltd",
+   "exchange": "NSE",
+   "market_cap": 1134044069675.0,
+   "rank": 98,
+   "tier": "other",
+   "tv_perf": {
+    "1": -23.67,
+    "3": -14.03,
+    "5": 28.0,
+    "10": 216.01
+   }
+  },
+  {
+   "ticker": "INDIANB.NS",
+   "tv_symbol": "NSE:INDIANB",
+   "name": "Indian Bank",
+   "exchange": "NSE",
+   "market_cap": 1133941601472.0,
+   "rank": 99,
+   "tier": "other",
+   "tv_perf": {
+    "1": 2.98,
+    "3": 98.38,
+    "5": 505.53,
+    "10": 285.96
+   }
+  },
+  {
+   "ticker": "DRREDDY.NS",
+   "tv_symbol": "NSE:DRREDDY",
+   "name": "Dr. Reddy's Laboratories Ltd.",
+   "exchange": "NSE",
+   "market_cap": 1130850646210.0,
+   "rank": 100,
+   "tier": "other",
+   "tv_perf": {
+    "1": 3.91,
+    "3": 13.76,
+    "5": 34.54,
+    "10": 114.57
+   }
+  },
+  {
+   "ticker": "JINDALSTEL.NS",
+   "tv_symbol": "NSE:JINDALSTEL",
+   "name": "Jindal Steel Limited",
+   "exchange": "NSE",
+   "market_cap": 1122096948242.0,
+   "rank": 101,
+   "tier": "other",
+   "tv_perf": {
+    "1": 3.82,
+    "3": 43.91,
+    "5": 191.7,
+    "10": 1452.65
+   }
+  },
+  {
+   "ticker": "AUROPHARMA.NS",
+   "tv_symbol": "NSE:AUROPHARMA",
+   "name": "Aurobindo Pharma Ltd",
+   "exchange": "NSE",
+   "market_cap": 1118304411465.0,
+   "rank": 102,
+   "tier": "other",
+   "tv_perf": {
+    "1": 61.54,
+    "3": 76.43,
+    "5": 163.68,
+    "10": 192.26
+   }
+  },
+  {
+   "ticker": "ABCAPITAL.NS",
+   "tv_symbol": "NSE:ABCAPITAL",
+   "name": "Aditya Birla Capital Ltd.",
+   "exchange": "NSE",
+   "market_cap": 1105402799193.0,
+   "rank": 103,
+   "tier": "other",
+   "tv_perf": {
+    "1": 14.75,
+    "3": 138.22,
+    "5": 230.0,
+    "10": 61.04
+   }
+  },
+  {
+   "ticker": "LGEINDIA.NS",
+   "tv_symbol": "NSE:LGEINDIA",
+   "name": "LG Electronics India Limited",
+   "exchange": "NSE",
+   "market_cap": 1100493725105.0,
+   "rank": 104,
+   "tier": "other",
+   "tv_perf": {
+    "1": 7.82,
+    "3": -3.64,
+    "5": -3.64,
+    "10": -3.64
+   }
+  },
+  {
+   "ticker": "CANBK.NS",
+   "tv_symbol": "NSE:CANBK",
+   "name": "Canara Bank",
+   "exchange": "NSE",
+   "market_cap": 1089385215359.0,
+   "rank": 105,
+   "tier": "other",
+   "tv_perf": {
+    "1": -22.22,
+    "3": 35.98,
+    "5": 205.53,
+    "10": 135.14
+   }
+  },
+  {
+   "ticker": "TATACONSUM.NS",
+   "tv_symbol": "NSE:TATACONSUM",
+   "name": "Tata Consumer Products Limited",
+   "exchange": "NSE",
+   "market_cap": 1079776763672.0,
+   "rank": 106,
+   "tier": "other",
+   "tv_perf": {
+    "1": -8.57,
+    "3": -0.25,
+    "5": 49.47,
+    "10": 801.04
+   }
+  },
+  {
+   "ticker": "MAXHEALTH.NS",
+   "tv_symbol": "NSE:MAXHEALTH",
+   "name": "Max Healthcare Institute Ltd",
+   "exchange": "NSE",
+   "market_cap": 1077901183411.0001,
+   "rank": 107,
+   "tier": "other",
+   "tv_perf": {
+    "1": 3.75,
+    "3": 57.91,
+    "5": 152.14,
+    "10": 922.08
+   }
+  },
+  {
+   "ticker": "POLYCAB.NS",
+   "tv_symbol": "NSE:POLYCAB",
+   "name": "Polycab India Ltd.",
+   "exchange": "NSE",
+   "market_cap": 1070440631223.9999,
+   "rank": 108,
+   "tier": "other",
+   "tv_perf": {
+    "1": -2.38,
+    "3": 33.08,
+    "5": 202.46,
+    "10": 1056.32
+   }
+  },
+  {
+   "ticker": "NYKAA.NS",
+   "tv_symbol": "NSE:NYKAA",
+   "name": "FSN E-Commerce Ventures Ltd.",
+   "exchange": "NSE",
+   "market_cap": 1067724615147.0,
+   "rank": 109,
+   "tier": "other",
+   "tv_perf": {
+    "1": 43.4,
+    "3": 118.19,
+    "5": 7.07,
+    "10": 12.69
+   }
+  },
+  {
+   "ticker": "HEROMOTOCO.NS",
+   "tv_symbol": "NSE:HEROMOTOCO",
+   "name": "Hero Motocorp Limited",
+   "exchange": "NSE",
+   "market_cap": 1053852059784.0,
+   "rank": 110,
+   "tier": "other",
+   "tv_perf": {
+    "1": -8.07,
+    "3": 26.8,
+    "5": 115.83,
+    "10": 72.66
+   }
+  },
+  {
+   "ticker": "MANIPALHOS.NS",
+   "tv_symbol": "NSE:MANIPALHOS",
+   "name": "Manipal Health Enterprises Limited",
+   "exchange": "NSE",
+   "market_cap": 1047303340520.0,
+   "rank": 111,
+   "tier": "other",
+   "tv_perf": {
+    "1": 20.44,
+    "3": 20.44,
+    "5": 20.44,
+    "10": 20.44
+   }
+  },
+  {
+   "ticker": "GVT&D.NS",
+   "tv_symbol": "NSE:GVT&D",
+   "name": "GE Vernova T&D India Limited",
+   "exchange": "NSE",
+   "market_cap": 1046487835805.0,
+   "rank": 112,
+   "tier": "other",
+   "tv_perf": {
+    "1": 26.72,
+    "3": 676.17,
+    "5": 2889.61,
+    "10": 1210.08
+   }
+  },
+  {
+   "ticker": "PAYTM.NS",
+   "tv_symbol": "NSE:PAYTM",
+   "name": "One 97 Communications Ltd.",
+   "exchange": "NSE",
+   "market_cap": 1041218477529.0,
+   "rank": 113,
+   "tier": "other",
+   "tv_perf": {
+    "1": 29.55,
+    "3": 164.79,
+    "5": 26.25,
+    "10": -13.5
+   }
+  },
+  {
+   "ticker": "PFC.NS",
+   "tv_symbol": "NSE:PFC",
+   "name": "Power Finance Corporation Limited",
+   "exchange": "NSE",
+   "market_cap": 1016431356445.0,
+   "rank": 114,
+   "tier": "other",
+   "tv_perf": {
+    "1": -13.09,
+    "3": -20.86,
+    "5": 222.09,
+    "10": 213.07
+   }
+  },
+  {
+   "ticker": "SBIFUNDS.NS",
+   "tv_symbol": "NSE:SBIFUNDS",
+   "name": "SBI Funds Management Limited",
+   "exchange": "NSE",
+   "market_cap": 1016143104438.0,
+   "rank": 115,
+   "tier": "other",
+   "tv_perf": {
+    "1": -19.82,
+    "3": -19.82,
+    "5": -19.82,
+    "10": -19.82
+   }
+  },
+  {
+   "ticker": "PERSISTENT.NS",
+   "tv_symbol": "NSE:PERSISTENT",
+   "name": "Persistent Systems Limited",
+   "exchange": "NSE",
+   "market_cap": 1011587304688.0,
+   "rank": 116,
+   "tier": "other",
+   "tv_perf": {
+    "1": -1.59,
+    "3": 64.48,
+    "5": 151.36,
+    "10": 1841.65
+   }
+  },
+  {
+   "ticker": "TATAPOWER.NS",
+   "tv_symbol": "NSE:TATAPOWER",
+   "name": "Tata Power Company Limited",
+   "exchange": "NSE",
+   "market_cap": 1008289371651.0,
+   "rank": 117,
+   "tier": "other",
+   "tv_perf": {
+    "1": -15.17,
+    "3": -4.73,
+    "5": 45.32,
+    "10": 317.45
+   }
+  },
+  {
+   "ticker": "MUTHOOTFIN.NS",
+   "tv_symbol": "NSE:MUTHOOTFIN",
+   "name": "Muthoot Finance Ltd",
+   "exchange": "NSE",
+   "market_cap": 996846224274.0,
+   "rank": 118,
+   "tier": "other",
+   "tv_perf": {
+    "1": -36.53,
+    "3": 62.37,
+    "5": 63.58,
+    "10": 755.0
+   }
+  },
+  {
+   "ticker": "COFORGE.NS",
+   "tv_symbol": "NSE:COFORGE",
+   "name": "Coforge Limited",
+   "exchange": "NSE",
+   "market_cap": 995158595886.0,
+   "rank": 119,
+   "tier": "other",
+   "tv_perf": {
+    "1": 34.48,
+    "3": 78.63,
+    "5": 90.76,
+    "10": 2546.76
+   }
+  },
+  {
+   "ticker": "GMRAIRPORT.NS",
+   "tv_symbol": "NSE:GMRAIRPORT",
+   "name": "GMR Airports Ltd",
+   "exchange": "NSE",
+   "market_cap": 989338566910.0,
+   "rank": 120,
+   "tier": "other",
+   "tv_perf": {
+    "1": -12.1,
+    "3": 12.01,
+    "5": 113.73,
+    "10": 756.76
+   }
+  },
+  {
+   "ticker": "MCX.NS",
+   "tv_symbol": "NSE:MCX",
+   "name": "Multi Commodity Exchange of India Limited",
+   "exchange": "NSE",
+   "market_cap": 988093366623.0,
+   "rank": 121,
+   "tier": "other",
+   "tv_perf": {
+    "1": 75.19,
+    "3": 505.92,
+    "5": 1133.06,
+    "10": 1425.53
+   }
+  },
+  {
+   "ticker": "IRFC.NS",
+   "tv_symbol": "NSE:IRFC",
+   "name": "Indian Railway Finance Corp. Ltd.",
+   "exchange": "NSE",
+   "market_cap": 987325657558.0,
+   "rank": 122,
+   "tier": "other",
+   "tv_perf": {
+    "1": -40.66,
+    "3": -25.85,
+    "5": 223.8,
+    "10": 197.79
+   }
+  },
+  {
+   "ticker": "LUPIN.NS",
+   "tv_symbol": "NSE:LUPIN",
+   "name": "Lupin Limited",
+   "exchange": "NSE",
+   "market_cap": 968651735596.0,
+   "rank": 123,
+   "tier": "other",
+   "tv_perf": {
+    "1": -0.01,
+    "3": 58.21,
+    "5": 122.6,
+    "10": 42.5
+   }
+  },
+  {
+   "ticker": "UNITDSPR.NS",
+   "tv_symbol": "NSE:UNITDSPR",
+   "name": "United Spirits Limited",
+   "exchange": "NSE",
+   "market_cap": 953193342804.0,
+   "rank": 124,
+   "tier": "other",
+   "tv_perf": {
+    "1": -6.66,
+    "3": 18.02,
+    "5": 49.22,
+    "10": 244.43
+   }
+  },
+  {
+   "ticker": "INDUSTOWER.NS",
+   "tv_symbol": "NSE:INDUSTOWER",
+   "name": "Indus Towers Limited",
+   "exchange": "NSE",
+   "market_cap": 949569433594.0,
+   "rank": 125,
+   "tier": "other",
+   "tv_perf": {
+    "1": -15.29,
+    "3": 80.84,
+    "5": 47.95,
+    "10": 4.42
+   }
+  },
+  {
+   "ticker": "GLENMARK.NS",
+   "tv_symbol": "NSE:GLENMARK",
+   "name": "Glenmark Pharmaceuticals Limited",
+   "exchange": "NSE",
+   "market_cap": 933599310669.0,
+   "rank": 126,
+   "tier": "other",
+   "tv_perf": {
+    "1": 62.64,
+    "3": 286.77,
+    "5": 527.95,
+    "10": 271.12
+   }
+  },
+  {
+   "ticker": "TMPV.NS",
+   "tv_symbol": "NSE:TMPV",
+   "name": "Tata Motors Passenger Vehicles Ltd",
+   "exchange": "NSE",
+   "market_cap": 909712095703.0,
+   "rank": 127,
+   "tier": "other",
+   "tv_perf": {
+    "1": -32.95,
+    "3": -48.82,
+    "5": -15.01,
+    "10": -14.7
+   }
+  },
+  {
+   "ticker": "BHARATFORG.NS",
+   "tv_symbol": "NSE:BHARATFORG",
+   "name": "Bharat Forge Ltd",
+   "exchange": "NSE",
+   "market_cap": 896710650635.0,
+   "rank": 128,
+   "tier": "other",
+   "tv_perf": {
+    "1": 21.24,
+    "3": 45.53,
+    "5": 160.39,
+    "10": 295.08
+   }
+  },
+  {
+   "ticker": "JSWENERGY.NS",
+   "tv_symbol": "NSE:JSWENERGY",
+   "name": "JSW Energy Limited",
+   "exchange": "NSE",
+   "market_cap": 881446850372.0,
+   "rank": 129,
+   "tier": "other",
+   "tv_perf": {
+    "1": 2.23,
+    "3": 16.38,
+    "5": 56.02,
+    "10": 699.58
+   }
+  },
+  {
+   "ticker": "VEDL.NS",
+   "tv_symbol": "NSE:VEDL",
+   "name": "Vedanta Limited",
+   "exchange": "NSE",
+   "market_cap": 872016510498.0,
+   "rank": 130,
+   "tier": "other",
+   "tv_perf": {
+    "1": -0.32,
+    "3": 135.17,
+    "5": 82.43,
+    "10": 178.85
+   }
+  },
+  {
+   "ticker": "LLOYDSME.NS",
+   "tv_symbol": "NSE:LLOYDSME",
+   "name": "Lloyds Metals & Energy Ltd.",
+   "exchange": "NSE",
+   "market_cap": 867918416901.0,
+   "rank": 131,
+   "tier": "other",
+   "tv_perf": {
+    "1": 11.48,
+    "3": 142.45,
+    "5": 163.21,
+    "10": 163.21
+   }
+  },
+  {
+   "ticker": "MAHACOAL.NS",
+   "tv_symbol": "NSE:MAHACOAL",
+   "name": "Mahanadi Coalfields Limited",
+   "exchange": "NSE",
+   "market_cap": 867336464216.0,
+   "rank": 132,
+   "tier": "other",
+   "tv_perf": {
+    "1": -5.21,
+    "3": -5.21,
+    "5": -5.21,
+    "10": -5.21
+   }
+  },
+  {
+   "ticker": "ATHERENERG.NS",
+   "tv_symbol": "NSE:ATHERENERG",
+   "name": "Ather Energy Limited",
+   "exchange": "NSE",
+   "market_cap": 858325122070.0,
+   "rank": 133,
+   "tier": "other",
+   "tv_perf": {
+    "1": 182.84,
+    "3": 531.52,
+    "5": 531.52,
+    "10": 531.52
+   }
+  },
+  {
+   "ticker": "GODREJCP.NS",
+   "tv_symbol": "NSE:GODREJCP",
+   "name": "Godrej Consumer Products Limited",
+   "exchange": "NSE",
+   "market_cap": 857507846540.0,
+   "rank": 134,
+   "tier": "other",
+   "tv_perf": {
+    "1": -30.84,
+    "3": -25.89,
+    "5": -11.94,
+    "10": 69.73
+   }
+  },
+  {
+   "ticker": "PHOENIXLTD.NS",
+   "tv_symbol": "NSE:PHOENIXLTD",
+   "name": "Phoenix Mills Ltd.",
+   "exchange": "NSE",
+   "market_cap": 842387912750.0,
+   "rank": 135,
+   "tier": "other",
+   "tv_perf": {
+    "1": 28.99,
+    "3": 113.25,
+    "5": 382.26,
+    "10": 1196.46
+   }
+  },
+  {
+   "ticker": "ICICIGI.NS",
+   "tv_symbol": "NSE:ICICIGI",
+   "name": "ICICI Lombard General Insurance Co. Ltd.",
+   "exchange": "NSE",
+   "market_cap": 841597732086.0,
+   "rank": 136,
+   "tier": "other",
+   "tv_perf": {
+    "1": -12.93,
+    "3": 19.24,
+    "5": 24.03,
+    "10": 161.71
+   }
+  },
+  {
+   "ticker": "HINDPETRO.NS",
+   "tv_symbol": "NSE:HINDPETRO",
+   "name": "Hindustan Petroleum Corporation Limited",
+   "exchange": "NSE",
+   "market_cap": 835595925559.0,
+   "rank": 137,
+   "tier": "other",
+   "tv_perf": {
+    "1": -16.17,
+    "3": 45.51,
+    "5": 103.26,
+    "10": 105.34
+   }
+  },
+  {
+   "ticker": "FEDERALBNK.NS",
+   "tv_symbol": "NSE:FEDERALBNK",
+   "name": "Federal Bank Ltd. (India)",
+   "exchange": "NSE",
+   "market_cap": 822573445312.0,
+   "rank": 138,
+   "tier": "other",
+   "tv_perf": {
+    "1": 26.6,
+    "3": 116.81,
+    "5": 311.98,
+    "10": 409.25
+   }
+  },
+  {
+   "ticker": "UNOMINDA.NS",
+   "tv_symbol": "NSE:UNOMINDA",
+   "name": "UNO Minda Limited",
+   "exchange": "NSE",
+   "market_cap": 813823726982.0,
+   "rank": 139,
+   "tier": "other",
+   "tv_perf": {
+    "1": 8.89,
+    "3": 99.41,
+    "5": 127.3,
+    "10": 2650.31
+   }
+  },
+  {
+   "ticker": "AMBUJACEM.NS",
+   "tv_symbol": "NSE:AMBUJACEM",
+   "name": "Ambuja Cements Limited",
+   "exchange": "NSE",
+   "market_cap": 812535204346.0,
+   "rank": 140,
+   "tier": "other",
+   "tv_perf": {
+    "1": -42.5,
+    "3": -39.07,
+    "5": -14.78,
+    "10": 56.72
+   }
+  },
+  {
+   "ticker": "SHREECEM.NS",
+   "tv_symbol": "NSE:SHREECEM",
+   "name": "Shree Cement Limited",
+   "exchange": "NSE",
+   "market_cap": 804575400710.0,
+   "rank": 141,
+   "tier": "other",
+   "tv_perf": {
+    "1": -17.18,
+    "3": -23.95,
+    "5": -17.34,
+    "10": 58.44
+   }
+  },
+  {
+   "ticker": "MOTILALOFS.NS",
+   "tv_symbol": "NSE:MOTILALOFS",
+   "name": "Motilal Oswal Financial Services Limited",
+   "exchange": "NSE",
+   "market_cap": 800652893463.0,
+   "rank": 142,
+   "tier": "other",
+   "tv_perf": {
+    "1": 56.31,
+    "3": 326.0,
+    "5": 480.85,
+    "10": 912.74
+   }
+  },
+  {
+   "ticker": "ASHOKLEY.NS",
+   "tv_symbol": "NSE:ASHOKLEY",
+   "name": "Ashok Leyland Limited",
+   "exchange": "NSE",
+   "market_cap": 789739718549.0,
+   "rank": 143,
+   "tier": "other",
+   "tv_perf": {
+    "1": -26.19,
+    "3": 44.37,
+    "5": 118.47,
+    "10": 229.76
+   }
+  },
+  {
+   "ticker": "OFSS.NS",
+   "tv_symbol": "NSE:OFSS",
+   "name": "Oracle Financial Services Software Limited",
+   "exchange": "NSE",
+   "market_cap": 788444076462.0,
+   "rank": 144,
+   "tier": "other",
+   "tv_perf": {
+    "1": 17.39,
+    "3": 109.1,
+    "5": 127.75,
+    "10": 187.18
+   }
+  },
+  {
+   "ticker": "AUBANK.NS",
+   "tv_symbol": "NSE:AUBANK",
+   "name": "AU Small Finance Bank Limited",
+   "exchange": "NSE",
+   "market_cap": 778634230790.0,
+   "rank": 145,
+   "tier": "other",
+   "tv_perf": {
+    "1": -4.26,
+    "3": 20.57,
+    "5": 85.17,
+    "10": 259.85
+   }
+  },
+  {
+   "ticker": "IDBI.NS",
+   "tv_symbol": "NSE:IDBI",
+   "name": "IDBI Bank Limited",
+   "exchange": "NSE",
+   "market_cap": 776323416405.0,
+   "rank": 146,
+   "tier": "other",
+   "tv_perf": {
+    "1": -30.13,
+    "3": 5.06,
+    "5": 52.88,
+    "10": 1.81
+   }
+  },
+  {
+   "ticker": "INDUSINDBK.NS",
+   "tv_symbol": "NSE:INDUSINDBK",
+   "name": "IndusInd Bank Ltd.",
+   "exchange": "NSE",
+   "market_cap": 775248990784.0,
+   "rank": 147,
+   "tier": "other",
+   "tv_perf": {
+    "1": 18.37,
+    "3": -37.71,
+    "5": 12.99,
+    "10": -9.66
+   }
+  },
+  {
+   "ticker": "NHPC.NS",
+   "tv_symbol": "NSE:NHPC",
+   "name": "NHPC Limited",
+   "exchange": "NSE",
+   "market_cap": 766536533728.0,
+   "rank": 148,
+   "tier": "other",
+   "tv_perf": {
+    "1": -2.85,
+    "3": 17.38,
+    "5": 146.33,
+    "10": 185.01
+   }
+  },
+  {
+   "ticker": "ASTERDM.NS",
+   "tv_symbol": "NSE:ASTERDM",
+   "name": "Aster DM Quality Care Limited",
+   "exchange": "NSE",
+   "market_cap": 755870764027.0,
+   "rank": 149,
+   "tier": "other",
+   "tv_perf": {
+    "1": 38.92,
+    "3": 106.8,
+    "5": 385.3,
+    "10": 365.41
+   }
+  },
+  {
+   "ticker": "JSWINFRA.NS",
+   "tv_symbol": "NSE:JSWINFRA",
+   "name": "JSW Infrastructure Limited",
+   "exchange": "NSE",
+   "market_cap": 754661035700.0,
+   "rank": 150,
+   "tier": "other",
+   "tv_perf": {
+    "1": 13.24,
+    "3": 56.02,
+    "5": 127.27,
+    "10": 127.27
+   }
+  },
+  {
+   "ticker": "INDOMIM.NS",
+   "tv_symbol": "NSE:INDOMIM",
+   "name": "INDO-MIM Limited",
+   "exchange": "NSE",
+   "market_cap": 753786689929.0,
+   "rank": 151,
+   "tier": "other",
+   "tv_perf": {
+    "1": 111.47,
+    "3": 111.47,
+    "5": 111.47,
+    "10": 111.47
+   }
+  },
+  {
+   "ticker": "KALYANKJIL.NS",
+   "tv_symbol": "NSE:KALYANKJIL",
+   "name": "Kalyan Jewellers India Ltd.",
+   "exchange": "NSE",
+   "market_cap": 747645129329.0,
+   "rank": 152,
+   "tier": "other",
+   "tv_perf": {
+    "1": 42.91,
+    "3": 95.16,
+    "5": 935.25,
+    "10": 837.25
+   }
+  },
+  {
+   "ticker": "MAZDOCK.NS",
+   "tv_symbol": "NSE:MAZDOCK",
+   "name": "Mazagon Dock Shipbuilders Ltd.",
+   "exchange": "NSE",
+   "market_cap": 747120285892.0,
+   "rank": 153,
+   "tier": "other",
+   "tv_perf": {
+    "1": -25.94,
+    "3": 60.26,
+    "5": 1225.93,
+    "10": 1606.0
+   }
+  },
+  {
+   "ticker": "DIXON.NS",
+   "tv_symbol": "NSE:DIXON",
+   "name": "Dixon Technologies (India) Ltd.",
+   "exchange": "NSE",
+   "market_cap": 741538989143.0,
+   "rank": 154,
+   "tier": "other",
+   "tv_perf": {
+    "1": -2.47,
+    "3": 76.27,
+    "5": 107.41,
+    "10": 2021.65
+   }
+  },
+  {
+   "ticker": "RECLTD.NS",
+   "tv_symbol": "NSE:RECLTD",
+   "name": "REC Limited",
+   "exchange": "NSE",
+   "market_cap": 735722803362.0,
+   "rank": 155,
+   "tier": "other",
+   "tv_perf": {
+    "1": -21.97,
+    "3": -33.68,
+    "5": 179.02,
+    "10": 197.16
+   }
+  },
+  {
+   "ticker": "BHARTIHEXA.NS",
+   "tv_symbol": "NSE:BHARTIHEXA",
+   "name": "Bharti Hexacom Limited",
+   "exchange": "NSE",
+   "market_cap": 733750000000.0,
+   "rank": 156,
+   "tier": "other",
+   "tv_perf": {
+    "1": -19.84,
+    "3": 90.05,
+    "5": 90.05,
+    "10": 90.05
+   }
+  },
+  {
+   "ticker": "NAUKRI.NS",
+   "tv_symbol": "NSE:NAUKRI",
+   "name": "Info Edge India Ltd.",
+   "exchange": "NSE",
+   "market_cap": 729473236084.0,
+   "rank": 157,
+   "tier": "other",
+   "tv_perf": {
+    "1": -15.76,
+    "3": 8.78,
+    "5": 3.48,
+    "10": 517.95
+   }
+  },
+  {
+   "ticker": "BANKINDIA.NS",
+   "tv_symbol": "NSE:BANKINDIA",
+   "name": "Bank of India",
+   "exchange": "NSE",
+   "market_cap": 727971580416.0,
+   "rank": 158,
+   "tier": "other",
+   "tv_perf": {
+    "1": 10.39,
+    "3": 38.96,
+    "5": 211.79,
+    "10": 47.98
+   }
+  },
+  {
+   "ticker": "SRF.NS",
+   "tv_symbol": "NSE:SRF",
+   "name": "Srf Limited",
+   "exchange": "NSE",
+   "market_cap": 724402952169.0,
+   "rank": 159,
+   "tier": "other",
+   "tv_perf": {
+    "1": -19.46,
+    "3": -1.62,
+    "5": 1.68,
+    "10": 700.69
+   }
+  },
+  {
+   "ticker": "PRESTIGE.NS",
+   "tv_symbol": "NSE:PRESTIGE",
+   "name": "Prestige Estates Projects Limited",
+   "exchange": "NSE",
+   "market_cap": 710424885444.0,
+   "rank": 160,
+   "tier": "other",
+   "tv_perf": {
+    "1": 3.12,
+    "3": 40.24,
+    "5": 248.69,
+    "10": 848.42
+   }
+  },
+  {
+   "ticker": "BIOCON.NS",
+   "tv_symbol": "NSE:BIOCON",
+   "name": "Biocon Limited",
+   "exchange": "NSE",
+   "market_cap": 701718770874.0,
+   "rank": 161,
+   "tier": "other",
+   "tv_perf": {
+    "1": 8.65,
+    "3": 70.94,
+    "5": 17.32,
+    "10": 169.32
+   }
+  },
+  {
+   "ticker": "FORTIS.NS",
+   "tv_symbol": "NSE:FORTIS",
+   "name": "Fortis Healthcare Ltd.",
+   "exchange": "NSE",
+   "market_cap": 696071395752.0,
+   "rank": 162,
+   "tier": "other",
+   "tv_perf": {
+    "1": 1.43,
+    "3": 110.17,
+    "5": 203.71,
+    "10": 386.3
+   }
+  },
+  {
+   "ticker": "OIL.NS",
+   "tv_symbol": "NSE:OIL",
+   "name": "Oil India Limited",
+   "exchange": "NSE",
+   "market_cap": 687648442413.0,
+   "rank": 163,
+   "tier": "other",
+   "tv_perf": {
+    "1": 2.17,
+    "3": 69.1,
+    "5": 216.42,
+    "10": 184.65
+   }
+  },
+  {
+   "ticker": "IDFCFIRSTB.NS",
+   "tv_symbol": "NSE:IDFCFIRSTB",
+   "name": "IDFC First Bank Ltd.",
+   "exchange": "NSE",
+   "market_cap": 685682059443.0,
+   "rank": 164,
+   "tier": "other",
+   "tv_perf": {
+    "1": -5.41,
+    "3": -9.75,
+    "5": 68.18,
+    "10": 34.8
+   }
+  },
+  {
+   "ticker": "LTF.NS",
+   "tv_symbol": "NSE:LTF",
+   "name": "L&T Finance Ltd",
+   "exchange": "NSE",
+   "market_cap": 671655629000.0,
+   "rank": 165,
+   "tier": "other",
+   "tv_perf": {
+    "1": -15.67,
+    "3": 55.58,
+    "5": 234.24,
+    "10": 222.42
+   }
+  },
+  {
+   "ticker": "YESBANK.NS",
+   "tv_symbol": "NSE:YESBANK",
+   "name": "Yes Bank Limited",
+   "exchange": "NSE",
+   "market_cap": 665501066137.0,
+   "rank": 166,
+   "tier": "other",
+   "tv_perf": {
+    "1": -2.99,
+    "3": -3.44,
+    "5": 52.09,
+    "10": -90.96
+   }
+  },
+  {
+   "ticker": "DABUR.NS",
+   "tv_symbol": "NSE:DABUR",
+   "name": "Dabur India Limited",
+   "exchange": "NSE",
+   "market_cap": 665451907715.0,
+   "rank": 167,
+   "tier": "other",
+   "tv_perf": {
+    "1": -24.6,
+    "3": -33.35,
+    "5": -34.86,
+    "10": 36.22
+   }
+  },
+  {
+   "ticker": "MAHABANK.NS",
+   "tv_symbol": "NSE:MAHABANK",
+   "name": "Bank of Maharashtra",
+   "exchange": "NSE",
+   "market_cap": 661089143886.0,
+   "rank": 168,
+   "tier": "other",
+   "tv_perf": {
+    "1": 40.94,
+    "3": 88.46,
+    "5": 345.33,
+    "10": 196.63
+   }
+  },
+  {
+   "ticker": "NTPCGREEN.NS",
+   "tv_symbol": "NSE:NTPCGREEN",
+   "name": "NTPC Green Energy Limited",
+   "exchange": "NSE",
+   "market_cap": 659023267696.0,
+   "rank": 169,
+   "tier": "other",
+   "tv_perf": {
+    "1": -18.65,
+    "3": -31.78,
+    "5": -31.78,
+    "10": -31.78
+   }
+  },
+  {
+   "ticker": "BAJAJHFL.NS",
+   "tv_symbol": "NSE:BAJAJHFL",
+   "name": "Bajaj Housing Finance Ltd.",
+   "exchange": "NSE",
+   "market_cap": 654254913162.0,
+   "rank": 170,
+   "tier": "other",
+   "tv_perf": {
+    "1": -17.64,
+    "3": -48.39,
+    "5": -48.39,
+    "10": -48.39
+   }
+  },
+  {
+   "ticker": "ICICILIFE.NS",
+   "tv_symbol": "NSE:ICICILIFE",
+   "name": "ICICI Life Insurance Ltd",
+   "exchange": "NSE",
+   "market_cap": 645673444304.0,
+   "rank": 171,
+   "tier": "other",
+   "tv_perf": {
+    "1": -34.23,
+    "3": -18.94,
+    "5": -21.48,
+    "10": 44.03
+   }
+  },
+  {
+   "ticker": "HAVELLS.NS",
+   "tv_symbol": "NSE:HAVELLS",
+   "name": "Havells India Limited",
+   "exchange": "NSE",
+   "market_cap": 644599959505.0,
+   "rank": 172,
+   "tier": "other",
+   "tv_perf": {
+    "1": -26.36,
+    "3": -23.94,
+    "5": -24.42,
+    "10": 214.35
+   }
+  },
+  {
+   "ticker": "RBLBANK.NS",
+   "tv_symbol": "NSE:RBLBANK",
+   "name": "RBL Bank Ltd.",
+   "exchange": "NSE",
+   "market_cap": 639512787839.0,
+   "rank": 173,
+   "tier": "other",
+   "tv_perf": {
+    "1": 30.61,
+    "3": 44.35,
+    "5": 215.83,
+    "10": 21.74
+   }
+  },
+  {
+   "ticker": "ALKEM.NS",
+   "tv_symbol": "NSE:ALKEM",
+   "name": "Alkem Laboratories Ltd.",
+   "exchange": "NSE",
+   "market_cap": 632498862915.0,
+   "rank": 174,
+   "tier": "other",
+   "tv_perf": {
+    "1": -3.12,
+    "3": 1.34,
+    "5": 44.86,
+    "10": 224.32
+   }
+  },
+  {
+   "ticker": "SONACOMS.NS",
+   "tv_symbol": "NSE:SONACOMS",
+   "name": "Sona BLW Precision Forgings Ltd.",
+   "exchange": "NSE",
+   "market_cap": 631495619690.0,
+   "rank": 175,
+   "tier": "other",
+   "tv_perf": {
+    "1": 110.39,
+    "3": 56.32,
+    "5": 39.29,
+    "10": 235.5
+   }
+  },
+  {
+   "ticker": "SAIL.NS",
+   "tv_symbol": "NSE:SAIL",
+   "name": "Steel Authority of India Limited",
+   "exchange": "NSE",
+   "market_cap": 626807228027.0,
+   "rank": 176,
+   "tier": "other",
+   "tv_perf": {
+    "1": 0.19,
+    "3": 17.57,
+    "5": 37.74,
+    "10": 193.7
+   }
+  },
+  {
+   "ticker": "NAM-INDIA.NS",
+   "tv_symbol": "NSE:NAM_INDIA",
+   "name": "Nippon Life India Asset Management Ltd.",
+   "exchange": "NSE",
+   "market_cap": 621286708526.0,
+   "rank": 177,
+   "tier": "other",
+   "tv_perf": {
+    "1": 12.58,
+    "3": 117.66,
+    "5": 180.11,
+    "10": 229.44
+   }
+  },
+  {
+   "ticker": "WELCORP.NS",
+   "tv_symbol": "NSE:WELCORP",
+   "name": "Welspun Corp Limited",
+   "exchange": "NSE",
+   "market_cap": 620593907572.0,
+   "rank": 178,
+   "tier": "other",
+   "tv_perf": {
+    "1": 193.84,
+    "3": 324.65,
+    "5": 1222.22,
+    "10": 2990.44
+   }
+  },
+  {
+   "ticker": "OBEROIRLTY.NS",
+   "tv_symbol": "NSE:OBEROIRLTY",
+   "name": "Oberoi Realty Limited",
+   "exchange": "NSE",
+   "market_cap": 618923756715.0,
+   "rank": 179,
+   "tier": "other",
+   "tv_perf": {
+    "1": 3.07,
+    "3": 17.31,
+    "5": 98.4,
+    "10": 469.93
+   }
+  },
+  {
+   "ticker": "APARINDS.NS",
+   "tv_symbol": "NSE:APARINDS",
+   "name": "APAR Industries Limited",
+   "exchange": "NSE",
+   "market_cap": 616608131997.0,
+   "rank": 180,
+   "tier": "other",
+   "tv_perf": {
+    "1": 70.81,
+    "3": 138.02,
+    "5": 1805.82,
+    "10": 2417.56
+   }
+  },
+  {
+   "ticker": "COROMANDEL.NS",
+   "tv_symbol": "NSE:COROMANDEL",
+   "name": "Coromandel International Limited",
+   "exchange": "NSE",
+   "market_cap": 607209257240.0,
+   "rank": 181,
+   "tier": "other",
+   "tv_perf": {
+    "1": -13.95,
+    "3": 54.89,
+    "5": 157.21,
+    "10": 569.09
+   }
+  },
+  {
+   "ticker": "ANTHEM.NS",
+   "tv_symbol": "NSE:ANTHEM",
+   "name": "Anthem Biosciences Limited",
+   "exchange": "NSE",
+   "market_cap": 600928244006.0,
+   "rank": 182,
+   "tier": "other",
+   "tv_perf": {
+    "1": 67.01,
+    "3": 47.6,
+    "5": 47.6,
+    "10": 47.6
+   }
+  },
+  {
+   "ticker": "TORNTPOWER.NS",
+   "tv_symbol": "NSE:TORNTPOWER",
+   "name": "Torrent Power Limited",
+   "exchange": "NSE",
+   "market_cap": 598360226767.0,
+   "rank": 183,
+   "tier": "other",
+   "tv_perf": {
+    "1": -3.66,
+    "3": 29.66,
+    "5": 123.07,
+    "10": 587.43
+   }
+  },
+  {
+   "ticker": "NAVINFLUOR.NS",
+   "tv_symbol": "NSE:NAVINFLUOR",
+   "name": "Navin Fluorine International Limited",
+   "exchange": "NSE",
+   "market_cap": 597923210895.0,
+   "rank": 184,
+   "tier": "other",
+   "tv_perf": {
+    "1": 81.63,
+    "3": 189.33,
+    "5": 167.27,
+    "10": 2137.86
+   }
+  },
+  {
+   "ticker": "AEGISLOG.NS",
+   "tv_symbol": "NSE:AEGISLOG",
+   "name": "Aegis Logistics Limited",
+   "exchange": "NSE",
+   "market_cap": 593291852443.0,
+   "rank": 185,
+   "tier": "other",
+   "tv_perf": {
+    "1": 127.29,
+    "3": 357.8,
+    "5": 636.46,
+    "10": 1153.7
+   }
+  },
+  {
+   "ticker": "POLICYBZR.NS",
+   "tv_symbol": "NSE:POLICYBZR",
+   "name": "PB Fintech Limited",
+   "exchange": "NSE",
+   "market_cap": 587031154358.0,
+   "rank": 186,
+   "tier": "other",
+   "tv_perf": {
+    "1": -33.42,
+    "3": 56.51,
+    "5": 32.03,
+    "10": 8.15
+   }
+  },
+  {
+   "ticker": "SCHAEFFLER.NS",
+   "tv_symbol": "NSE:SCHAEFFLER",
+   "name": "Schaeffler India Ltd",
+   "exchange": "NSE",
+   "market_cap": 579956926765.0,
+   "rank": 187,
+   "tier": "other",
+   "tv_perf": {
+    "1": -5.95,
+    "3": 12.51,
+    "5": 104.67,
+    "10": 368.88
+   }
+  },
+  {
+   "ticker": "FLUOROCHEM.NS",
+   "tv_symbol": "NSE:FLUOROCHEM",
+   "name": "Gujarat Fluorochemicals Ltd.",
+   "exchange": "NSE",
+   "market_cap": 576723487717.0,
+   "rank": 188,
+   "tier": "other",
+   "tv_perf": {
+    "1": 49.56,
+    "3": 47.89,
+    "5": 136.5,
+    "10": 629.44
+   }
+  },
+  {
+   "ticker": "JSL.NS",
+   "tv_symbol": "NSE:JSL",
+   "name": "Jindal Stainless Limited",
+   "exchange": "NSE",
+   "market_cap": 573441154419.0,
+   "rank": 189,
+   "tier": "other",
+   "tv_perf": {
+    "1": -17.64,
+    "3": 19.95,
+    "5": 255.18,
+    "10": 1731.03
+   }
+  },
+  {
+   "ticker": "SWIGGY.NS",
+   "tv_symbol": "NSE:SWIGGY",
+   "name": "Swiggy Limited",
+   "exchange": "NSE",
+   "market_cap": 571384889648.0,
+   "rank": 190,
+   "tier": "other",
+   "tv_perf": {
+    "1": -50.11,
+    "3": -53.02,
+    "5": -53.02,
+    "10": -53.02
+   }
+  },
+  {
+   "ticker": "NMDC.NS",
+   "tv_symbol": "NSE:NMDC",
+   "name": "NMDC Limited",
+   "exchange": "NSE",
+   "market_cap": 571380256394.0,
+   "rank": 191,
+   "tier": "other",
+   "tv_perf": {
+    "1": -24.46,
+    "3": -9.74,
+    "5": 88.18,
+    "10": 99.63
+   }
+  },
+  {
+   "ticker": "ABBOTINDIA.NS",
+   "tv_symbol": "NSE:ABBOTINDIA",
+   "name": "Abbott India Limited",
+   "exchange": "NSE",
+   "market_cap": 567473232168.0,
+   "rank": 192,
+   "tier": "other",
+   "tv_perf": {
+    "1": -5.17,
+    "3": 19.6,
+    "5": 41.01,
+    "10": 489.83
+   }
+  },
+  {
+   "ticker": "PIRAMALFIN.NS",
+   "tv_symbol": "NSE:PIRAMALFIN",
+   "name": "Piramal Finance Limited",
+   "exchange": "NSE",
+   "market_cap": 567219381350.0,
+   "rank": 193,
+   "tier": "other",
+   "tv_perf": {
+    "1": 10.4,
+    "3": 41.1,
+    "5": 41.1,
+    "10": 41.1
+   }
+  },
+  {
+   "ticker": "MRF.NS",
+   "tv_symbol": "NSE:MRF",
+   "name": "MRF Limited",
+   "exchange": "NSE",
+   "market_cap": 563981063365.0,
+   "rank": 194,
+   "tier": "other",
+   "tv_perf": {
+    "1": -11.49,
+    "3": 3.5,
+    "5": 86.22,
+    "10": 173.12
+   }
+  },
+  {
+   "ticker": "RADICO.NS",
+   "tv_symbol": "NSE:RADICO",
+   "name": "Radico Khaitan Limited",
+   "exchange": "NSE",
+   "market_cap": 562620060623.0,
+   "rank": 195,
+   "tier": "other",
+   "tv_perf": {
+    "1": 27.06,
+    "3": 157.64,
+    "5": 248.58,
+    "10": 3769.37
+   }
+  },
+  {
+   "ticker": "360ONE.NS",
+   "tv_symbol": "NSE:360ONE",
+   "name": "360 One Wam Limited",
+   "exchange": "NSE",
+   "market_cap": 562382683594.0,
+   "rank": 196,
+   "tier": "other",
+   "tv_perf": {
+    "1": 7.2,
+    "3": 80.91,
+    "5": 260.67,
+    "10": 324.53
+   }
+  },
+  {
+   "ticker": "GICRE.NS",
+   "tv_symbol": "NSE:GICRE",
+   "name": "General Insurance Corporation of India",
+   "exchange": "NSE",
+   "market_cap": 555092157017.0,
+   "rank": 197,
+   "tier": "other",
+   "tv_perf": {
+    "1": -18.29,
+    "3": 1.7,
+    "5": 133.95,
+    "10": -26.07
+   }
+  },
+  {
+   "ticker": "WAAREEENER.NS",
+   "tv_symbol": "NSE:WAAREEENER",
+   "name": "WAAREE Energies Limited",
+   "exchange": "NSE",
+   "market_cap": 550852309723.0,
+   "rank": 198,
+   "tier": "other",
+   "tv_perf": {
+    "1": -38.45,
+    "3": -26.58,
+    "5": -26.58,
+    "10": -26.58
+   }
+  },
+  {
+   "ticker": "GLAND.NS",
+   "tv_symbol": "NSE:GLAND",
+   "name": "Gland Pharma Ltd.",
+   "exchange": "NSE",
+   "market_cap": 548558000958.99994,
+   "rank": 199,
+   "tier": "other",
+   "tv_perf": {
+    "1": 100.31,
+    "3": 72.47,
+    "5": -13.83,
+    "10": 95.16
+   }
+  },
+  {
+   "ticker": "CPPLUS.NS",
+   "tv_symbol": "NSE:CPPLUS",
+   "name": "Aditya Infotech Limited",
+   "exchange": "NSE",
+   "market_cap": 541021490655.0,
+   "rank": 200,
+   "tier": "other",
+   "tv_perf": {
+    "1": 204.52,
+    "3": 346.16,
+    "5": 346.16,
+    "10": 346.16
+   }
+  },
+  {
+   "ticker": "IOB.NS",
+   "tv_symbol": "NSE:IOB",
+   "name": "Indian Overseas Bank",
+   "exchange": "NSE",
+   "market_cap": 530904176116.00006,
+   "rank": 201,
+   "tier": "other",
+   "tv_perf": {
+    "1": -24.69,
+    "3": -37.43,
+    "5": 32.65,
+    "10": 12.52
+   }
+  },
+  {
+   "ticker": "ATGL.NS",
+   "tv_symbol": "NSE:ATGL",
+   "name": "Adani Total Gas Ltd.",
+   "exchange": "NSE",
+   "market_cap": 530053471165.0,
+   "rank": 202,
+   "tier": "other",
+   "tv_perf": {
+    "1": -20.73,
+    "3": -54.88,
+    "5": -73.67,
+    "10": 521.94
+   }
+  },
+  {
+   "ticker": "NATIONALUM.NS",
+   "tv_symbol": "NSE:NATIONALUM",
+   "name": "National Aluminium Co. Ltd.",
+   "exchange": "NSE",
+   "market_cap": 529868249451.0,
+   "rank": 203,
+   "tier": "other",
+   "tv_perf": {
+    "1": -9.5,
+    "3": 116.92,
+    "5": 193.43,
+    "10": 349.77
+   }
+  },
+  {
+   "ticker": "GODREJPROP.NS",
+   "tv_symbol": "NSE:GODREJPROP",
+   "name": "Godrej Properties Limited",
+   "exchange": "NSE",
+   "market_cap": 523320815703.0,
+   "rank": 204,
+   "tier": "other",
+   "tv_perf": {
+    "1": -12.15,
+    "3": -13.74,
+    "5": -6.21,
+    "10": 469.87
+   }
+  },
+  {
+   "ticker": "LINDEINDIA.NS",
+   "tv_symbol": "NSE:LINDEINDIA",
+   "name": "Linde India Ltd.",
+   "exchange": "NSE",
+   "market_cap": 520139954353.0,
+   "rank": 205,
+   "tier": "other",
+   "tv_perf": {
+    "1": -1.25,
+    "3": 3.2,
+    "5": 133.17,
+    "10": 1593.04
+   }
+  },
+  {
+   "ticker": "PETRONET.NS",
+   "tv_symbol": "NSE:PETRONET",
+   "name": "Petronet Lng Limited",
+   "exchange": "NSE",
+   "market_cap": 510600032397.0,
+   "rank": 206,
+   "tier": "other",
+   "tv_perf": {
+    "1": 19.43,
+    "3": 49.93,
+    "5": 55.95,
+    "10": 80.41
+   }
+  },
+  {
+   "ticker": "CUPID.NS",
+   "tv_symbol": "NSE:CUPID",
+   "name": "Cupid Limited",
+   "exchange": "NSE",
+   "market_cap": 510433235209.0,
+   "rank": 207,
+   "tier": "other",
+   "tv_perf": {
+    "1": 140.97,
+    "3": 2014.14,
+    "5": 11207.52,
+    "10": 9545.08
+   }
+  },
+  {
+   "ticker": "FACT.NS",
+   "tv_symbol": "NSE:FACT",
+   "name": "Fertilizers & Chemicals Travancore Ltd.",
+   "exchange": "NSE",
+   "market_cap": 504942636168.0,
+   "rank": 208,
+   "tier": "other",
+   "tv_perf": {
+    "1": -19.09,
+    "3": -8.12,
+    "5": 456.65,
+    "10": 2952.99
+   }
+  },
+  {
+   "ticker": "SBICARD.NS",
+   "tv_symbol": "NSE:SBICARD",
+   "name": "SBI Cards & Payment Services Ltd",
+   "exchange": "NSE",
+   "market_cap": 504228310538.0,
+   "rank": 209,
+   "tier": "other",
+   "tv_perf": {
+    "1": -38.3,
+    "3": -31.89,
+    "5": -43.16,
+    "10": -21.28
+   }
+  },
+  {
+   "ticker": "BERGEPAINT.NS",
+   "tv_symbol": "NSE:BERGEPAINT",
+   "name": "Berger Paints India Limited",
+   "exchange": "NSE",
+   "market_cap": 490844363135.0,
+   "rank": 210,
+   "tier": "other",
+   "tv_perf": {
+    "1": -20.5,
+    "3": -30.88,
+    "5": -34.12,
+    "10": 139.83
+   }
+  },
+  {
+   "ticker": "GLAXO.NS",
+   "tv_symbol": "NSE:GLAXO",
+   "name": "GlaxoSmithKline Pharmaceuticals Limited",
+   "exchange": "NSE",
+   "market_cap": 490650711430.0,
+   "rank": 211,
+   "tier": "other",
+   "tv_perf": {
+    "1": 17.91,
+    "3": 49.68,
+    "5": 61.18,
+    "10": 109.0
+   }
+  },
+  {
+   "ticker": "POONAWALLA.NS",
+   "tv_symbol": "NSE:POONAWALLA",
+   "name": "Poonawalla Fincorp Limited",
+   "exchange": "NSE",
+   "market_cap": 489138185628.0,
+   "rank": 212,
+   "tier": "other",
+   "tv_perf": {
+    "1": 9.1,
+    "3": 20.24,
+    "5": 138.42,
+    "10": 432.51
+   }
+  },
+  {
+   "ticker": "MFSL.NS",
+   "tv_symbol": "NSE:MFSL",
+   "name": "Max Financial Services Limited",
+   "exchange": "NSE",
+   "market_cap": 486145938499.0,
+   "rank": 213,
+   "tier": "other",
+   "tv_perf": {
+    "1": -14.25,
+    "3": 46.55,
+    "5": 42.82,
+    "10": 157.63
+   }
+  },
+  {
+   "ticker": "TATACOMM.NS",
+   "tv_symbol": "NSE:TATACOMM",
+   "name": "Tata Communications Limited",
+   "exchange": "NSE",
+   "market_cap": 481733498579.0,
+   "rank": 214,
+   "tier": "other",
+   "tv_perf": {
+    "1": -9.68,
+    "3": -8.28,
+    "5": 16.22,
+    "10": 325.2
+   }
+  },
+  {
+   "ticker": "LTTS.NS",
+   "tv_symbol": "NSE:LTTS",
+   "name": "L&T Technology Services Ltd.",
+   "exchange": "NSE",
+   "market_cap": 476984892872.0,
+   "rank": 215,
+   "tier": "other",
+   "tv_perf": {
+    "1": -1.76,
+    "3": -17.02,
+    "5": -21.92,
+    "10": 454.07
+   }
+  },
+  {
+   "ticker": "SAILIFE.NS",
+   "tv_symbol": "NSE:SAILIFE",
+   "name": "SAI Life Sciences Ltd.",
+   "exchange": "NSE",
+   "market_cap": 475786695822.0,
+   "rank": 216,
+   "tier": "other",
+   "tv_perf": {
+    "1": 138.67,
+    "3": 235.97,
+    "5": 235.97,
+    "10": 235.97
+   }
+  },
+  {
+   "ticker": "IPCALAB.NS",
+   "tv_symbol": "NSE:IPCALAB",
+   "name": "IPCA Laboratories Limited",
+   "exchange": "NSE",
+   "market_cap": 456055710850.0,
+   "rank": 217,
+   "tier": "other",
+   "tv_perf": {
+    "1": 29.79,
+    "3": 62.91,
+    "5": 65.05,
+    "10": 574.04
+   }
+  },
+  {
+   "ticker": "SUNDARMFIN.NS",
+   "tv_symbol": "NSE:SUNDARMFIN",
+   "name": "Sundaram Finance Limited",
+   "exchange": "NSE",
+   "market_cap": 453592625390.0,
+   "rank": 218,
+   "tier": "other",
+   "tv_perf": {
+    "1": -22.14,
+    "3": 14.52,
+    "5": 78.92,
+    "10": 249.2
+   }
+  },
+  {
+   "ticker": "APLAPOLLO.NS",
+   "tv_symbol": "NSE:APLAPOLLO",
+   "name": "APL Apollo Tubes Limited",
+   "exchange": "NSE",
+   "market_cap": 438367121919.0,
+   "rank": 219,
+   "tier": "other",
+   "tv_perf": {
+    "1": -17.41,
+    "3": 0.46,
+    "5": 55.94,
+    "10": 1589.39
+   }
+  },
+  {
+   "ticker": "BALKRISIND.NS",
+   "tv_symbol": "NSE:BALKRISIND",
+   "name": "Balkrishna Industries Limited",
+   "exchange": "NSE",
+   "market_cap": 437670105591.0,
+   "rank": 220,
+   "tier": "other",
+   "tv_perf": {
+    "1": -3.52,
+    "3": -13.72,
+    "5": -1.93,
+    "10": 307.17
+   }
+  },
+  {
+   "ticker": "SUZLON.NS",
+   "tv_symbol": "NSE:SUZLON",
+   "name": "Suzlon Energy Ltd",
+   "exchange": "NSE",
+   "market_cap": 437570459273.0,
+   "rank": 221,
+   "tier": "other",
+   "tv_perf": {
+    "1": -41.6,
+    "3": -21.12,
+    "5": 229.2,
+    "10": 141.49
+   }
+  },
+  {
+   "ticker": "MPHASIS.NS",
+   "tv_symbol": "NSE:MPHASIS",
+   "name": "Mphasis Limited",
+   "exchange": "NSE",
+   "market_cap": 436751361938.0,
+   "rank": 222,
+   "tier": "other",
+   "tv_perf": {
+    "1": -19.89,
+    "3": -18.26,
+    "5": -33.06,
+    "10": 294.31
+   }
+  },
+  {
+   "ticker": "COLPAL.NS",
+   "tv_symbol": "NSE:COLPAL",
+   "name": "Colgate-Palmolive (India) Limited",
+   "exchange": "NSE",
+   "market_cap": 433817073822.0,
+   "rank": 223,
+   "tier": "other",
+   "tv_perf": {
+    "1": -22.66,
+    "3": -36.88,
+    "5": 8.59,
+    "10": 77.72
+   }
+  },
+  {
+   "ticker": "MEDANTA.NS",
+   "tv_symbol": "NSE:MEDANTA",
+   "name": "Global Health Limited",
+   "exchange": "NSE",
+   "market_cap": 431629116788.0,
+   "rank": 224,
+   "tier": "other",
+   "tv_perf": {
+    "1": 38.0,
+    "3": 66.12,
+    "5": 299.93,
+    "10": 299.93
+   }
+  },
+  {
+   "ticker": "ENDURANCE.NS",
+   "tv_symbol": "NSE:ENDURANCE",
+   "name": "Endurance Technologies Ltd.",
+   "exchange": "NSE",
+   "market_cap": 431623930054.0,
+   "rank": 225,
+   "tier": "other",
+   "tv_perf": {
+    "1": 17.81,
+    "3": 54.38,
+    "5": 79.83,
+    "10": 431.65
+   }
+  },
+  {
+   "ticker": "EMCURE.NS",
+   "tv_symbol": "NSE:EMCURE",
+   "name": "Emcure Pharmaceuticals Limited",
+   "exchange": "NSE",
+   "market_cap": 421512845787.0,
+   "rank": 226,
+   "tier": "other",
+   "tv_perf": {
+    "1": 56.63,
+    "3": 65.84,
+    "5": 65.84,
+    "10": 65.84
+   }
+  },
+  {
+   "ticker": "AIIL.NS",
+   "tv_symbol": "NSE:AIIL",
+   "name": "Authum Investment & Infrastucture Ltd",
+   "exchange": "NSE",
+   "market_cap": 420154328445.0,
+   "rank": 227,
+   "tier": "other",
+   "tv_perf": {
+    "1": -22.5,
+    "3": 174.74,
+    "5": 174.74,
+    "10": 174.74
+   }
+  },
+  {
+   "ticker": "KPRMILL.NS",
+   "tv_symbol": "NSE:KPRMILL",
+   "name": "K.P.R. Mill Limited",
+   "exchange": "NSE",
+   "market_cap": 417440341835.0,
+   "rank": 228,
+   "tier": "other",
+   "tv_perf": {
+    "1": 31.7,
+    "3": 47.27,
+    "5": 78.9,
+    "10": 974.77
+   }
+  },
+  {
+   "ticker": "ANANDRATHI.NS",
+   "tv_symbol": "NSE:ANANDRATHI",
+   "name": "Anand Rathi Wealth Ltd.",
+   "exchange": "NSE",
+   "market_cap": 412504619914.0,
+   "rank": 229,
+   "tier": "other",
+   "tv_perf": {
+    "1": 59.68,
+    "3": 277.87,
+    "5": 1580.01,
+    "10": 1546.27
+   }
+  },
+  {
+   "ticker": "PWL.NS",
+   "tv_symbol": "NSE:PWL",
+   "name": "PhysicsWallah Ltd.",
+   "exchange": "NSE",
+   "market_cap": 411666111602.0,
+   "rank": 230,
+   "tier": "other",
+   "tv_perf": {
+    "1": 9.91,
+    "3": -2.21,
+    "5": -2.21,
+    "10": -2.21
+   }
+  },
+  {
+   "ticker": "AJANTPHARM.NS",
+   "tv_symbol": "NSE:AJANTPHARM",
+   "name": "Ajanta Pharma Limited",
+   "exchange": "NSE",
+   "market_cap": 411433835706.0,
+   "rank": 231,
+   "tier": "other",
+   "tv_perf": {
+    "1": 22.0,
+    "3": 59.71,
+    "5": 119.45,
+    "10": 184.99
+   }
+  },
+  {
+   "ticker": "ITCHOTELS.NS",
+   "tv_symbol": "NSE:ITCHOTELS",
+   "name": "ITC Hotels Ltd",
+   "exchange": "NSE",
+   "market_cap": 411144721822.0,
+   "rank": 232,
+   "tier": "other",
+   "tv_perf": {
+    "1": 2.01,
+    "3": 11.07,
+    "5": 11.07,
+    "10": 11.07
+   }
+  },
+  {
+   "ticker": "HDBFS.NS",
+   "tv_symbol": "NSE:HDBFS",
+   "name": "HDB Financial Services Limited",
+   "exchange": "NSE",
+   "market_cap": 405454444381.0,
+   "rank": 233,
+   "tier": "other",
+   "tv_perf": {
+    "1": -37.68,
+    "3": -42.98,
+    "5": -42.98,
+    "10": -42.98
+   }
+  },
+  {
+   "ticker": "UPL.NS",
+   "tv_symbol": "NSE:UPL",
+   "name": "UPL Limited",
+   "exchange": "NSE",
+   "market_cap": 403723944046.0,
+   "rank": 234,
+   "tier": "other",
+   "tv_perf": {
+    "1": -41.25,
+    "3": -17.37,
+    "5": -35.04,
+    "10": 13.03
+   }
+  },
+  {
+   "ticker": "ZETWERK.NS",
+   "tv_symbol": "NSE:ZETWERK",
+   "name": "Zetwerk Manufacturing Businesses Limited",
+   "exchange": "NSE",
+   "market_cap": 401961941986.0,
+   "rank": 235,
+   "tier": "other",
+   "tv_perf": {
+    "1": 46.07,
+    "3": 46.07,
+    "5": 46.07,
+    "10": 46.07
+   }
+  },
+  {
+   "ticker": "VMM.NS",
+   "tv_symbol": "NSE:VMM",
+   "name": "Vishal Mega Mart Ltd.",
+   "exchange": "NSE",
+   "market_cap": 400607745117.0,
+   "rank": 236,
+   "tier": "other",
+   "tv_perf": {
+    "1": -38.24,
+    "3": -19.76,
+    "5": -19.76,
+    "10": -19.76
+   }
+  },
+  {
+   "ticker": "BDL.NS",
+   "tv_symbol": "NSE:BDL",
+   "name": "Bharat Dynamics Ltd.",
+   "exchange": "NSE",
+   "market_cap": 393138281250.0,
+   "rank": 237,
+   "tier": "other",
+   "tv_perf": {
+    "1": -27.4,
+    "3": 23.03,
+    "5": 437.17,
+    "10": 471.95
+   }
+  },
+  {
+   "ticker": "JKCEMENT.NS",
+   "tv_symbol": "NSE:JKCEMENT",
+   "name": "J.K. Cement Ltd.",
+   "exchange": "NSE",
+   "market_cap": 393113275251.0,
+   "rank": 238,
+   "tier": "other",
+   "tv_perf": {
+    "1": -9.38,
+    "3": 32.04,
+    "5": 51.25,
+    "10": 635.59
+   }
+  },
+  {
+   "ticker": "TIINDIA.NS",
+   "tv_symbol": "NSE:TIINDIA",
+   "name": "Tube Investments of India Limited",
+   "exchange": "NSE",
+   "market_cap": 391983930588.0,
+   "rank": 239,
+   "tier": "other",
+   "tv_perf": {
+    "1": -24.41,
+    "3": -45.49,
+    "5": 10.91,
+    "10": 608.45
+   }
+  },
+  {
+   "ticker": "PTCIL.NS",
+   "tv_symbol": "NSE:PTCIL",
+   "name": "PTC Industries Ltd",
+   "exchange": "NSE",
+   "market_cap": 391833980169.0,
+   "rank": 240,
+   "tier": "other",
+   "tv_perf": {
+    "1": 39.42,
+    "3": 314.71,
+    "5": 718.28,
+    "10": 718.28
+   }
+  },
+  {
+   "ticker": "NH.NS",
+   "tv_symbol": "NSE:NH",
+   "name": "Narayana Hrudayalaya Ltd.",
+   "exchange": "NSE",
+   "market_cap": 391177218953.0,
+   "rank": 241,
+   "tier": "other",
+   "tv_perf": {
+    "1": 6.87,
+    "3": 63.16,
+    "5": 224.6,
+    "10": 483.76
+   }
+  },
+  {
+   "ticker": "DHOOTTRANS.NS",
+   "tv_symbol": "NSE:DHOOTTRANS",
+   "name": "Dhoot Transmission Limited",
+   "exchange": "NSE",
+   "market_cap": 386932768395.0,
+   "rank": 242,
+   "tier": "other",
+   "tv_perf": {
+    "1": 114.74,
+    "3": 114.74,
+    "5": 114.74,
+    "10": 114.74
+   }
+  },
+  {
+   "ticker": "STARHEALTH.NS",
+   "tv_symbol": "NSE:STARHEALTH",
+   "name": "Star Health & Allied Insurance Co. Ltd.",
+   "exchange": "NSE",
+   "market_cap": 382514336894.0,
+   "rank": 243,
+   "tier": "other",
+   "tv_perf": {
+    "1": 38.83,
+    "3": 15.87,
+    "5": -21.47,
+    "10": -26.4
+   }
+  },
+  {
+   "ticker": "VOLTAS.NS",
+   "tv_symbol": "NSE:VOLTAS",
+   "name": "Voltas Limited",
+   "exchange": "NSE",
+   "market_cap": 376712270920.0,
+   "rank": 244,
+   "tier": "other",
+   "tv_perf": {
+    "1": -21.25,
+    "3": 8.65,
+    "5": -11.58,
+    "10": 223.07
+   }
+  },
+  {
+   "ticker": "RVNL.NS",
+   "tv_symbol": "NSE:RVNL",
+   "name": "Rail Vikas Nigam Ltd.",
+   "exchange": "NSE",
+   "market_cap": 375720601157.0,
+   "rank": 245,
+   "tier": "other",
+   "tv_perf": {
+    "1": -52.38,
+    "3": -5.62,
+    "5": 404.94,
+    "10": 803.58
+   }
+  },
+  {
+   "ticker": "ACUTAAS.NS",
+   "tv_symbol": "NSE:ACUTAAS",
+   "name": "Acutaas Chemicals Ltd",
+   "exchange": "NSE",
+   "market_cap": 367273863464.0,
+   "rank": 246,
+   "tier": "other",
+   "tv_perf": {
+    "1": 153.63,
+    "3": 638.54,
+    "5": 664.17,
+    "10": 820.99
+   }
+  },
+  {
+   "ticker": "SUPREMEIND.NS",
+   "tv_symbol": "NSE:SUPREMEIND",
+   "name": "Supreme Industries Limited",
+   "exchange": "NSE",
+   "market_cap": 367177549437.0,
+   "rank": 247,
+   "tier": "other",
+   "tv_perf": {
+    "1": -11.94,
+    "3": -36.45,
+    "5": 29.43,
+    "10": 221.63
+   }
+  },
+  {
+   "ticker": "WOCKPHARMA.NS",
+   "tv_symbol": "NSE:WOCKPHARMA",
+   "name": "Wockhardt Limited",
+   "exchange": "NSE",
+   "market_cap": 363833703590.0,
+   "rank": 248,
+   "tier": "other",
+   "tv_perf": {
+    "1": 60.02,
+    "3": 415.19,
+    "5": 497.14,
+    "10": 267.81
+   }
+  },
+  {
+   "ticker": "M&MFIN.NS",
+   "tv_symbol": "NSE:M&MFIN",
+   "name": "Mahindra & Mahindra Financial Services Ltd.",
+   "exchange": "NSE",
+   "market_cap": 362713024812.0,
+   "rank": 249,
+   "tier": "other",
+   "tv_perf": {
+    "1": -35.55,
+    "3": -2.79,
+    "5": 83.17,
+    "10": 63.93
+   }
+  },
+  {
+   "ticker": "PPLPHARMA.NS",
+   "tv_symbol": "NSE:PPLPHARMA",
+   "name": "Piramal Pharma Limited",
+   "exchange": "NSE",
+   "market_cap": 359131161987.0,
+   "rank": 250,
+   "tier": "other",
+   "tv_perf": {
+    "1": 53.73,
+    "3": 91.02,
+    "5": 35.84,
+    "10": 35.84
+   }
+  },
+  {
+   "ticker": "HINDCOPPER.NS",
+   "tv_symbol": "NSE:HINDCOPPER",
+   "name": "Hindustan Copper Ltd",
+   "exchange": "NSE",
+   "market_cap": 358910946805.0,
+   "rank": 251,
+   "tier": "other",
+   "tv_perf": {
+    "1": -27.7,
+    "3": 38.94,
+    "5": 211.54,
+    "10": 541.34
+   }
+  },
+  {
+   "ticker": "CRAFTSMAN.NS",
+   "tv_symbol": "NSE:CRAFTSMAN",
+   "name": "Craftsman Automation Ltd.",
+   "exchange": "NSE",
+   "market_cap": 357410815389.0,
+   "rank": 252,
+   "tier": "other",
+   "tv_perf": {
+    "1": 92.86,
+    "3": 156.85,
+    "5": 505.08,
+    "10": 921.78
+   }
+  },
+  {
+   "ticker": "ANGELONE.NS",
+   "tv_symbol": "NSE:ANGELONE",
+   "name": "Angel One Limited",
+   "exchange": "NSE",
+   "market_cap": 354425459611.0,
+   "rank": 253,
+   "tier": "other",
+   "tv_perf": {
+    "1": 60.29,
+    "3": 9.26,
+    "5": 222.58,
+    "10": 1284.18
+   }
+  },
+  {
+   "ticker": "FORCEMOT.NS",
+   "tv_symbol": "NSE:FORCEMOT",
+   "name": "Force Motors Limited",
+   "exchange": "NSE",
+   "market_cap": 353782632065.0,
+   "rank": 254,
+   "tier": "other",
+   "tv_perf": {
+    "1": 31.97,
+    "3": 661.71,
+    "5": 2014.46,
+    "10": 2112.18
+   }
+  },
+  {
+   "ticker": "AEGISVOPAK.NS",
+   "tv_symbol": "NSE:AEGISVOPAK",
+   "name": "Aegis Vopak Terminals Limited",
+   "exchange": "NSE",
+   "market_cap": 352175090759.0,
+   "rank": 255,
+   "tier": "other",
+   "tv_perf": {
+    "1": 23.66,
+    "3": 32.34,
+    "5": 32.34,
+    "10": 32.34
+   }
+  },
+  {
+   "ticker": "GODREJIND.NS",
+   "tv_symbol": "NSE:GODREJIND",
+   "name": "Godrej Industries Limited",
+   "exchange": "NSE",
+   "market_cap": 352160939094.0,
+   "rank": 256,
+   "tier": "other",
+   "tv_perf": {
+    "1": 6.47,
+    "3": 36.91,
+    "5": 63.34,
+    "10": 139.11
+   }
+  },
+  {
+   "ticker": "EXIDEIND.NS",
+   "tv_symbol": "NSE:EXIDEIND",
+   "name": "Exide Industries Limited",
+   "exchange": "NSE",
+   "market_cap": 348032510376.0,
+   "rank": 257,
+   "tier": "other",
+   "tv_perf": {
+    "1": 11.5,
+    "3": 24.75,
+    "5": 140.51,
+    "10": 122.66
+   }
+  },
+  {
+   "ticker": "SHYAMMETL.NS",
+   "tv_symbol": "NSE:SHYAMMETL",
+   "name": "Shyam Metalics & Energy Ltd.",
+   "exchange": "NSE",
+   "market_cap": 346849212521.0,
+   "rank": 258,
+   "tier": "other",
+   "tv_perf": {
+    "1": 49.8,
+    "3": 97.85,
+    "5": 265.78,
+    "10": 231.13
+   }
+  },
+  {
+   "ticker": "RUBICON.NS",
+   "tv_symbol": "NSE:RUBICON",
+   "name": "Rubicon Research Limited",
+   "exchange": "NSE",
+   "market_cap": 344876421968.0,
+   "rank": 259,
+   "tier": "other",
+   "tv_perf": {
+    "1": 216.87,
+    "3": 240.4,
+    "5": 240.4,
+    "10": 240.4
+   }
+  },
+  {
+   "ticker": "DELHIVERY.NS",
+   "tv_symbol": "NSE:DELHIVERY",
+   "name": "Delhivery Limited",
+   "exchange": "NSE",
+   "market_cap": 342648267767.0,
+   "rank": 260,
+   "tier": "other",
+   "tv_perf": {
+    "1": 14.38,
+    "3": 17.46,
+    "5": -6.93,
+    "10": -6.93
+   }
+  },
+  {
+   "ticker": "IRCTC.NS",
+   "tv_symbol": "NSE:IRCTC",
+   "name": "Indian Railway Catering & Tourism Corp. Ltd.",
+   "exchange": "NSE",
+   "market_cap": 341400000000.0,
+   "rank": 261,
+   "tier": "other",
+   "tv_perf": {
+    "1": -36.98,
+    "3": -51.78,
+    "5": -48.48,
+    "10": 243.53
+   }
+  },
+  {
+   "ticker": "KEI.NS",
+   "tv_symbol": "NSE:KEI",
+   "name": "KEI Industries Limited",
+   "exchange": "NSE",
+   "market_cap": 338671466437.0,
+   "rank": 262,
+   "tier": "other",
+   "tv_perf": {
+    "1": -15.42,
+    "3": 13.37,
+    "5": 221.47,
+    "10": 2870.09
+   }
+  },
+  {
+   "ticker": "BLUESTARCO.NS",
+   "tv_symbol": "NSE:BLUESTARCO",
+   "name": "Blue Star Limited",
+   "exchange": "NSE",
+   "market_cap": 335655832039.0,
+   "rank": 263,
+   "tier": "other",
+   "tv_perf": {
+    "1": -10.09,
+    "3": 62.1,
+    "5": 194.18,
+    "10": 564.98
+   }
+  },
+  {
+   "ticker": "IREDA.NS",
+   "tv_symbol": "NSE:IREDA",
+   "name": "Indian Renewable Energy Development Agency Ltd.",
+   "exchange": "NSE",
+   "market_cap": 331348811605.0,
+   "rank": 264,
+   "tier": "other",
+   "tv_perf": {
+    "1": -17.47,
+    "3": 9.29,
+    "5": 125.9,
+    "10": 125.9
+   }
+  },
+  {
+   "ticker": "URBANCO.NS",
+   "tv_symbol": "NSE:URBANCO",
+   "name": "Urban Company Limited",
+   "exchange": "NSE",
+   "market_cap": 331179159623.0,
+   "rank": 265,
+   "tier": "other",
+   "tv_perf": {
+    "1": 50.5,
+    "3": 22.16,
+    "5": 22.16,
+    "10": 22.16
+   }
+  },
+  {
+   "ticker": "ENCUBE.NS",
+   "tv_symbol": "NSE:ENCUBE",
+   "name": "Encube Ethicals Limited",
+   "exchange": "NSE",
+   "market_cap": 330814484150.0,
+   "rank": 266,
+   "tier": "other",
+   "tv_perf": {
+    "1": 14.41,
+    "3": 14.41,
+    "5": 14.41,
+    "10": 14.41
+   }
+  },
+  {
+   "ticker": "NUVAMA.NS",
+   "tv_symbol": "NSE:NUVAMA",
+   "name": "Nuvama Wealth Management Limited",
+   "exchange": "NSE",
+   "market_cap": 330318441124.0,
+   "rank": 267,
+   "tier": "other",
+   "tv_perf": {
+    "1": 22.31,
+    "3": 145.39,
+    "5": 223.02,
+    "10": 223.02
+   }
+  },
+  {
+   "ticker": "SANSERA.NS",
+   "tv_symbol": "NSE:SANSERA",
+   "name": "Sansera Engineering Limited",
+   "exchange": "NSE",
+   "market_cap": 328778421935.0,
+   "rank": 268,
+   "tier": "other",
+   "tv_perf": {
+    "1": 224.89,
+    "3": 428.97,
+    "5": 584.0,
+    "10": 564.19
+   }
+  },
+  {
+   "ticker": "PATANJALI.NS",
+   "tv_symbol": "NSE:PATANJALI",
+   "name": "Patanjali Foods Limited",
+   "exchange": "NSE",
+   "market_cap": 327497700195.0,
+   "rank": 269,
+   "tier": "other",
+   "tv_perf": {
+    "1": -56.7,
+    "3": -55.12,
+    "5": -17.64,
+    "10": 4260.19
+   }
+  },
+  {
+   "ticker": "UBL.NS",
+   "tv_symbol": "NSE:UBL",
+   "name": "United Breweries Limited",
+   "exchange": "NSE",
+   "market_cap": 325958683516.0,
+   "rank": 270,
+   "tier": "other",
+   "tv_perf": {
+    "1": -24.17,
+    "3": -32.06,
+    "5": -21.28,
+    "10": 54.23
+   }
+  },
+  {
+   "ticker": "LALPATHLAB.NS",
+   "tv_symbol": "NSE:LALPATHLAB",
+   "name": "Dr. Lal PathLabs Limited",
+   "exchange": "NSE",
+   "market_cap": 325928838945.0,
+   "rank": 271,
+   "tier": "other",
+   "tv_perf": {
+    "1": 33.4,
+    "3": 50.78,
+    "5": 4.09,
+    "10": 263.55
+   }
+  },
+  {
+   "ticker": "PAGEIND.NS",
+   "tv_symbol": "NSE:PAGEIND",
+   "name": "Page Industries Limited",
+   "exchange": "NSE",
+   "market_cap": 324402071439.0,
+   "rank": 272,
+   "tier": "other",
+   "tv_perf": {
+    "1": -19.34,
+    "3": -24.95,
+    "5": -27.07,
+    "10": 110.07
+   }
+  },
+  {
+   "ticker": "PREMIERENE.NS",
+   "tv_symbol": "NSE:PREMIERENE",
+   "name": "Premier Energies Limited",
+   "exchange": "NSE",
+   "market_cap": 317448283701.0,
+   "rank": 273,
+   "tier": "other",
+   "tv_perf": {
+    "1": -22.8,
+    "3": -31.38,
+    "5": -31.38,
+    "10": -31.38
+   }
+  },
+  {
+   "ticker": "THERMAX.NS",
+   "tv_symbol": "NSE:THERMAX",
+   "name": "Thermax Limited.",
+   "exchange": "NSE",
+   "market_cap": 316163389278.0,
+   "rank": 274,
+   "tier": "other",
+   "tv_perf": {
+    "1": -16.63,
+    "3": -18.5,
+    "5": 41.13,
+    "10": 229.38
+   }
+  },
+  {
+   "ticker": "KIMS.NS",
+   "tv_symbol": "NSE:KIMS",
+   "name": "Krishna Institute of Medical Sciences Limited",
+   "exchange": "NSE",
+   "market_cap": 316075863666.0,
+   "rank": 275,
+   "tier": "other",
+   "tv_perf": {
+    "1": 29.2,
+    "3": 95.86,
+    "5": 161.89,
+    "10": 284.14
+   }
+  },
+  {
+   "ticker": "SYRMA.NS",
+   "tv_symbol": "NSE:SYRMA",
+   "name": "Syrma SGS Technology Limited",
+   "exchange": "NSE",
+   "market_cap": 311893666817.0,
+   "rank": 276,
+   "tier": "other",
+   "tv_perf": {
+    "1": 126.54,
+    "3": 145.92,
+    "5": 529.42,
+    "10": 529.42
+   }
+  },
+  {
+   "ticker": "LICHSGFIN.NS",
+   "tv_symbol": "NSE:LICHSGFIN",
+   "name": "LIC Housing Finance Ltd",
+   "exchange": "NSE",
+   "market_cap": 308805375050.0,
+   "rank": 277,
+   "tier": "other",
+   "tv_perf": {
+    "1": 1.78,
+    "3": 1.73,
+    "5": 50.69,
+    "10": -2.17
+   }
+  },
+  {
+   "ticker": "HUDCO.NS",
+   "tv_symbol": "NSE:HUDCO",
+   "name": "Housing & Urban Development Corp. Ltd.",
+   "exchange": "NSE",
+   "market_cap": 307992330975.0,
+   "rank": 278,
+   "tier": "other",
+   "tv_perf": {
+    "1": -35.18,
+    "3": 15.81,
+    "5": 275.12,
+    "10": 99.89
+   }
+  },
+  {
+   "ticker": "3MINDIA.NS",
+   "tv_symbol": "NSE:3MINDIA",
+   "name": "3M India Limited",
+   "exchange": "NSE",
+   "market_cap": 305428719761.0,
+   "rank": 279,
+   "tier": "other",
+   "tv_perf": {
+    "1": -25.79,
+    "3": -29.77,
+    "5": 3.99,
+    "10": 140.6
+   }
+  },
+  {
+   "ticker": "ASTRAL.NS",
+   "tv_symbol": "NSE:ASTRAL",
+   "name": "Astral Limited",
+   "exchange": "NSE",
+   "market_cap": 303104527771.0,
+   "rank": 280,
+   "tier": "other",
+   "tv_perf": {
+    "1": -19.59,
+    "3": -42.8,
+    "5": -36.01,
+    "10": 530.25
+   }
+  },
+  {
+   "ticker": "NLCINDIA.NS",
+   "tv_symbol": "NSE:NLCINDIA",
+   "name": "NLC India Limited",
+   "exchange": "NSE",
+   "market_cap": 302286778076.0,
+   "rank": 281,
+   "tier": "other",
+   "tv_perf": {
+    "1": -18.09,
+    "3": -18.38,
+    "5": 231.57,
+    "10": 172.87
+   }
+  },
+  {
+   "ticker": "STLTECH.NS",
+   "tv_symbol": "NSE:STLTECH",
+   "name": "Sterlite Technologies Limited",
+   "exchange": "NSE",
+   "market_cap": 301995919755.0,
+   "rank": 282,
+   "tier": "other",
+   "tv_perf": {
+    "1": 456.6,
+    "3": 434.05,
+    "5": 163.68,
+    "10": 701.49
+   }
+  },
+  {
+   "ticker": "KARURVYSYA.NS",
+   "tv_symbol": "NSE:KARURVYSYA",
+   "name": "Karur Vysya Bank Ltd.",
+   "exchange": "NSE",
+   "market_cap": 301505838867.0,
+   "rank": 283,
+   "tier": "other",
+   "tv_perf": {
+    "1": 16.58,
+    "3": 111.42,
+    "5": 706.63,
+    "10": 428.47
+   }
+  },
+  {
+   "ticker": "CONCOR.NS",
+   "tv_symbol": "NSE:CONCOR",
+   "name": "Container Corporation of India Limited",
+   "exchange": "NSE",
+   "market_cap": 300077460449.0,
+   "rank": 284,
+   "tier": "other",
+   "tv_perf": {
+    "1": -24.47,
+    "3": -43.13,
+    "5": -19.3,
+    "10": 37.22
+   }
+  },
+  {
+   "ticker": "NEULANDLAB.NS",
+   "tv_symbol": "NSE:NEULANDLAB",
+   "name": "Neuland Laboratories Ltd.",
+   "exchange": "NSE",
+   "market_cap": 298789506213.0,
+   "rank": 285,
+   "tier": "other",
+   "tv_perf": {
+    "1": 53.57,
+    "3": 329.76,
+    "5": 1361.19,
+    "10": 2167.11
+   }
+  },
+  {
+   "ticker": "AIAENG.NS",
+   "tv_symbol": "NSE:AIAENG",
+   "name": "AIA Engineering Limited",
+   "exchange": "NSE",
+   "market_cap": 295027666236.0,
+   "rank": 286,
+   "tier": "other",
+   "tv_perf": {
+    "1": -21.79,
+    "3": -17.1,
+    "5": 70.15,
+    "10": 140.14
+   }
+  },
+  {
+   "ticker": "ASAHIINDIA.NS",
+   "tv_symbol": "NSE:ASAHIINDIA",
+   "name": "Asahi India Glass Limited",
+   "exchange": "NSE",
+   "market_cap": 291904385699.0,
+   "rank": 287,
+   "tier": "other",
+   "tv_perf": {
+    "1": 10.08,
+    "3": 96.04,
+    "5": 136.88,
+    "10": 540.88
+   }
+  },
+  {
+   "ticker": "CARLINDIA.NS",
+   "tv_symbol": "NSE:CARLINDIA",
+   "name": "Carlsberg India Limited",
+   "exchange": "NSE",
+   "market_cap": 291001203449.0,
+   "rank": 288,
+   "tier": "other",
+   "tv_perf": {
+    "1": -0.7,
+    "3": -0.7,
+    "5": -0.7,
+    "10": -0.7
+   }
+  },
+  {
+   "ticker": "TATAINVEST.NS",
+   "tv_symbol": "NSE:TATAINVEST",
+   "name": "Tata Investment Corporation Limited",
+   "exchange": "NSE",
+   "market_cap": 286394673858.0,
+   "rank": 289,
+   "tier": "other",
+   "tv_perf": {
+    "1": -20.17,
+    "3": 27.88,
+    "5": 311.91,
+    "10": 895.41
+   }
+  },
+  {
+   "ticker": "CENTRALBK.NS",
+   "tv_symbol": "NSE:CENTRALBK",
+   "name": "Central Bank of India",
+   "exchange": "NSE",
+   "market_cap": 286205318827.0,
+   "rank": 290,
+   "tier": "other",
+   "tv_perf": {
+    "1": -16.26,
+    "3": -38.19,
+    "5": 45.82,
+    "10": -62.35
+   }
+  },
+  {
+   "ticker": "PRISMOYO.NS",
+   "tv_symbol": "NSE:PRISMOYO",
+   "name": "Oravel Stays Limited",
+   "exchange": "NSE",
+   "market_cap": 285550263339.0,
+   "rank": 291,
+   "tier": "other",
+   "tv_perf": {
+    "1": 26.96,
+    "3": 26.96,
+    "5": 26.96,
+    "10": 26.96
+   }
+  },
+  {
+   "ticker": "DATAPATTNS.NS",
+   "tv_symbol": "NSE:DATAPATTNS",
+   "name": "Data Patterns (India) Limited",
+   "exchange": "NSE",
+   "market_cap": 285518250275.0,
+   "rank": 292,
+   "tier": "other",
+   "tv_perf": {
+    "1": 91.68,
+    "3": 165.31,
+    "5": 530.32,
+    "10": 477.08
+   }
+  },
+  {
+   "ticker": "ACMESOLAR.NS",
+   "tv_symbol": "NSE:ACMESOLAR",
+   "name": "ACME Solar Holdings Ltd.",
+   "exchange": "NSE",
+   "market_cap": 284735647000.0,
+   "rank": 293,
+   "tier": "other",
+   "tv_perf": {
+    "1": 74.13,
+    "3": 62.59,
+    "5": 62.59,
+    "10": 62.59
+   }
+  },
+  {
+   "ticker": "GABRIEL.NS",
+   "tv_symbol": "NSE:GABRIEL",
+   "name": "Gabriel India Limited",
+   "exchange": "NSE",
+   "market_cap": 283685730022.0,
+   "rank": 294,
+   "tier": "other",
+   "tv_perf": {
+    "1": 50.98,
+    "3": 279.15,
+    "5": 981.74,
+    "10": 1331.43
+   }
+  },
+  {
+   "ticker": "PNBHOUSING.NS",
+   "tv_symbol": "NSE:PNBHOUSING",
+   "name": "PNB Housing Finance Limited",
+   "exchange": "NSE",
+   "market_cap": 283417630371.0,
+   "rank": 295,
+   "tier": "other",
+   "tv_perf": {
+    "1": 15.15,
+    "3": 39.19,
+    "5": 171.02,
+    "10": 58.48
+   }
+  },
+  {
+   "ticker": "HEXT.NS",
+   "tv_symbol": "NSE:HEXT",
+   "name": "Hexaware Technologies Limited",
+   "exchange": "NSE",
+   "market_cap": 283196140289.0,
+   "rank": 296,
+   "tier": "other",
+   "tv_perf": {
+    "1": -40.18,
+    "3": -39.18,
+    "5": -39.18,
+    "10": -39.18
+   }
+  },
+  {
+   "ticker": "CRISIL.NS",
+   "tv_symbol": "NSE:CRISIL",
+   "name": "CRISIL Limited",
+   "exchange": "NSE",
+   "market_cap": 281521303309.0,
+   "rank": 297,
+   "tier": "other",
+   "tv_perf": {
+    "1": -7.9,
+    "3": -10.87,
+    "5": 31.82,
+    "10": 73.95
+   }
+  },
+  {
+   "ticker": "CDSL.NS",
+   "tv_symbol": "NSE:CDSL",
+   "name": "Central Depository Services (India) Limited",
+   "exchange": "NSE",
+   "market_cap": 279955500000.0,
+   "rank": 298,
+   "tier": "other",
+   "tv_perf": {
+    "1": -8.34,
+    "3": 44.24,
+    "5": 77.09,
+    "10": 952.96
+   }
+  },
+  {
+   "ticker": "HSCL.NS",
+   "tv_symbol": "NSE:HSCL",
+   "name": "Himadri Speciality Chemical Ltd.",
+   "exchange": "NSE",
+   "market_cap": 279710688928.0,
+   "rank": 299,
+   "tier": "other",
+   "tv_perf": {
+    "1": 10.2,
+    "3": 73.75,
+    "5": 1094.91,
+    "10": 1512.24
+   }
+  },
+  {
+   "ticker": "UCOBANK.NS",
+   "tv_symbol": "NSE:UCOBANK",
+   "name": "UCO Bank",
+   "exchange": "NSE",
+   "market_cap": 279005178711.0,
+   "rank": 300,
+   "tier": "other",
+   "tv_perf": {
+    "1": -25.35,
+    "3": -45.77,
+    "5": 66.87,
+    "10": -35.11
+   }
+  },
+  {
+   "ticker": "BELRISE.NS",
+   "tv_symbol": "NSE:BELRISE",
+   "name": "Belrise Industries Limited",
+   "exchange": "NSE",
+   "market_cap": 278443030858.0,
+   "rank": 301,
+   "tier": "other",
+   "tv_perf": {
+    "1": 50.72,
+    "3": 174.46,
+    "5": 174.46,
+    "10": 174.46
+   }
+  },
+  {
+   "ticker": "AETHER.NS",
+   "tv_symbol": "NSE:AETHER",
+   "name": "Aether Industries Ltd.",
+   "exchange": "NSE",
+   "market_cap": 278201094498.0,
+   "rank": 302,
+   "tier": "other",
+   "tv_perf": {
+    "1": 148.66,
+    "3": 134.81,
+    "5": 196.45,
+    "10": 196.45
+   }
+  },
+  {
+   "ticker": "MSUMI.NS",
+   "tv_symbol": "NSE:MSUMI",
+   "name": "Motherson Sumi Wiring India Ltd",
+   "exchange": "NSE",
+   "market_cap": 277601379946.0,
+   "rank": 303,
+   "tier": "other",
+   "tv_perf": {
+    "1": -21.62,
+    "3": -8.43,
+    "5": 22.39,
+    "10": 22.39
+   }
+  },
+  {
+   "ticker": "COCHINSHIP.NS",
+   "tv_symbol": "NSE:COCHINSHIP",
+   "name": "Cochin Shipyard Limited",
+   "exchange": "NSE",
+   "market_cap": 276497899811.0,
+   "rank": 304,
+   "tier": "other",
+   "tv_perf": {
+    "1": -35.85,
+    "3": 52.28,
+    "5": 480.22,
+    "10": 370.61
+   }
+  },
+  {
+   "ticker": "APOLLOTYRE.NS",
+   "tv_symbol": "NSE:APOLLOTYRE",
+   "name": "Apollo Tyres Limited.",
+   "exchange": "NSE",
+   "market_cap": 271569171015.00003,
+   "rank": 305,
+   "tier": "other",
+   "tv_perf": {
+    "1": -15.43,
+    "3": -7.82,
+    "5": 93.76,
+    "10": 126.94
+   }
+  },
+  {
+   "ticker": "ESCORTS.NS",
+   "tv_symbol": "NSE:ESCORTS",
+   "name": "Escorts Kubota Limited",
+   "exchange": "NSE",
+   "market_cap": 270410923528.0,
+   "rank": 306,
+   "tier": "other",
+   "tv_perf": {
+    "1": -34.28,
+    "3": -18.06,
+    "5": 28.39,
+    "10": 732.84
+   }
+  },
+  {
+   "ticker": "JYOTICNC.NS",
+   "tv_symbol": "NSE:JYOTICNC",
+   "name": "Jyoti Cnc Automation Limited",
+   "exchange": "NSE",
+   "market_cap": 269166616024.0,
+   "rank": 307,
+   "tier": "other",
+   "tv_perf": {
+    "1": 21.78,
+    "3": 224.76,
+    "5": 224.76,
+    "10": 224.76
+   }
+  },
+  {
+   "ticker": "JUBLFOOD.NS",
+   "tv_symbol": "NSE:JUBLFOOD",
+   "name": "Jubilant Foodworks Limited",
+   "exchange": "NSE",
+   "market_cap": 268886925049.0,
+   "rank": 308,
+   "tier": "other",
+   "tv_perf": {
+    "1": -27.68,
+    "3": -28.32,
+    "5": -42.43,
+    "10": 390.29
+   }
+  },
+  {
+   "ticker": "HFCL.NS",
+   "tv_symbol": "NSE:HFCL",
+   "name": "HFCL Limited",
+   "exchange": "NSE",
+   "market_cap": 268085025375.00003,
+   "rank": 309,
+   "tier": "other",
+   "tv_perf": {
+    "1": 153.36,
+    "3": 89.65,
+    "5": 105.44,
+    "10": 1229.88
+   }
+  },
+  {
+   "ticker": "TATATECH.NS",
+   "tv_symbol": "NSE:TATATECH",
+   "name": "Tata Technologies Limited",
+   "exchange": "NSE",
+   "market_cap": 262532818250.0,
+   "rank": 310,
+   "tier": "other",
+   "tv_perf": {
+    "1": 0.87,
+    "3": -45.46,
+    "5": -46.19,
+    "10": -46.19
+   }
+  },
+  {
+   "ticker": "ABSLAMC.NS",
+   "tv_symbol": "NSE:ABSLAMC",
+   "name": "Aditya Birla Sun Life Amc Limited",
+   "exchange": "NSE",
+   "market_cap": 260381020816.0,
+   "rank": 311,
+   "tier": "other",
+   "tv_perf": {
+    "1": 7.38,
+    "3": 87.58,
+    "5": 67.72,
+    "10": 23.83
+   }
+  },
+  {
+   "ticker": "THELEELA.NS",
+   "tv_symbol": "NSE:THELEELA",
+   "name": "Leela Palaces Hotels & Resorts Limited",
+   "exchange": "NSE",
+   "market_cap": 259568766693.0,
+   "rank": 312,
+   "tier": "other",
+   "tv_perf": {
+    "1": 78.25,
+    "3": 90.34,
+    "5": 90.34,
+    "10": 90.34
+   }
+  },
+  {
+   "ticker": "DALBHARAT.NS",
+   "tv_symbol": "NSE:DALBHARAT",
+   "name": "Dalmia Bharat Ltd.",
+   "exchange": "NSE",
+   "market_cap": 253814232333.0,
+   "rank": 313,
+   "tier": "other",
+   "tv_perf": {
+    "1": -37.52,
+    "3": -42.39,
+    "5": -26.6,
+    "10": 91.27
+   }
+  },
+  {
+   "ticker": "MRPL.NS",
+   "tv_symbol": "NSE:MRPL",
+   "name": "Mangalore Refinery & Petrochemicals Ltd.",
+   "exchange": "NSE",
+   "market_cap": 253162884794.0,
+   "rank": 314,
+   "tier": "other",
+   "tv_perf": {
+    "1": 0.22,
+    "3": 7.05,
+    "5": 232.12,
+    "10": 43.96
+   }
+  },
+  {
+   "ticker": "WELSPUNLIV.NS",
+   "tv_symbol": "NSE:WELSPUNLIV",
+   "name": "Welspun Living Limited",
+   "exchange": "NSE",
+   "market_cap": 252815775420.0,
+   "rank": 315,
+   "tier": "other",
+   "tv_perf": {
+    "1": 98.16,
+    "3": 80.64,
+    "5": 77.47,
+    "10": 294.83
+   }
+  },
+  {
+   "ticker": "SCHNEIDER.NS",
+   "tv_symbol": "NSE:SCHNEIDER",
+   "name": "Schneider Electric Infrastructure Limited",
+   "exchange": "NSE",
+   "market_cap": 251812419691.0,
+   "rank": 316,
+   "tier": "other",
+   "tv_perf": {
+    "1": 47.09,
+    "3": 152.94,
+    "5": 902.98,
+    "10": 671.07
+   }
+  },
+  {
+   "ticker": "CHOLAHLDNG.NS",
+   "tv_symbol": "NSE:CHOLAHLDNG",
+   "name": "Cholamandalam Financial Holdings Ltd",
+   "exchange": "NSE",
+   "market_cap": 248561022338.0,
+   "rank": 317,
+   "tier": "other",
+   "tv_perf": {
+    "1": -29.81,
+    "3": 25.37,
+    "5": 96.26,
+    "10": 124.57
+   }
+  },
+  {
+   "ticker": "GODFRYPHLP.NS",
+   "tv_symbol": "NSE:GODFRYPHLP",
+   "name": "Godfrey Phillips India Ltd.",
+   "exchange": "NSE",
+   "market_cap": 248166989304.0,
+   "rank": 318,
+   "tier": "other",
+   "tv_perf": {
+    "1": -41.92,
+    "3": 121.4,
+    "5": 300.51,
+    "10": 360.92
+   }
+  },
+  {
+   "ticker": "TIMKEN.NS",
+   "tv_symbol": "NSE:TIMKEN",
+   "name": "Timken India Limited",
+   "exchange": "NSE",
+   "market_cap": 247796846140.0,
+   "rank": 319,
+   "tier": "other",
+   "tv_perf": {
+    "1": 6.2,
+    "3": -2.59,
+    "5": 57.46,
+    "10": 418.96
+   }
+  },
+  {
+   "ticker": "CEMPRO.NS",
+   "tv_symbol": "NSE:CEMPRO",
+   "name": "Cemindia Projects Ltd",
+   "exchange": "NSE",
+   "market_cap": 247514068410.0,
+   "rank": 320,
+   "tier": "other",
+   "tv_perf": {
+    "1": 66.09,
+    "3": 346.44,
+    "5": 1541.79,
+    "10": 759.46
+   }
+  },
+  {
+   "ticker": "GRSE.NS",
+   "tv_symbol": "NSE:GRSE",
+   "name": "Garden Reach Shipbuilders & Engineers Ltd.",
+   "exchange": "NSE",
+   "market_cap": 246097804583.0,
+   "rank": 321,
+   "tier": "other",
+   "tv_perf": {
+    "1": -13.6,
+    "3": 140.03,
+    "5": 861.9,
+    "10": 1946.73
+   }
+  },
+  {
+   "ticker": "REDINGTON.NS",
+   "tv_symbol": "NSE:REDINGTON",
+   "name": "Redington Limited",
+   "exchange": "NSE",
+   "market_cap": 245750791832.0,
+   "rank": 322,
+   "tier": "other",
+   "tv_perf": {
+    "1": 14.29,
+    "3": 72.81,
+    "5": 111.24,
+    "10": 537.79
+   }
+  },
+  {
+   "ticker": "NETWEB.NS",
+   "tv_symbol": "NSE:NETWEB",
+   "name": "Netweb Technologies India Limited",
+   "exchange": "NSE",
+   "market_cap": 245619461083.0,
+   "rank": 323,
+   "tier": "other",
+   "tv_perf": {
+    "1": 28.39,
+    "3": 229.59,
+    "5": 319.39,
+    "10": 319.39
+   }
+  },
+  {
+   "ticker": "HONAUT.NS",
+   "tv_symbol": "NSE:HONAUT",
+   "name": "Honeywell Automation India Limited",
+   "exchange": "NSE",
+   "market_cap": 245215224371.0,
+   "rank": 324,
+   "tier": "other",
+   "tv_perf": {
+    "1": -15.82,
+    "3": -24.83,
+    "5": -32.61,
+    "10": 220.33
+   }
+  },
+  {
+   "ticker": "INOXINDIA.NS",
+   "tv_symbol": "NSE:INOXINDIA",
+   "name": "INOX India Limited",
+   "exchange": "NSE",
+   "market_cap": 245104186306.0,
+   "rank": 325,
+   "tier": "other",
+   "tv_perf": {
+    "1": 137.26,
+    "3": 198.96,
+    "5": 178.58,
+    "10": 178.58
+   }
+  },
+  {
+   "ticker": "IKS.NS",
+   "tv_symbol": "NSE:IKS",
+   "name": "Inventurus Knowledge Solutions Limited",
+   "exchange": "NSE",
+   "market_cap": 243796870465.0,
+   "rank": 326,
+   "tier": "other",
+   "tv_perf": {
+    "1": -13.45,
+    "3": -23.72,
+    "5": -23.72,
+    "10": -23.72
+   }
+  },
+  {
+   "ticker": "CGCL.NS",
+   "tv_symbol": "NSE:CGCL",
+   "name": "Capri Global Capital Limited",
+   "exchange": "NSE",
+   "market_cap": 241903622150.0,
+   "rank": 327,
+   "tier": "other",
+   "tv_perf": {
+    "1": 17.35,
+    "3": 11.98,
+    "5": 74.79,
+    "10": 1547.88
+   }
+  },
+  {
+   "ticker": "KIRLOSENG.NS",
+   "tv_symbol": "NSE:KIRLOSENG",
+   "name": "Kirloskar Oil Engines Limited",
+   "exchange": "NSE",
+   "market_cap": 240423546550.0,
+   "rank": 328,
+   "tier": "other",
+   "tv_perf": {
+    "1": 27.56,
+    "3": 135.29,
+    "5": 775.06,
+    "10": 369.23
+   }
+  },
+  {
+   "ticker": "GILLETTE.NS",
+   "tv_symbol": "NSE:GILLETTE",
+   "name": "Gillette India Limited",
+   "exchange": "NSE",
+   "market_cap": 239496456838.0,
+   "rank": 329,
+   "tier": "other",
+   "tv_perf": {
+    "1": -16.21,
+    "3": 6.08,
+    "5": 30.24,
+    "10": 60.72
+   }
+  },
+  {
+   "ticker": "MILKYMIST.NS",
+   "tv_symbol": "NSE:MILKYMIST",
+   "name": "Milky Mist Dairy Food Ltd.",
+   "exchange": "NSE",
+   "market_cap": 239169933640.0,
+   "rank": 330,
+   "tier": "other",
+   "tv_perf": {
+    "1": 91.48,
+    "3": 91.48,
+    "5": 91.48,
+    "10": 91.48
+   }
+  },
+  {
+   "ticker": "ABDL.NS",
+   "tv_symbol": "NSE:ABDL",
+   "name": "Allied Blenders and Distillers Limited",
+   "exchange": "NSE",
+   "market_cap": 238802535477.0,
+   "rank": 331,
+   "tier": "other",
+   "tv_perf": {
+    "1": 42.84,
+    "3": 163.61,
+    "5": 163.61,
+    "10": 163.61
+   }
+  },
+  {
+   "ticker": "DIACABS.NS",
+   "tv_symbol": "NSE:DIACABS",
+   "name": "Diamond Power Infrastructure Limited",
+   "exchange": "NSE",
+   "market_cap": 238032275879.0,
+   "rank": 332,
+   "tier": "other",
+   "tv_perf": {
+    "1": 170.63,
+    "3": 2199.05,
+    "5": 16816.67,
+    "10": 16816.67
+   }
+  },
+  {
+   "ticker": "MANAPPURAM.NS",
+   "tv_symbol": "NSE:MANAPPURAM",
+   "name": "Manappuram Finance Limited",
+   "exchange": "NSE",
+   "market_cap": 237182370453.0,
+   "rank": 333,
+   "tier": "other",
+   "tv_perf": {
+    "1": -24.39,
+    "3": 36.0,
+    "5": 43.99,
+    "10": 244.19
+   }
+  },
+  {
+   "ticker": "TVSHLTD.NS",
+   "tv_symbol": "NSE:TVSHLTD",
+   "name": "TVS Holdings Limited",
+   "exchange": "NSE",
+   "market_cap": 235337611159.0,
+   "rank": 334,
+   "tier": "other",
+   "tv_perf": {
+    "1": -14.88,
+    "3": 46.48,
+    "5": 282.33,
+    "10": 402.4
+   }
+  },
+  {
+   "ticker": "GODIGIT.NS",
+   "tv_symbol": "NSE:GODIGIT",
+   "name": "Go Digit General Insurance Limited",
+   "exchange": "NSE",
+   "market_cap": 233648876581.0,
+   "rank": 335,
+   "tier": "other",
+   "tv_perf": {
+    "1": -27.09,
+    "3": -12.29,
+    "5": -12.29,
+    "10": -12.29
+   }
+  },
+  {
+   "ticker": "BANDHANBNK.NS",
+   "tv_symbol": "NSE:BANDHANBNK",
+   "name": "Bandhan Bank Ltd.",
+   "exchange": "NSE",
+   "market_cap": 233618399658.0,
+   "rank": 336,
+   "tier": "other",
+   "tv_perf": {
+    "1": 0.58,
+    "3": -39.82,
+    "5": -41.02,
+    "10": -70.57
+   }
+  },
+  {
+   "ticker": "SJVN.NS",
+   "tv_symbol": "NSE:SJVN",
+   "name": "SJVN Limited",
+   "exchange": "NSE",
+   "market_cap": 232250873886.0,
+   "rank": 337,
+   "tier": "other",
+   "tv_perf": {
+    "1": -21.83,
+    "3": -39.05,
+    "5": 88.45,
+    "10": 87.84
+   }
+  },
+  {
+   "ticker": "ITI.NS",
+   "tv_symbol": "NSE:ITI",
+   "name": "ITI Limited",
+   "exchange": "NSE",
+   "market_cap": 230468743914.0,
+   "rank": 338,
+   "tier": "other",
+   "tv_perf": {
+    "1": -25.73,
+    "3": -24.19,
+    "5": 98.58,
+    "10": 404.47
+   }
+  },
+  {
+   "ticker": "APLLTD.NS",
+   "tv_symbol": "NSE:APLLTD",
+   "name": "Alembic Pharmaceuticals Limited",
+   "exchange": "NSE",
+   "market_cap": 229988694718.0,
+   "rank": 339,
+   "tier": "other",
+   "tv_perf": {
+    "1": 35.46,
+    "3": 49.06,
+    "5": 41.29,
+    "10": 85.75
+   }
+  },
+  {
+   "ticker": "TATAELXSI.NS",
+   "tv_symbol": "NSE:TATAELXSI",
+   "name": "Tata Elxsi Limited",
+   "exchange": "NSE",
+   "market_cap": 229615985643.0,
+   "rank": 340,
+   "tier": "other",
+   "tv_perf": {
+    "1": -29.02,
+    "3": -58.08,
+    "5": -37.26,
+    "10": 430.01
+   }
+  },
+  {
+   "ticker": "COHANCE.NS",
+   "tv_symbol": "NSE:COHANCE",
+   "name": "Cohance Lifesciences Ltd",
+   "exchange": "NSE",
+   "market_cap": 229114602702.0,
+   "rank": 341,
+   "tier": "other",
+   "tv_perf": {
+    "1": 11.96,
+    "3": -18.87,
+    "5": 20.56,
+    "10": 267.98
+   }
+  },
+  {
+   "ticker": "AFFLE.NS",
+   "tv_symbol": "NSE:AFFLE",
+   "name": "Affle 3i Limited",
+   "exchange": "NSE",
+   "market_cap": 228959850628.0,
+   "rank": 342,
+   "tier": "other",
+   "tv_perf": {
+    "1": -13.4,
+    "3": 17.32,
+    "5": 39.81,
+    "10": 734.94
+   }
+  },
+  {
+   "ticker": "ZFCVINDIA.NS",
+   "tv_symbol": "NSE:ZFCVINDIA",
+   "name": "ZF Commercial Vehicle Control Systems India Limited",
+   "exchange": "NSE",
+   "market_cap": 226501419212.0,
+   "rank": 343,
+   "tier": "other",
+   "tv_perf": {
+    "1": -21.18,
+    "3": -26.32,
+    "5": 36.65,
+    "10": 118.39
+   }
+  },
+  {
+   "ticker": "HATSUN.NS",
+   "tv_symbol": "NSE:HATSUN",
+   "name": "Hatsun Agro Product Limited",
+   "exchange": "NSE",
+   "market_cap": 225554883142.0,
+   "rank": 344,
+   "tier": "other",
+   "tv_perf": {
+    "1": 6.93,
+    "3": -11.47,
+    "5": -18.63,
+    "10": 288.29
+   }
+  },
+  {
+   "ticker": "AMBER.NS",
+   "tv_symbol": "NSE:AMBER",
+   "name": "Amber Enterprises India Ltd.",
+   "exchange": "NSE",
+   "market_cap": 222780403840.0,
+   "rank": 345,
+   "tier": "other",
+   "tv_perf": {
+    "1": -4.42,
+    "3": 90.82,
+    "5": 82.91,
+    "10": 412.38
+   }
+  },
+  {
+   "ticker": "GESHIP.NS",
+   "tv_symbol": "NSE:GESHIP",
+   "name": "Great Eastern Shipping Co. Ltd.",
+   "exchange": "NSE",
+   "market_cap": 222538296432.0,
+   "rank": 346,
+   "tier": "other",
+   "tv_perf": {
+    "1": 37.38,
+    "3": 54.73,
+    "5": 408.11,
+    "10": 317.85
+   }
+  },
+  {
+   "ticker": "NIACL.NS",
+   "tv_symbol": "NSE:NIACL",
+   "name": "New India Assurance Co. Ltd.",
+   "exchange": "NSE",
+   "market_cap": 220584810059.0,
+   "rank": 347,
+   "tier": "other",
+   "tv_perf": {
+    "1": -15.85,
+    "3": -38.62,
+    "5": -5.2,
+    "10": -65.22
+   }
+  },
+  {
+   "ticker": "KPIL.NS",
+   "tv_symbol": "NSE:KPIL",
+   "name": "Kalpataru Projects International Limited",
+   "exchange": "NSE",
+   "market_cap": 220313665798.0,
+   "rank": 348,
+   "tier": "other",
+   "tv_perf": {
+    "1": 8.26,
+    "3": 79.84,
+    "5": 236.41,
+    "10": 408.67
+   }
+  },
+  {
+   "ticker": "FINEORG.NS",
+   "tv_symbol": "NSE:FINEORG",
+   "name": "Fine Organic Industries Ltd.",
+   "exchange": "NSE",
+   "market_cap": 219401268110.0,
+   "rank": 349,
+   "tier": "other",
+   "tv_perf": {
+    "1": 67.6,
+    "3": 38.63,
+    "5": 85.56,
+    "10": 739.45
+   }
+  },
+  {
+   "ticker": "SHRIPISTON.NS",
+   "tv_symbol": "NSE:SHRIPISTON",
+   "name": "SPR Auto Technologies Ltd",
+   "exchange": "NSE",
+   "market_cap": 217904157899.0,
+   "rank": 350,
+   "tier": "other",
+   "tv_perf": {
+    "1": 47.69,
+    "3": 215.9,
+    "5": 1004.91,
+    "10": 655.09
+   }
+  },
+  {
+   "ticker": "MTARTECH.NS",
+   "tv_symbol": "NSE:MTARTECH",
+   "name": "MTAR Technologies Ltd.",
+   "exchange": "NSE",
+   "market_cap": 217468783866.0,
+   "rank": 351,
+   "tier": "other",
+   "tv_perf": {
+    "1": 192.51,
+    "3": 215.69,
+    "5": 204.52,
+    "10": 564.14
+   }
+  },
+  {
+   "ticker": "EIHOTEL.NS",
+   "tv_symbol": "NSE:EIHOTEL",
+   "name": "EIH Limited",
+   "exchange": "NSE",
+   "market_cap": 217407859193.0,
+   "rank": 352,
+   "tier": "other",
+   "tv_perf": {
+    "1": -6.64,
+    "3": 35.06,
+    "5": 174.46,
+    "10": 270.83
+   }
+  },
+  {
+   "ticker": "METROBRAND.NS",
+   "tv_symbol": "NSE:METROBRAND",
+   "name": "Metro Brands Ltd.",
+   "exchange": "NSE",
+   "market_cap": 216735093880.0,
+   "rank": 353,
+   "tier": "other",
+   "tv_perf": {
+    "1": -32.21,
+    "3": -36.91,
+    "5": 77.38,
+    "10": 83.07
+   }
+  },
+  {
+   "ticker": "DEEPAKNTR.NS",
+   "tv_symbol": "NSE:DEEPAKNTR",
+   "name": "Deepak Nitrite Limited",
+   "exchange": "NSE",
+   "market_cap": 215726072677.0,
+   "rank": 354,
+   "tier": "other",
+   "tv_perf": {
+    "1": -9.63,
+    "3": -36.8,
+    "5": -35.87,
+    "10": 1649.17
+   }
+  },
+  {
+   "ticker": "PGHH.NS",
+   "tv_symbol": "NSE:PGHH",
+   "name": "Procter & Gamble Hygiene & Health Care Ltd.",
+   "exchange": "NSE",
+   "market_cap": 213414721065.0,
+   "rank": 355,
+   "tier": "other",
+   "tv_perf": {
+    "1": -49.04,
+    "3": -62.25,
+    "5": -57.35,
+    "10": -7.02
+   }
+  },
+  {
+   "ticker": "SUNTV.NS",
+   "tv_symbol": "NSE:SUNTV",
+   "name": "Sun TV Network Limited",
+   "exchange": "NSE",
+   "market_cap": 212687460585.0,
+   "rank": 356,
+   "tier": "other",
+   "tv_perf": {
+    "1": -5.63,
+    "3": -23.74,
+    "5": 11.04,
+    "10": 10.82
+   }
+  },
+  {
+   "ticker": "SUNDRMFAST.NS",
+   "tv_symbol": "NSE:SUNDRMFAST",
+   "name": "Sundram Fasteners Limited",
+   "exchange": "NSE",
+   "market_cap": 212387252193.0,
+   "rank": 357,
+   "tier": "other",
+   "tv_perf": {
+    "1": 6.62,
+    "3": -20.83,
+    "5": 9.72,
+    "10": 239.05
+   }
+  },
+  {
+   "ticker": "GRANULES.NS",
+   "tv_symbol": "NSE:GRANULES",
+   "name": "Granules India Limited",
+   "exchange": "NSE",
+   "market_cap": 212374347927.0,
+   "rank": 358,
+   "tier": "other",
+   "tv_perf": {
+    "1": 35.33,
+    "3": 98.5,
+    "5": 139.45,
+    "10": 650.49
+   }
+  },
+  {
+   "ticker": "GUJENERGY.NS",
+   "tv_symbol": "NSE:GUJENERGY",
+   "name": "Gujarat Energy Ltd",
+   "exchange": "NSE",
+   "market_cap": 210539007335.0,
+   "rank": 359,
+   "tier": "other",
+   "tv_perf": {
+    "1": -34.02,
+    "3": -44.0,
+    "5": -58.55,
+    "10": 150.28
+   }
+  },
+  {
+   "ticker": "IIFL.NS",
+   "tv_symbol": "NSE:IIFL",
+   "name": "IIFL Finance Limited",
+   "exchange": "NSE",
+   "market_cap": 208807596313.0,
+   "rank": 360,
+   "tier": "other",
+   "tv_perf": {
+    "1": -24.87,
+    "3": -20.96,
+    "5": 66.28,
+    "10": 262.67
+   }
+  },
+  {
+   "ticker": "TENNIND.NS",
+   "tv_symbol": "NSE:TENNIND",
+   "name": "Tenneco Clean Air India Limited",
+   "exchange": "NSE",
+   "market_cap": 207190262214.0,
+   "rank": 361,
+   "tier": "other",
+   "tv_perf": {
+    "1": 1.07,
+    "3": 1.0,
+    "5": 1.0,
+    "10": 1.0
+   }
+  },
+  {
+   "ticker": "CHALET.NS",
+   "tv_symbol": "NSE:CHALET",
+   "name": "Chalet Hotels Ltd.",
+   "exchange": "NSE",
+   "market_cap": 207157495563.0,
+   "rank": 362,
+   "tier": "other",
+   "tv_perf": {
+    "1": 9.5,
+    "3": 35.34,
+    "5": 346.25,
+    "10": 221.79
+   }
+  },
+  {
+   "ticker": "IGL.NS",
+   "tv_symbol": "NSE:IGL",
+   "name": "Indraprastha Gas Limited",
+   "exchange": "NSE",
+   "market_cap": 205520237231.0,
+   "rank": 363,
+   "tier": "other",
+   "tv_perf": {
+    "1": -27.31,
+    "3": -33.59,
+    "5": -40.34,
+    "10": 56.2
+   }
+  },
+  {
+   "ticker": "HBLENGINE.NS",
+   "tv_symbol": "NSE:HBLENGINE",
+   "name": "HBL Engineering Limited",
+   "exchange": "NSE",
+   "market_cap": 205054961517.0,
+   "rank": 364,
+   "tier": "other",
+   "tv_perf": {
+    "1": -21.25,
+    "3": 68.0,
+    "5": 1071.18,
+    "10": 1943.06
+   }
+  },
+  {
+   "ticker": "FSL.NS",
+   "tv_symbol": "NSE:FSL",
+   "name": "Firstsource Solutions Limited",
+   "exchange": "NSE",
+   "market_cap": 203207654477.0,
+   "rank": 365,
+   "tier": "other",
+   "tv_perf": {
+    "1": -14.9,
+    "3": 52.13,
+    "5": 53.29,
+    "10": 658.01
+   }
+  },
+  {
+   "ticker": "BEML.NS",
+   "tv_symbol": "NSE:BEML",
+   "name": "BEML Limited",
+   "exchange": "NSE",
+   "market_cap": 201859232084.0,
+   "rank": 366,
+   "tier": "other",
+   "tv_perf": {
+    "1": 28.81,
+    "3": 66.85,
+    "5": 261.41,
+    "10": 498.94
+   }
+  },
+  {
+   "ticker": "AWL.NS",
+   "tv_symbol": "NSE:AWL",
+   "name": "AWL Agri Business Ltd",
+   "exchange": "NSE",
+   "market_cap": 201775100922.0,
+   "rank": 367,
+   "tier": "other",
+   "tv_perf": {
+    "1": -36.73,
+    "3": -57.26,
+    "5": -32.83,
+    "10": -32.83
+   }
+  },
+  {
+   "ticker": "POLYMED.NS",
+   "tv_symbol": "NSE:POLYMED",
+   "name": "Poly Medicure Limited",
+   "exchange": "NSE",
+   "market_cap": 200472711324.0,
+   "rank": 368,
+   "tier": "other",
+   "tv_perf": {
+    "1": 12.08,
+    "3": 28.24,
+    "5": 100.93,
+    "10": 896.77
+   }
+  }
+ ]
+}
